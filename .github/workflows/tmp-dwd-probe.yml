@@ -7,6 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for d in "" 00/ 00/t_2m/ 12/t_2m/; do echo "=== $d"; curl -sS -m 30 -w '\nHTTP %{http_code}\n' "https://opendata.dwd.de/weather/nwp/icon/grib/$d" | sed -e 's/<[^>]*>//g' | head -25; done
-          echo "=== nwp root"; curl -sS -m 30 https://opendata.dwd.de/weather/nwp/ | sed -e 's/<[^>]*>//g' | head -40
-          echo "=== icon root"; curl -sS -m 30 https://opendata.dwd.de/weather/nwp/icon/ | sed -e 's/<[^>]*>//g' | head -40
+          g() { echo "=== $1"; curl -sS -m 30 -w '\nHTTP %{http_code}\n' "$1" | sed -e 's/<[^>]*>//g' | grep -v '^\s*$' | head -${2:-40}; }
+          g https://opendata.dwd.de/weather/nwp/v1/
+          g https://opendata.dwd.de/weather/nwp/v1/m/
+          g https://opendata.dwd.de/weather/nwp/v1/m/icon/
+          g https://opendata.dwd.de/weather/nwp/v1/m/icon/p/
+          g https://opendata.dwd.de/weather/
+          curl -sS -m 120 https://opendata.dwd.de/weather/nwp/content.log.bz2 | bzcat | grep -i 'icon' | grep -iE 't_2m|T_2M|t2m' | head -20
+          echo ---
+          curl -sS -m 120 https://opendata.dwd.de/weather/nwp/content.log.bz2 | bzcat | grep -i '/icon/' | awk -F'|' '{print $1}' | sed -E 's#/[^/]*$##' | sort -u | head -80

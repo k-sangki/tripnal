@@ -1,0 +1,390 @@
+"""
+Threads(@트립날씨) 자동 게시. 하루 2번(아침·저녁) 글 1개를 올리고, 링크는 내 글에 단 첫 댓글로 붙인다.
+같은 실행에서 내 글에 남이 단 댓글에 한 번씩 답글을 단다 (남의 글에 좋아요·댓글은 Meta 약관상 하지 않는다).
+
+- 아침: 개편을 마친 명산(MOUNTAIN_GUIDE) 중 하나의 오늘 정상 날씨 한 줄 + 훅
+- 저녁: 목·금은 이번 주말 좋은 곳 TOP3(/weekend), 새 가이드가 나온 날은 가이드 소개, 그 외엔 다른 명산의 내일 날씨
+- 날씨 숫자는 R2 weekend/days.json(장소별 16일 하루 요약, collector/weekend.py가 하루 2번 올림)을 쓴다.
+- 토큰: 처음엔 시크릿 THREADS_ACCESS_TOKEN을 쓰고, 7일마다 갱신해 R2 private/threads/token.json에 둔다
+  (장기 토큰은 60일 만료. 사이트는 private/ 키를 읽지 않는다). 게시 기록·답글 단 댓글도 private/threads/state.json에 둔다.
+
+환경 변수: THREADS_ACCESS_TOKEN, CLOUDFLARE_ACCOUNT_ID·R2_ACCESS_KEY_ID·R2_SECRET_ACCESS_KEY, R2_BUCKET(기본 tripnal-data)
+사용: python collector/threads.py --slot morning|evening [--dry-run] [--no-reply]
+      python collector/threads.py --slot replies   (댓글 답글만)
+"""
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+API = "https://graph.threads.net/v1.0"
+SITE = "https://tripnalc.com"
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+KST = dt.timezone(dt.timedelta(hours=9))
+TOKEN_KEY = "private/threads/token.json"
+STATE_KEY = "private/threads/state.json"
+BUCKET = os.environ.get("R2_BUCKET", "tripnal-data")
+
+# ---------- 사이트 자료 읽기 ----------
+
+PLACE_RE = re.compile(
+    r'\{ slug: "([^"]+)", name: "([^"]+)", region: "[^"]+", lat: [0-9.]+, lon: [0-9.]+(?:, elevation: ([0-9]+))?, leisure: "([a-z]+)"'
+)
+
+
+def read(path):
+    with open(os.path.join(ROOT, path), encoding="utf-8") as fp:
+        return fp.read()
+
+
+def places():
+    return {m[0]: {"slug": m[0], "name": m[1], "elev": int(m[2]) if m[2] else None, "leisure": m[3]} for m in PLACE_RE.findall(read("src/lib/places.ts"))}
+
+
+def graduated():
+    """구글에 다시 보여주는(개편을 마친) 장소 = MOUNTAIN_GUIDE 키 (src/lib/indexing.ts googleGraduated)"""
+    text = read("src/data/mountain-intro.ts")
+    body = text.split("export const MOUNTAIN_GUIDE", 1)[1].split("\n};", 1)[0]
+    return re.findall(r'^  "([a-z0-9-]+)": \{', body, re.M)
+
+
+def guides():
+    text = read("src/data/guides.ts")
+    out = []
+    for m in re.finditer(r'slug: "([^"]+)",\s*title: "([^"]+)",\s*h1: "([^"]+)",\s*description:\s*"((?:[^"\\]|\\.)*)",\s*date: "([0-9-]+)"', text):
+        out.append({"slug": m[1], "title": m[2], "h1": m[3], "desc": m[4].replace('\\"', '"'), "date": m[5]})
+    return out
+
+
+# ---------- R2 ----------
+
+
+def r2():
+    sys.path.insert(0, os.path.dirname(__file__))
+    from upload import client
+
+    return client()
+
+
+def r2_get(s3, key):
+    try:
+        return json.loads(s3.get_object(Bucket=BUCKET, Key=key)["Body"].read())
+    except s3.exceptions.NoSuchKey:
+        return None
+
+
+def r2_put(s3, key, obj):
+    s3.put_object(Bucket=BUCKET, Key=key, Body=json.dumps(obj, ensure_ascii=False).encode(), ContentType="application/json")
+
+
+# ---------- Threads API ----------
+
+
+def call(method, path, token, **params):
+    params["access_token"] = token
+    url = path if path.startswith("https://") else f"{API}/{path}"
+    data = None
+    if method == "GET":
+        url += "?" + urllib.parse.urlencode(params)
+    else:
+        data = urllib.parse.urlencode(params).encode()
+    req = urllib.request.Request(url, data=data, method=method, headers={"User-Agent": "tripnalc-threads"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        body = e.read().decode(errors="ignore")
+        body = body.replace(token, "***")
+        raise RuntimeError(f"Threads API {method} {path} {e.code}: {body}") from None
+
+
+def token(s3):
+    """R2에 갱신된 토큰이 있으면 그것, 없으면 시크릿. 7일 넘으면 갱신해 R2에 저장"""
+    saved = r2_get(s3, TOKEN_KEY)
+    secret = os.environ.get("THREADS_ACCESS_TOKEN", "").strip()
+    tok = saved["token"] if saved and saved.get("token") else secret
+    if not tok:
+        sys.exit("THREADS_ACCESS_TOKEN 시크릿이 없음")
+    age = time.time() - (saved or {}).get("refreshed", 0)
+    if age > 7 * 86400:
+        try:
+            r = call("GET", "https://graph.threads.net/refresh_access_token", tok, grant_type="th_refresh_token")
+            tok = r["access_token"]
+            r2_put(s3, TOKEN_KEY, {"token": tok, "refreshed": time.time(), "expires_in": r.get("expires_in")})
+            print("토큰 갱신함", flush=True)
+        except Exception as e:
+            # R2 토큰이 만료됐으면 시크릿으로 다시 시도 (SK가 시크릿을 새로 넣은 경우)
+            if saved and secret and secret != tok:
+                print("R2 토큰 갱신 실패, 시크릿으로 다시:", e, flush=True)
+                r2_put(s3, TOKEN_KEY, {"token": "", "refreshed": 0})
+                return token(s3)
+            raise
+    return tok
+
+
+def publish(tok, text, reply_to=None):
+    params = {"media_type": "TEXT", "text": text}
+    if reply_to:
+        params["reply_to_id"] = reply_to
+    c = call("POST", "me/threads", tok, **params)
+    for attempt in range(5):
+        time.sleep(5 + attempt * 5)
+        try:
+            return call("POST", "me/threads_publish", tok, creation_id=c["id"])["id"]
+        except RuntimeError as e:
+            if attempt == 4:
+                raise
+            print("게시 재시도:", e, flush=True)
+
+
+# ---------- 글 만들기 ----------
+
+
+def pick(options, seed):
+    """날짜·슬롯으로 고르는 고정 무작위 (같은 날 다시 돌려도 같은 글)"""
+    h = int(hashlib.sha1(seed.encode()).hexdigest(), 16)
+    return options[h % len(options)]
+
+
+def wind_chill(t, wind_ms):
+    if t is None or wind_ms is None:
+        return t
+    v = wind_ms * 3.6
+    if t > 10 or v < 4.8:
+        return t
+    return 13.12 + 0.6215 * t - 11.37 * v**0.16 + 0.3965 * t * v**0.16
+
+
+def fmt(x):
+    return "-" if x is None else f"{round(x):d}"
+
+
+SNOW = range(71, 87)
+RAINY = set(range(51, 68)) | set(range(80, 83)) | {95, 96, 99}
+
+
+def mountain_post(p, day, when, seed):
+    """명산 정상 날씨 한 줄. when = "오늘" | "내일" """
+    name = p["name"]
+    elev = f"({p['elev']:,}m)" if p["elev"] else ""
+    lo, hi, gust, wind = day.get("tMin"), day.get("tMax"), day.get("gust"), day.get("wind")
+    feel = wind_chill(lo, wind)
+    rain, prob, code = day.get("rain") or 0, day.get("prob") or 0, day.get("code")
+    facts = f"{when} {name}{elev} 최저 {fmt(lo)}° / 최고 {fmt(hi)}°"
+    if gust is not None:
+        facts += f", 돌풍 {fmt(gust)}m/s"
+    if feel is not None and lo is not None and feel < lo - 2:
+        facts += f", 체감 {fmt(feel)}°"
+    if rain >= 1:
+        facts += f", 비·눈 {rain:.0f}mm({fmt(prob)}%)"
+
+    if code in SNOW and rain >= 1:
+        hook = pick(["설경 맛집 오픈. 단, 아이젠 없으면 엉덩이 썰매 확정.", "눈꽃 보러 갔다가 눈사람 돼서 내려오는 코스.", "하얀 세상 보장. 스패츠 안 챙기면 양말 젖음도 보장."], seed)
+    elif rain >= 5 or prob >= 70:
+        hook = pick(["오늘은 산 말고 파전에 막걸리가 맞습니다.", "우비 입고 정상 인증샷? 사진엔 안개만 나옵니다.", "산신령님도 쉬는 날. 다음 맑은 날을 노려요."], seed)
+    elif gust is not None and gust >= 15:
+        hook = pick(["정상에서 모자 날리면 그 모자는 강원도로 이사 갑니다.", "칼바람 정면승부. 귀마개 없으면 귀가 먼저 하산해요.", "바람이 등산 스틱보다 셉니다. 능선 구간 조심."], seed)
+    elif feel is not None and feel <= -10:
+        hook = pick(["콧물이 고드름 되는 온도. 핫팩은 두 개가 기본.", "보온병에 뜨거운 물 필수. 컵라면이 인생 라면 되는 날.", "패딩 위에 바람막이까지, 양파처럼 껴입기 추천."], seed)
+    elif lo is not None and lo <= 0:
+        hook = pick(["정상은 이미 겨울. 산 아래 날씨만 믿고 가면 후회해요.", "아침 계단은 살얼음 주의. 장갑 꼭 챙기세요.", "맑아도 정상은 영하. 얇은 패딩 하나는 배낭에."], seed)
+    else:
+        hook = pick(["오늘 안 가면 손해 보는 날씨.", "산 타기 딱 좋은 날. 핑계 댈 거리가 없어요.", "정상 인증샷 각. 하늘이 도와주는 날."], seed)
+    return f"{facts}\n\n{hook}", f"{name} 3시간 간격 예보·코스별 체크포인트 👉 {SITE}/weather/{p['slug']}"
+
+
+LEISURE_LABEL = [("camping", "⛺ 캠핑"), ("hiking", "⛰️ 산"), ("fishing", "🎣 바다낚시")]
+
+
+def weekend_score(days, leisure):
+    """src/lib/weekend.ts weekendScore와 같은 계산"""
+    s = 10.0
+    rain = sum(d.get("rain") or 0 for d in days)
+    prob = max([0] + [d.get("prob") or 0 for d in days])
+    gust = max([0] + [d.get("gust") or 0 for d in days])
+    hi = max(d["tMax"] if d.get("tMax") is not None else -99 for d in days)
+    lo = min(d["tMin"] if d.get("tMin") is not None else 99 for d in days)
+    snow = any(d.get("code") is not None and 71 <= d["code"] <= 86 for d in days)
+    if not (leisure == "ski" and snow):
+        s -= min(5, rain * 0.8) + (2 if prob >= 60 else 1 if prob >= 40 else 0)
+    s -= max(0, gust - (6 if leisure in ("fishing", "cycling") else 8)) * 0.35
+    if hi > 28:
+        s -= (hi - 28) * 0.4
+    if leisure != "ski":
+        if hi < 15:
+            s -= (15 - hi) * 0.25
+        if lo < 0:
+            s -= -lo * (0.3 if leisure == "camping" else 0.15)
+    s -= sum(1 for d in days if d.get("code") in (3, 45, 48)) * 0.3
+    return max(0, min(10, round(s, 1)))
+
+
+def weekend_post(days_data, pl, dates, seed):
+    lines = []
+    for leisure, label in LEISURE_LABEL:
+        ranked = []
+        for slug, p in pl.items():
+            if p["leisure"] != leisure:
+                continue
+            by = {d["date"]: d for d in days_data.get(slug, [])}
+            ds = [by[x] for x in dates if x in by]
+            if len(ds) != len(dates):
+                continue
+            ranked.append((weekend_score(ds, leisure), -sum(d.get("rain") or 0 for d in ds), p, ds))
+        ranked.sort(key=lambda r: (r[0], r[1]), reverse=True)
+        if ranked:
+            score, _, p, ds = ranked[0]
+            lo = min(d["tMin"] for d in ds if d.get("tMin") is not None)
+            hi = max(d["tMax"] for d in ds if d.get("tMax") is not None)
+            lines.append(f"{label} {p['name']} ({fmt(lo)}~{fmt(hi)}°, {score:.1f}점)")
+    if not lines:
+        return None
+    md = lambda d: f"{int(d[5:7])}/{int(d[8:10])}"
+    rng = f"{md(dates[0])}~{md(dates[-1])}" if len(dates) > 1 else md(dates[0])
+    hook = pick(["주말에 집에만 있으면 날씨가 서운해해요.", "단톡방에 \"어디 갈래?\" 올라오기 전에 먼저 던지세요.", "주말 계획 없는 사람 손. 여기 정답지 있어요.", "날씨 운 쓰러 가는 주말, 자리 먼저 잡는 사람이 승자."], seed)
+    text = f"이번 주말({rng}) 날씨 좋은 곳 1등\n\n" + "\n".join(lines) + f"\n\n{hook}"
+    return text, f"레저별 TOP 8 전체 순위 👉 {SITE}/weekend"
+
+
+def guide_post(g, seed):
+    hook = pick(["저장해 두면 다음 주말에 써먹는 글.", "이거 알고 가면 동행 중에 날씨 박사 됩니다.", "예보 볼 때 헷갈리던 거, 한 번에 정리했어요."], seed)
+    desc = g["desc"]
+    if len(desc) > 220:
+        desc = desc[:217].rsplit(" ", 1)[0] + "…"
+    return f"{g['h1']}\n\n{desc}\n\n{hook}", f"전체 글 👉 {SITE}/guide/{g['slug']}"
+
+
+def compose(slot, now, s3, state):
+    today = now.date()
+    seed = f"{today.isoformat()}:{slot}"
+    pl = places()
+    grads = [s for s in graduated() if s in pl]
+    data = r2_get(s3, "weekend/days.json") if s3 else json.load(open(os.environ["DAYS_JSON"], encoding="utf-8"))
+    days_data = (data or {}).get("places", {})
+    used = {h.get("key") for h in state.get("posts", [])[-6:]}
+
+    if slot == "evening":
+        wd = today.weekday()  # 월=0
+        if wd in (3, 4):  # 목·금: 이번 주말 TOP3
+            sat = today + dt.timedelta(days=5 - wd)
+            dates = [sat.isoformat(), (sat + dt.timedelta(days=1)).isoformat()]
+            r = weekend_post(days_data, pl, dates, seed)
+            if r:
+                return f"weekend:{dates[0]}:{wd}", *r
+        posted = {h.get("key") for h in state.get("posts", [])}
+        for g in sorted(guides(), key=lambda g: g["date"], reverse=True):
+            if g["date"] >= (today - dt.timedelta(days=2)).isoformat() and f"guide:{g['slug']}" not in posted:
+                return f"guide:{g['slug']}", *guide_post(g, seed)
+
+    when, day = ("오늘", today) if slot == "morning" else ("내일", today + dt.timedelta(days=1))
+    # 최근 글에 안 나온 명산을 날짜로 돌려가며
+    order = sorted(grads, key=lambda s: hashlib.sha1(f"{seed}:{s}".encode()).hexdigest())
+    order = [s for s in order if f"mountain:{s}" not in used] + [s for s in order if f"mountain:{s}" in used]
+    for slug in order:
+        d = next((x for x in days_data.get(slug, []) if x["date"] == day.isoformat()), None)
+        if d:
+            return f"mountain:{slug}", *mountain_post(pl[slug], d, when, seed)
+    return None
+
+
+# ---------- 댓글 답글 ----------
+
+REPLY_THANKS = ["댓글 고마워요 🙂", "들러 주셔서 고마워요!", "반가워요 🙌", "좋은 말씀 고마워요!"]
+
+
+def answer_replies(tok, state, dry):
+    """최근 내 글 10개에 남이 단 댓글(바로 아래 댓글)에 한 번씩 답글. 한 번에 최대 8개"""
+    me = call("GET", "me", tok, fields="id,username")
+    done = set(state.get("answered", []))
+    posts = call("GET", "me/threads", tok, fields="id,text,timestamp", limit=10).get("data", [])
+    sent = 0
+    for post in posts:
+        m = re.search(r"https://tripnalc\.com/\S+", state.get("links", {}).get(post["id"], ""))
+        link = m.group(0) if m else None
+        replies = call("GET", f"{post['id']}/replies", tok, fields="id,text,username,is_reply_owned_by_me,hide_status").get("data", [])
+        for r in replies:
+            if r["id"] in done or r.get("is_reply_owned_by_me") or r.get("username") == me.get("username"):
+                continue
+            if r.get("hide_status") not in (None, "NOT_HUSHED", "UNHUSHED"):
+                done.add(r["id"])
+                continue
+            text = r.get("text") or ""
+            if "?" in text or "？" in text:
+                msg = "좋은 질문이에요! 장소를 검색하면 3시간 간격 예보를 바로 볼 수 있어요" + (f" 👉 {link}" if link else f" 👉 {SITE}")
+            else:
+                msg = pick(REPLY_THANKS, r["id"]) + " 주말 날씨 궁금한 곳 있으면 편하게 물어봐 주세요."
+            print("답글:", r.get("username"), "|", text[:40], "→", msg, flush=True)
+            if not dry:
+                publish(tok, msg, reply_to=r["id"])
+            done.add(r["id"])
+            sent += 1
+            if sent >= 8:
+                break
+        if sent >= 8:
+            break
+    state["answered"] = list(done)[-500:]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--slot", choices=["auto", "morning", "evening", "replies"], default="auto")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--no-reply", action="store_true", help="댓글 답글은 건너뜀")
+    ap.add_argument("--local", action="store_true", help="R2 없이 DAYS_JSON 파일로 글만 미리보기")
+    a = ap.parse_args()
+    now = dt.datetime.now(KST)
+    if a.slot == "auto":
+        # 예약 실행이 늦게 시작돼도 아침 글이 점심에, 저녁 글이 한밤에 올라가지 않게 시각으로 고른다
+        a.slot = "morning" if 5 <= now.hour < 11 else "evening" if 17 <= now.hour < 23 else "replies"
+        print("slot:", a.slot, flush=True)
+
+    if a.local:
+        r = compose(a.slot, now, None, {})
+        print(json.dumps(r, ensure_ascii=False, indent=1))
+        return
+
+    if not os.environ.get("THREADS_ACCESS_TOKEN") and not a.dry_run:
+        print("THREADS_ACCESS_TOKEN 시크릿이 아직 없어 건너뜀", flush=True)
+        return
+    s3 = r2()
+    state = r2_get(s3, STATE_KEY) or {}
+    slot_key = f"{now.date().isoformat()}:{a.slot}"
+    if a.slot != "replies" and slot_key in state.get("slots", []):
+        print("이 시간대 글은 이미 올림:", slot_key, flush=True)
+        a.slot = "replies"
+    tok = None if a.dry_run and not os.environ.get("THREADS_ACCESS_TOKEN") else token(s3)
+
+    if a.slot != "replies":
+        r = compose(a.slot, now, s3, state)
+        if not r:
+            sys.exit("올릴 글을 만들지 못함 (weekend/days.json 확인)")
+        key, text, link = r
+        print(f"[{key}]\n{text}\n--- 첫 댓글 ---\n{link}", flush=True)
+        if not a.dry_run:
+            pid = publish(tok, text)
+            publish(tok, link, reply_to=pid)
+            state.setdefault("posts", []).append({"id": pid, "key": key, "at": now.isoformat(timespec="minutes")})
+            state["posts"] = state["posts"][-200:]
+            state.setdefault("links", {})[pid] = link
+            state["links"] = dict(list(state["links"].items())[-30:])
+            state["slots"] = (state.get("slots", []) + [slot_key])[-60:]
+            print("게시함", pid, flush=True)
+
+    if tok and not a.no_reply:
+        try:
+            answer_replies(tok, state, a.dry_run)
+        except Exception as e:  # 답글 실패로 게시 기록을 잃지 않게
+            print("답글 실패:", e, flush=True)
+    if not a.dry_run:
+        r2_put(s3, STATE_KEY, state)
+
+
+if __name__ == "__main__":
+    main()

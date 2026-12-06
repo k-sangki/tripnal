@@ -1,0 +1,42 @@
+name: Threads
+
+# Threads(@트립날씨) 자동 게시: 하루 2번(07:10·19:40 KST) 글 1개 + 링크 첫 댓글, 내 글에 달린 댓글 답글 (collector/threads.py).
+# 제시간 실행은 Cloudflare 예약 작업(wrangler.jsonc 10 22·40 10)이 workflow_dispatch로 시작시키고, GitHub 예약은 예비.
+# 같은 날 같은 시간대 글은 한 번만 올린다. 시각이 너무 늦으면(아침 11시·밤 11시 넘음) 댓글 답글만 한다.
+# 필요한 시크릿: THREADS_ACCESS_TOKEN (없으면 아무것도 안 하고 끝남), R2 시크릿.
+on:
+  schedule:
+    - cron: "25 22 * * *"
+    - cron: "55 10 * * *"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "auto(시각으로) · morning · evening · replies"
+        required: false
+        default: "auto"
+      dry_run:
+        description: "true면 글만 만들어 보고 올리지 않음"
+        required: false
+        default: "false"
+
+concurrency: threads
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install boto3
+      - name: 게시
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          SLOT: ${{ inputs.slot || 'auto' }}
+          DRY: ${{ inputs.dry_run == 'true' && '--dry-run' || '' }}
+        run: python collector/threads.py --slot "$SLOT" $DRY

@@ -53,7 +53,7 @@ export const METRIC_LABEL: Record<MetricKey, string> = {
   range: "일교차",
 };
 
-export type GroupId = "marine" | "active" | "camp" | "snow" | "view" | "outdoor" | "air";
+export type GroupId = "marine" | "active" | "camp" | "snow" | "view" | "outdoor" | "air" | "trip";
 
 export interface ActivityGroup {
   id: GroupId;
@@ -79,6 +79,8 @@ export const GROUPS: ActivityGroup[] = [
   { id: "air", primary: ["wind", "windDir", "turbulence"] },
   // 가시거리·구름
   { id: "view", primary: ["visibility", "cloud"], sun: "both" },
+  // 여행·피크닉·산책: 하늘(구름)·미세먼지·자외선·체감온도 (2026-12-06 SK: 활동 칸에 "여행" 추가)
+  { id: "trip", primary: ["cloud", "pm10", "uv", "feels"], sun: "sunset" },
 ];
 
 export const ACTIVITIES = [
@@ -99,8 +101,8 @@ export const ACTIVITIES = [
   { id: "drive", label: "드라이브", emoji: "🚗", group: "view" },
   { id: "sunview", label: "일출/일몰 감상", emoji: "🌅", group: "view" },
   { id: "running", label: "러닝", emoji: "🏃", group: "outdoor" },
-  { id: "travel", label: "여행", emoji: "🧳", group: "outdoor" },
-  { id: "picnic", label: "피크닉/산책", emoji: "🧺", group: "outdoor" },
+  { id: "travel", label: "여행", emoji: "🧳", group: "trip" },
+  { id: "picnic", label: "피크닉/산책", emoji: "🧺", group: "trip" },
   { id: "badminton", label: "배드민턴", emoji: "🏸", group: "air" },
   { id: "drone", label: "드론 비행", emoji: "🚁", group: "air" },
   { id: "paragliding", label: "패러글라이딩", emoji: "🪂", group: "air" },
@@ -150,6 +152,7 @@ export const LEISURES: Leisure[] = ACTIVITIES.map((a) => {
   return { ...a, ...rowsForGroup(g), groupItems, groupLabel: groupItems.join(" · "), emphasis: g.primary, sun: g.sun };
 });
 
+/** 활동을 안 고르면 여행 (2026-12-06 SK: 메인 기본을 캠핑 → 여행) */
 export function getLeisure(id: string | null | undefined): Leisure {
-  return LEISURES.find((l) => l.id === id) ?? LEISURES.find((l) => l.id === "camping")!;
+  return LEISURES.find((l) => l.id === id) ?? LEISURES.find((l) => l.id === "travel")!;
 }

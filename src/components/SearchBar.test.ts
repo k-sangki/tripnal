@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { PLACES } from "@/lib/places";
 import { localMatches, merge } from "./SearchBar";
+import { overseasMatches, withOverseas } from "./SearchBar";
+import { DESTINATIONS } from "@/lib/overseas";
 
 describe("localMatches", () => {
   it("이름이 검색어로 시작하는 장소를 먼저 찾는다", () => {
@@ -23,5 +25,21 @@ describe("merge", () => {
       { name: "자라섬", address: "y", lat: 37.81, lon: 127.52 },
     ];
     expect(merge(local, remote).map((r) => r.name)).toEqual(["자라섬 오토캠핑장", "자라섬"]);
+  });
+});
+
+describe("해외 여행지 검색", () => {
+  it("이름이 맞는 해외 여행지는 맨 앞, 페이지 주소를 가진다", () => {
+    const r = withOverseas(DESTINATIONS, "홍콩", [{ name: "홍콩", address: "경기 남양주시", lat: 37.6, lon: 127.2 }]);
+    expect(r[0]).toMatchObject({ name: "홍콩", href: "/overseas/hong-kong" });
+    expect(r[1].href).toBeUndefined();
+  });
+  it("영문 이름으로도 찾는다", () => {
+    expect(overseasMatches(DESTINATIONS, "osaka")[0].href).toBe("/overseas/osaka");
+  });
+  it("나라 이름이면 그 나라 여행지 3곳", () => {
+    const r = overseasMatches(DESTINATIONS, "일본");
+    expect(r.length).toBe(3);
+    expect(r.every((x) => x.address.includes("일본"))).toBe(true);
   });
 });

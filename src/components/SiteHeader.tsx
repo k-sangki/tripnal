@@ -3,6 +3,8 @@ import { NoCrawlLink } from "./NoCrawlLink";
 import { Logo } from "./Logo";
 import { InstallButton } from "./InstallButton";
 import { SLOGAN, SLOGAN_C } from "@/lib/brand";
+import { AdSlot } from "./AdSlot";
+import { AD_SLOTS } from "@/lib/adSlots";
 
 const OV_FONT = `https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=${encodeURIComponent("해외날씨·여행지")}&display=swap`;
 /** 띠 아랫줄: 날씨(맑은 곳)와 돈(싼 곳) 두 가지 이득을 짧게, 수고는 적게(3초) */
@@ -28,14 +30,33 @@ export function OverseasBanner({ className }: { className?: string }) {
   );
 }
 
-/** overseasBanner: 맨 위 "해외날씨 보러가기" 띠 카드 (해외 날씨 페이지에서는 끈다). */
+/**
+ * overseasBanner: 맨 위 "해외날씨 보러가기" 띠 카드 (해외 날씨 페이지에서는 끈다).
+ * topAd: 모바일 페이지 최상단(로고 위) 낮은 가로 배너. UI 사이에 끼면 화면이 잘려 보여 맨 위로 (SK 2026-12-06). PC는 사이드 광고가 있어 숨김.
+ */
 export function SiteHeader({
   overseasBanner = true,
+  topAd = false,
 }: {
   overseasBanner?: boolean;
+  topAd?: boolean;
 }) {
   return (
     <>
+      {topAd && (
+        // 높이 100px 고정 자리: 광고가 채워지면 광고가 위를 덮고, 안 채워지거나 차단되면 아래 "주말 좋은 곳" 띠가 보인다.
+        // 자리가 접히지 않아 화면이 흔들리지 않는다(CLS 0).
+        <div className="ad-top-wrap mobile-only">
+          <Link href="/weekend" className="ad-top-house">
+            <span className="ov-banner-text">
+              <b>☀️ 이번 주말 날씨 좋은 곳</b>
+              <small>집에만 있긴 아까운 캠핑장·산·바다</small>
+            </span>
+            <span>보러가기 →</span>
+          </Link>
+          <AdSlot slot={AD_SLOTS.top} format={null} className="ad-top" />
+        </div>
+      )}
       <header className="topbar">
         <Link href="/" aria-label="트립날씨 tripnalc 홈" className="brand">
           <Logo />

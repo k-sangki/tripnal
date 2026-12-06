@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "17 0 * * 1"
   workflow_dispatch:
+    inputs:
+      urls:
+        description: "쉼표로 나눈 주소 (비우면 사이트맵 전체)"
+        required: false
+        default: ""
 
 jobs:
   ping:
@@ -15,4 +20,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python collector/indexnow.py
+      - run: python collector/indexnow.py --urls "$URLS"
+        env:
+          URLS: ${{ inputs.urls }}

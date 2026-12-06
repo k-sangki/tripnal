@@ -1,7 +1,9 @@
 """
 독일 기상청(DWD) ICON 전지구 예보에서 한국 영역 값을 뽑아 격자점별 JSON으로 만든다. collect.py(ECMWF)와 같은 모양.
 
-- 원본: DWD Open Data (opendata.dwd.de, 출처 표기 시 상업 이용 가능). 정이십면체 격자(약 13km)라
+- 원본: DWD Open Data (opendata.dwd.de, 출처 표기 시 상업 이용 가능). 2026-12 초 DWD가 옛 경로
+  (weather/nwp/icon/grib/{hh}/{var}/…grib2.bz2)를 내리고 새 경로(weather/nwp/v1/m/icon/p/{VAR}/r/{시각}/s/PT{HHH}H00M.grib2,
+  압축 없음)만 남겨, 새 경로로 받는다. 격자(정이십면체 2,949,120칸)는 같다. 정이십면체 격자(약 13km)라
   격자 중심 좌표(CLAT·CLON)로 0.25° 격자점마다 가장 가까운 칸을 고른다.
 - 결과: out/icon/{run}/{lat}_{lon}.json, out/icon/latest.json
 - 시각: 3시간 간격으로 180시간(7.5일)까지. 돌풍은 그 3시간 동안의 최대값.
@@ -24,7 +26,7 @@ import numpy as np
 from collect import LAT_MAX, LAT_MIN, LON_MAX, LON_MIN, RES, http, r1, retry
 from overseas import POINTS
 
-BASE = "https://opendata.dwd.de/weather/nwp/icon/grib"
+BASE = "https://opendata.dwd.de/weather/nwp/v1/m/icon/p"
 STEPS = list(range(0, 181, 3))
 # 1시간 간격 출력은 78시간까지라, 그 안에서는 돌풍을 매시간 받아 3시간 최대를 낸다
 HOURLY_UNTIL = 78
@@ -32,14 +34,17 @@ VARS = ["T_2M", "TD_2M", "U_10M", "V_10M", "TOT_PREC", "SNOW_GSP", "SNOW_CON", "
 
 
 def url(run, var, step=None):
-    hh = run[8:10]
-    if step is None:
-        return f"{BASE}/{hh}/{var.lower()}/icon_global_icosahedral_time-invariant_{run}_{var}.grib2.bz2"
-    return f"{BASE}/{hh}/{var.lower()}/icon_global_icosahedral_single-level_{run}_{step:03d}_{var}.grib2.bz2"
+    """run=YYYYMMDDHH. 고정 값(CLAT·CLON·HSURF)은 step 없이 → 각 run의 0시간 파일"""
+    t = f"{run[:4]}-{run[4:6]}-{run[6:8]}T{run[8:10]}:00"
+    return f"{BASE}/{var}/r/{t}/s/PT{step or 0:03d}H00M.grib2"
 
 
 def values(u):
-    msg = eccodes.codes_new_from_message(bz2.decompress(http(u)))
+    raw = http(u)
+    # 새 경로는 압축 없는 grib2. 혹시 bz2로 돌아와도 읽히게 둔다
+    if raw[:3] == b"BZh":
+        raw = bz2.decompress(raw)
+    msg = eccodes.codes_new_from_message(raw)
     try:
         return eccodes.codes_get_values(msg)
     finally:

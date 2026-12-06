@@ -3,7 +3,7 @@
 열쇠 파일은 public/{KEY}.txt (공개용 값이라 비밀이 아니다).
 
 환경 변수: SITE_URL(기본 https://tripnalc.com)
-사용: python collector/indexnow.py [--dry-run]
+사용: python collector/indexnow.py [--dry-run] [--urls 주소1,주소2]  (--urls면 그 주소만)
 """
 
 import argparse
@@ -32,8 +32,9 @@ def urls():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--urls", default="", help="쉼표로 나눈 주소 (매일 개편한 페이지만 알릴 때)")
     a = ap.parse_args()
-    found = urls()
+    found = [u.strip() for u in a.urls.split(",") if u.strip()] or urls()
     host = urllib.parse.urlparse(SITE).netloc
     body = json.dumps({"host": host, "key": KEY, "keyLocation": f"{SITE}/{KEY}.txt", "urlList": found[:10000]}).encode()
     print("주소", len(found), flush=True)

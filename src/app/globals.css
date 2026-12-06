@@ -603,6 +603,58 @@ a[data-nocrawl] {
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
+/* 모바일 페이지 최상단(로고 위) 낮은 가로 배너 (320×100·320×50).
+   100px 자리를 늘 잡아 두고, 광고가 없으면 아래 깔린 "주말 좋은 곳" 띠가 보인다 → 흔들림 0 */
+.ad-top-wrap {
+  position: relative;
+  height: 100px;
+  margin-top: 8px;
+}
+.ad-top-house {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(100deg, #fff4d6 0%, #fffaf0 50%, #ffffff 100%);
+  box-shadow: var(--shadow);
+  color: var(--pine);
+  font-weight: 700;
+  text-decoration: none;
+}
+.ad-top-house b {
+  font-size: 18px;
+}
+.ad-slot.ad-top {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100px;
+  min-height: 0;
+}
+/* 광고가 아직 안 왔을 땐 투명·통과(아래 띠가 보이고 눌림), 채워지면 띠를 가린다 */
+.ad-slot.ad-top:not([data-ad-status="filled"]) {
+  pointer-events: none;
+}
+.ad-slot.ad-top[data-ad-status="filled"] {
+  background: var(--bg);
+}
+.mobile-only {
+  display: block;
+}
+@media (min-width: 1024px) {
+  .mobile-only {
+    display: none !important;
+  }
+}
+/* 광고가 안 채워진 자리는 빈 칸으로 남기지 않고 접는다 (애드센스 권장 방식) */
+ins.ad-slot[data-ad-status="unfilled"] {
+  display: none !important;
+}
 .ad-slot.dev {
   display: grid;
   place-items: center;

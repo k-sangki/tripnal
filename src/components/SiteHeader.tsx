@@ -43,7 +43,20 @@ export function SiteHeader({
 }) {
   return (
     <>
-      {topAd && <AdSlot slot={AD_SLOTS.top} format={null} className="ad-top mobile-only" />}
+      {topAd && (
+        // 높이 100px 고정 자리: 광고가 채워지면 광고가 위를 덮고, 안 채워지거나 차단되면 아래 "주말 좋은 곳" 띠가 보인다.
+        // 자리가 접히지 않아 화면이 흔들리지 않는다(CLS 0).
+        <div className="ad-top-wrap mobile-only">
+          <Link href="/weekend" className="ad-top-house">
+            <span className="ov-banner-text">
+              <b>☀️ 이번 주말 날씨 좋은 곳</b>
+              <small>집에만 있긴 아까운 캠핑장·산·바다</small>
+            </span>
+            <span>보러가기 →</span>
+          </Link>
+          <AdSlot slot={AD_SLOTS.top} format={null} className="ad-top" />
+        </div>
+      )}
       <header className="topbar">
         <Link href="/" aria-label="트립날씨 tripnalc 홈" className="brand">
           <Logo />

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { localePath, type ForeignLocale } from "@/lib/i18n";
 import { KOREA_MONTH_CITIES, clothes, degrees, krNormals, monthName, monthNotes, vsHome } from "@/lib/korea-month";
-import { AD_SLOTS, AdSlot } from "./AdSlot";
+import { AdSlot } from "./AdSlot";
+import { AD_SLOTS } from "@/lib/adSlots";
 import { cityName } from "./KoreaMonthPage";
 
 type Text = Record<ForeignLocale, string>;

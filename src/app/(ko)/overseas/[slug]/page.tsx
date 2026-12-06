@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AD_SLOTS, AdSlot } from "@/components/AdSlot";
+import { AdSlot } from "@/components/AdSlot";
+import { AD_SLOTS } from "@/lib/adSlots";
 import { ForecastButton, TravelPrepCard } from "@/components/CityClimate";
 import { CityIssues, CityMonths } from "@/components/CityMonths";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";

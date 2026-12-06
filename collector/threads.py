@@ -9,7 +9,7 @@ Threads(@트립날씨) 자동 게시. 하루 2번(아침·저녁) 글 1개를 �
 - 토큰: 처음엔 시크릿 THREADS_ACCESS_TOKEN을 쓰고, 7일마다 갱신해 R2 private/threads/token.json에 둔다
   (장기 토큰은 60일 만료. 사이트는 private/ 키를 읽지 않는다). 게시 기록·답글 단 댓글도 private/threads/state.json에 둔다.
 
-환경 변수: THREADS_ACCESS_TOKEN, CLOUDFLARE_ACCOUNT_ID·R2_ACCESS_KEY_ID·R2_SECRET_ACCESS_KEY, R2_BUCKET(기본 tripnal-data)
+환경 변수: THREADS_ACCESS_TOKEN(·_JP_·_TW_ 계정별), CLOUDFLARE_ACCOUNT_ID·R2_ACCESS_KEY_ID·R2_SECRET_ACCESS_KEY, R2_BUCKET(기본 tripnal-data)
 사용: python collector/threads.py --slot morning|evening [--dry-run] [--no-reply]
       python collector/threads.py --slot replies   (댓글 답글만)
 """
@@ -29,8 +29,16 @@ API = "https://graph.threads.net/v1.0"
 SITE = "https://tripnalc.com"
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 KST = dt.timezone(dt.timedelta(hours=9))
+# 계정: ko(@tripnalc, 한국어), jp(@tripnalc_jp, 일본어), tw(@tripnalc_tw, 대만 번체 중국어). SK 2026-12-06
+ACCOUNTS = {
+    "ko": {"env": "THREADS_ACCESS_TOKEN", "prefix": "private/threads/", "lang": "ko"},
+    "jp": {"env": "THREADS_JP_ACCESS_TOKEN", "prefix": "private/threads/jp/", "lang": "ja"},
+    "tw": {"env": "THREADS_TW_ACCESS_TOKEN", "prefix": "private/threads/tw/", "lang": "zh"},
+}
+ACCOUNT = ACCOUNTS["ko"]
 TOKEN_KEY = "private/threads/token.json"
 STATE_KEY = "private/threads/state.json"
+TOKEN_ENV = "THREADS_ACCESS_TOKEN"
 BUCKET = os.environ.get("R2_BUCKET", "tripnal-data")
 
 # ---------- 사이트 자료 읽기 ----------
@@ -109,10 +117,10 @@ def call(method, path, token, **params):
 def token(s3):
     """R2에 갱신된 토큰이 있으면 그것, 없으면 시크릿. 7일 넘으면 갱신해 R2에 저장"""
     saved = r2_get(s3, TOKEN_KEY)
-    secret = os.environ.get("THREADS_ACCESS_TOKEN", "").strip()
+    secret = os.environ.get(TOKEN_ENV, "").strip()
     tok = saved["token"] if saved and saved.get("token") else secret
     if not tok:
-        sys.exit("THREADS_ACCESS_TOKEN 시크릿이 없음")
+        sys.exit(f"{TOKEN_ENV} 시크릿이 없음")
     if not (saved and saved.get("token")):
         # 새로 발급한 토큰은 24시간이 지나야 갱신할 수 있으므로, 처음엔 받은 시각만 적어 두고 7일 뒤 갱신한다
         r2_put(s3, TOKEN_KEY, {"token": secret, "refreshed": time.time()})
@@ -279,6 +287,10 @@ def enqueue(s3, raw):
     items = json.loads(raw)
     if isinstance(items, dict):
         items = [items]
+    me = next(k for k, v in ACCOUNTS.items() if v is ACCOUNT)
+    items = [it for it in items if it.get("account", "ko") == me]  # 한 번에 세 계정 글을 넣을 수 있게
+    if not items:
+        return
     q = r2_get(s3, QUEUE_KEY) or []
     for it in items:
         date, slot, text, image = it["date"], it["slot"], it["text"].strip(), (it.get("image") or "").strip()
@@ -290,6 +302,48 @@ def enqueue(s3, raw):
     q = sorted(q, key=lambda x: (x["date"], x["slot"]))[-20:]
     r2_put(s3, QUEUE_KEY, q)
     print("대기열:", [(x["date"], x["slot"]) for x in q], flush=True)
+
+
+FOREIGN = {
+    "ja": {
+        "when": {"morning": "今日", "evening": "明日"},
+        "line": "{when}の{name}は最低{lo}℃、最高{hi}℃。",
+        "rain": "雨か雪が{rain}mmほど降る予報です。",
+        "wind": "風が強く、体感はもっと寒く感じそう。",
+        "hooks": ["旅行の服装はこれを見てから決めてください。", "韓国旅行中の方、出かける前にチェックを。", "3時間ごとの天気を日本語で見られます。"],
+        "link": "3時間ごとの予報",
+    },
+    "zh": {
+        "when": {"morning": "今天", "evening": "明天"},
+        "line": "{when}{name}最低{lo}°C、最高{hi}°C。",
+        "rain": "預報會下{rain}mm左右的雨或雪。",
+        "wind": "風很大，體感會更冷。",
+        "hooks": ["去韓國玩的朋友，出門前先看一下。", "穿搭照這個準備就對了。", "每3小時的天氣，中文就能看。"],
+        "link": "每3小時預報",
+    },
+}
+
+
+def foreign_post(slot, today, days_data, used, seed):
+    """일본어·대만 계정 대체 글: 외국어판이 있는 도시(PLACE_TEXT) 중 하나의 오늘/내일 날씨"""
+    lang = ACCOUNT["lang"]
+    t = FOREIGN[lang]
+    text = read("src/data/places-i18n.ts")
+    names = dict(re.findall(r'^  "?([a-z0-9-]+)"?: \{\n(?:.*\n)*?    ' + lang + r': \{ name: "([^"]+)"', text, re.M))
+    day = today if slot == "morning" else today + dt.timedelta(days=1)
+    order = sorted(names, key=lambda x: hashlib.sha1(f"{seed}:{x}".encode()).hexdigest())
+    order = [x for x in order if f"city:{x}" not in used] + [x for x in order if f"city:{x}" in used]
+    for slug in order:
+        d = next((x for x in days_data.get(slug, []) if x["date"] == day.isoformat()), None)
+        if not d or d.get("tMin") is None:
+            continue
+        body = t["line"].format(when=t["when"][slot], name=names[slug], lo=fmt(d["tMin"]), hi=fmt(d.get("tMax")))
+        if (d.get("rain") or 0) >= 1:
+            body += t["rain"].format(rain=f"{d['rain']:.0f}")
+        elif (d.get("gust") or 0) >= 12:
+            body += t["wind"]
+        return f"city:{slug}", f"{body}\n{pick(t['hooks'], seed)}", f"{t['link']} {SITE}/{lang}/weather/{slug}", f"{SITE}/api/og?slug={slug}&lang={lang}"
+    return None
 
 
 def compose(slot, now, s3, state):
@@ -305,6 +359,8 @@ def compose(slot, now, s3, state):
     data = r2_get(s3, "weekend/days.json") if s3 else json.load(open(os.environ["DAYS_JSON"], encoding="utf-8"))
     days_data = (data or {}).get("places", {})
     used = {h.get("key") for h in state.get("posts", [])[-6:]}
+    if ACCOUNT["lang"] != "ko":
+        return foreign_post(slot, today, days_data, used, seed)
 
     if slot == "evening":
         wd = today.weekday()  # 월=0
@@ -352,7 +408,11 @@ def answer_replies(tok, state, dry):
                 done.add(r["id"])
                 continue
             text = r.get("text") or ""
-            if "?" in text or "？" in text:
+            if ACCOUNT["lang"] == "ja":
+                msg = "コメントありがとうございます！" + (f" 天気はこちらから {link}" if ("?" in text or "？" in text) else "")
+            elif ACCOUNT["lang"] == "zh":
+                msg = "謝謝留言！" + (f" 天氣可以看這裡 {link}" if ("?" in text or "？" in text) else "")
+            elif "?" in text or "？" in text:
                 msg = "좋은 질문이에요! 장소를 검색하면 3시간 간격 예보를 바로 볼 수 있어요" + (f" 👉 {link}" if link else f" 👉 {SITE}")
             else:
                 msg = pick(REPLY_THANKS, r["id"]) + " 주말 날씨 궁금한 곳 있으면 편하게 물어봐 주세요."
@@ -371,11 +431,16 @@ def answer_replies(tok, state, dry):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--slot", choices=["auto", "morning", "evening", "replies"], default="auto")
+    ap.add_argument("--account", choices=list(ACCOUNTS), default="ko")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-reply", action="store_true", help="댓글 답글은 건너뜀")
     ap.add_argument("--enqueue", default=os.environ.get("THREADS_QUEUE", ""), help="대기열에 넣을 글 JSON")
     ap.add_argument("--local", action="store_true", help="R2 없이 DAYS_JSON 파일로 글만 미리보기")
     a = ap.parse_args()
+    global ACCOUNT, TOKEN_KEY, STATE_KEY, QUEUE_KEY, TOKEN_ENV
+    ACCOUNT = ACCOUNTS[a.account]
+    TOKEN_ENV = ACCOUNT["env"]
+    TOKEN_KEY, STATE_KEY, QUEUE_KEY = (ACCOUNT["prefix"] + n for n in ("token.json", "state.json", "queue.json"))
     now = dt.datetime.now(KST)
     if a.slot == "auto":
         # 예약 실행이 늦게 시작돼도 아침 글이 점심에, 저녁 글이 한밤에 올라가지 않게 시각으로 고른다
@@ -387,8 +452,8 @@ def main():
         print(json.dumps(r, ensure_ascii=False, indent=1))
         return
 
-    if not os.environ.get("THREADS_ACCESS_TOKEN") and not a.dry_run:
-        print("THREADS_ACCESS_TOKEN 시크릿이 아직 없어 건너뜀", flush=True)
+    if not os.environ.get(TOKEN_ENV) and not a.dry_run:
+        print(f"{TOKEN_ENV} 시크릿이 아직 없어 건너뜀", flush=True)
         return
     s3 = r2()
     if a.enqueue.strip():
@@ -398,7 +463,7 @@ def main():
     if a.slot != "replies" and slot_key in state.get("slots", []):
         print("이 시간대 글은 이미 올림:", slot_key, flush=True)
         a.slot = "replies"
-    tok = None if a.dry_run and not os.environ.get("THREADS_ACCESS_TOKEN") else token(s3)
+    tok = None if a.dry_run and not os.environ.get(TOKEN_ENV) else token(s3)
 
     if a.slot != "replies":
         r = compose(a.slot, now, s3, state)

@@ -324,6 +324,10 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                 />}
             </div>
           </section>
+          {/* 모바일 상단 낮은 배너: 장소 카드 바로 아래 (SK 2026-12-06 시안 B). PC는 사이드 광고가 있어 숨김 */}
+          {ads && (
+            <AdSlot slot={AD_SLOTS.top} format={null} className="ad-top mobile-only" />
+          )}
         </div>
 
 

@@ -7,4 +7,6 @@ export const AD_SLOTS = {
   betweenDays: process.env.NEXT_PUBLIC_AD_SLOT_DAYS?.trim(),
   side: process.env.NEXT_PUBLIC_AD_SLOT_SIDE?.trim(),
   bottom: process.env.NEXT_PUBLIC_AD_SLOT_BOTTOM?.trim(),
+  /** 모바일 장소 카드 아래 낮은 가로 배너. 따로 만든 광고 단위가 없으면 요약 광고 단위를 같이 쓴다 */
+  top: process.env.NEXT_PUBLIC_AD_SLOT_TOP?.trim() || process.env.NEXT_PUBLIC_AD_SLOT_SUMMARY?.trim(),
 };

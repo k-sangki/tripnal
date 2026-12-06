@@ -118,19 +118,28 @@ def token(s3):
     """R2에 갱신된 토큰이 있으면 그것, 없으면 시크릿. 7일 넘으면 갱신해 R2에 저장"""
     saved = r2_get(s3, TOKEN_KEY)
     secret = os.environ.get(TOKEN_ENV, "").strip()
+    fp = hashlib.sha256(secret.encode()).hexdigest()[:16] if secret else ""
+    if saved and fp and saved.get("secret_fp") != fp and saved.get("secret_fp") is not None:
+        # 시크릿을 새로 넣었으면(권한 추가 뒤 재발급 등) 저장된 옛 토큰 대신 새 시크릿을 쓴다
+        print("새 시크릿 감지, 저장된 토큰 교체", flush=True)
+        saved = None
     tok = saved["token"] if saved and saved.get("token") else secret
     if not tok:
         sys.exit(f"{TOKEN_ENV} 시크릿이 없음")
     if not (saved and saved.get("token")):
         # 새로 발급한 토큰은 24시간이 지나야 갱신할 수 있으므로, 처음엔 받은 시각만 적어 두고 7일 뒤 갱신한다
-        r2_put(s3, TOKEN_KEY, {"token": secret, "refreshed": time.time()})
+        r2_put(s3, TOKEN_KEY, {"token": secret, "refreshed": time.time(), "secret_fp": fp})
         return secret
+    if saved.get("secret_fp") is None and fp:
+        # 예전 형식: 지금 시크릿 지문을 기록만 해 둔다(다음부터 바뀌면 교체)
+        saved["secret_fp"] = fp
+        r2_put(s3, TOKEN_KEY, saved)
     age = time.time() - saved.get("refreshed", 0)
     if age > 7 * 86400:
         try:
             r = call("GET", "https://graph.threads.net/refresh_access_token", tok, grant_type="th_refresh_token")
             tok = r["access_token"]
-            r2_put(s3, TOKEN_KEY, {"token": tok, "refreshed": time.time(), "expires_in": r.get("expires_in")})
+            r2_put(s3, TOKEN_KEY, {"token": tok, "refreshed": time.time(), "expires_in": r.get("expires_in"), "secret_fp": fp})
             print("토큰 갱신함", flush=True)
         except Exception as e:
             # R2 토큰이 만료됐으면 시크릿으로 다시 시도 (SK가 시크릿을 새로 넣은 경우)
@@ -428,9 +437,48 @@ def answer_replies(tok, state, dry):
     state["answered"] = list(done)[-500:]
 
 
+# 반응하러 갈 글 찾기(키워드 검색). 자동으로 좋아요·댓글은 하지 않고 목록만 보여 준다(Meta 약관).
+FIND_TERMS = {
+    "ko": ["캠핑 날씨", "등산 날씨", "낚시 물때", "주말 여행 날씨", "차박", "백패킹"],
+    "jp": ["韓国旅行 天気", "ソウル旅行", "釜山旅行", "済州島 旅行", "韓国 服装"],
+    "tw": ["韓國旅遊 天氣", "首爾自由行", "釜山自由行", "濟州島 旅遊", "韓國 穿搭"],
+}
+
+
+def find_posts(tok, account, out=None):
+    fields = "id,text,permalink,timestamp,username,has_replies,is_reply"
+    seen, rows = set(), []
+    for q in FIND_TERMS[account]:
+        try:
+            r = call("GET", "keyword_search", tok, q=q, search_type="RECENT", fields=fields, limit=15)
+        except RuntimeError as e:
+            print(f"검색 실패 ({q}):", e, flush=True)
+            if "permission" in str(e).lower() or " 10" in str(e) or "(#10)" in str(e):
+                print("threads_keyword_search 권한(고급 액세스)이 아직 없는 것으로 보임", flush=True)
+                break
+            continue
+        for p in r.get("data", []):
+            if p["id"] in seen or p.get("is_reply"):
+                continue
+            seen.add(p["id"])
+            rows.append((q, p))
+    lines = [f"## 반응하러 갈 글 ({account}, {len(rows)}개)", "",
+             "직접 읽고 도움이 될 때만 손으로 반응하세요. 자동 반응은 하지 않습니다.", ""]
+    for q, p in rows:
+        txt = re.sub(r"\s+", " ", p.get("text") or "")[:120]
+        lines.append(f"- [{q}] @{p.get('username','?')} {p.get('timestamp','')[:16]} — {txt} ({p.get('permalink','')})")
+    body = "\n".join(lines) + "\n"
+    print(body, flush=True)
+    path = out or os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(body)
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--slot", choices=["auto", "morning", "evening", "replies"], default="auto")
+    ap.add_argument("--slot", choices=["auto", "morning", "evening", "replies", "find"], default="auto")
     ap.add_argument("--account", choices=list(ACCOUNTS), default="ko")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-reply", action="store_true", help="댓글 답글은 건너뜀")
@@ -460,10 +508,14 @@ def main():
         enqueue(s3, a.enqueue)
     state = r2_get(s3, STATE_KEY) or {}
     slot_key = f"{now.date().isoformat()}:{a.slot}"
-    if a.slot != "replies" and slot_key in state.get("slots", []):
+    if a.slot not in ("replies", "find") and slot_key in state.get("slots", []):
         print("이 시간대 글은 이미 올림:", slot_key, flush=True)
         a.slot = "replies"
     tok = None if a.dry_run and not os.environ.get(TOKEN_ENV) else token(s3)
+
+    if a.slot == "find":
+        find_posts(tok, a.account)
+        return
 
     if a.slot != "replies":
         r = compose(a.slot, now, s3, state)

@@ -17,7 +17,7 @@ on:
         required: false
         default: "all"
       slot:
-        description: "auto(시각으로) · morning · evening · replies"
+        description: "auto(시각으로) · morning · evening · replies · find(반응하러 갈 글 찾기, 키워드 검색 권한 필요)"
         required: false
         default: "auto"
       posts:

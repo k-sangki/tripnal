@@ -112,7 +112,11 @@ def token(s3):
     tok = saved["token"] if saved and saved.get("token") else secret
     if not tok:
         sys.exit("THREADS_ACCESS_TOKEN 시크릿이 없음")
-    age = time.time() - (saved or {}).get("refreshed", 0)
+    if not (saved and saved.get("token")):
+        # 새로 발급한 토큰은 24시간이 지나야 갱신할 수 있으므로, 처음엔 받은 시각만 적어 두고 7일 뒤 갱신한다
+        r2_put(s3, TOKEN_KEY, {"token": secret, "refreshed": time.time()})
+        return secret
+    age = time.time() - saved.get("refreshed", 0)
     if age > 7 * 86400:
         try:
             r = call("GET", "https://graph.threads.net/refresh_access_token", tok, grant_type="th_refresh_token")

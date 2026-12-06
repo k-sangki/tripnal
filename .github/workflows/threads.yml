@@ -1,21 +1,27 @@
 name: Threads
 
-# Threads(@트립날씨) 자동 게시: 하루 2번(07:10·19:40 KST) 글 1개(링크는 본문), 내 글에 달린 댓글 답글 (collector/threads.py).
+# Threads 자동 게시 (collector/threads.py). 계정 3개: ko(@tripnalc), jp(@tripnalc_jp), tw(@tripnalc_tw).
+# 하루 2번(07:10·19:40 KST) 계정마다 글 1개(링크는 본문, 장소 글엔 예보 카드 그림) + 내 글에 달린 댓글 답글.
 # 제시간 실행은 Cloudflare 예약 작업(wrangler.jsonc 10 22·40 10)이 workflow_dispatch로 시작시키고, GitHub 예약은 예비.
-# 같은 날 같은 시간대 글은 한 번만 올린다. 시각이 너무 늦으면(아침 11시·밤 11시 넘음) 댓글 답글만 한다.
-# 필요한 시크릿: THREADS_ACCESS_TOKEN (없으면 아무것도 안 하고 끝남), R2 시크릿.
+# 같은 날 같은 시간대 글은 계정마다 한 번만. 시각이 너무 늦으면(아침 11시·밤 11시 넘음) 댓글 답글만.
+# 매일 아침 Claude 예약 작업이 시의성 글을 posts 입력으로 대기열에 넣는다(account 지정). 대기열이 비면 틀 글.
+# 시크릿: THREADS_ACCESS_TOKEN·THREADS_JP_ACCESS_TOKEN·THREADS_TW_ACCESS_TOKEN (없는 계정은 건너뜀), R2 시크릿.
 on:
   schedule:
     - cron: "25 22 * * *"
     - cron: "55 10 * * *"
   workflow_dispatch:
     inputs:
+      account:
+        description: "all · ko · jp · tw"
+        required: false
+        default: "all"
       slot:
         description: "auto(시각으로) · morning · evening · replies"
         required: false
         default: "auto"
       posts:
-        description: '대기열에 넣을 글 JSON [{"date":"YYYY-MM-DD","slot":"morning|evening","text":"..."}] (매일 아침 Claude 예약 작업이 넣음)'
+        description: '대기열에 넣을 글 JSON [{"account":"ko|jp|tw","date":"YYYY-MM-DD","slot":"morning|evening","text":"...","image":"slug(선택)"}]'
         required: false
         default: ""
       dry_run:
@@ -23,25 +29,41 @@ on:
         required: false
         default: "false"
 
-concurrency: threads
+concurrency: threads-${{ inputs.account || 'all' }}
 
 jobs:
   post:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        account: [ko, jp, tw]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: 이 계정만 돌지
+        id: pick
+        run: |
+          want="${{ inputs.account || 'all' }}"
+          if [ "$want" = "all" ] || [ "$want" = "${{ matrix.account }}" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.pick.outputs.go == 'true'
+        uses: actions/checkout@v4
+      - if: steps.pick.outputs.go == 'true'
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install boto3
+      - if: steps.pick.outputs.go == 'true'
+        run: pip install boto3
       - name: 게시
+        if: steps.pick.outputs.go == 'true'
         env:
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          THREADS_JP_ACCESS_TOKEN: ${{ secrets.THREADS_JP_ACCESS_TOKEN }}
+          THREADS_TW_ACCESS_TOKEN: ${{ secrets.THREADS_TW_ACCESS_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          ACCOUNT: ${{ matrix.account }}
           SLOT: ${{ inputs.slot || 'auto' }}
           THREADS_QUEUE: ${{ inputs.posts }}
           DRY: ${{ inputs.dry_run == 'true' && '--dry-run' || '' }}
-        run: python collector/threads.py --slot "$SLOT" $DRY
+        run: python collector/threads.py --account "$ACCOUNT" --slot "$SLOT" $DRY

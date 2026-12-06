@@ -1,6 +1,6 @@
 name: Threads
 
-# Threads(@트립날씨) 자동 게시: 하루 2번(07:10·19:40 KST) 글 1개 + 링크 첫 댓글, 내 글에 달린 댓글 답글 (collector/threads.py).
+# Threads(@트립날씨) 자동 게시: 하루 2번(07:10·19:40 KST) 글 1개(링크는 본문), 내 글에 달린 댓글 답글 (collector/threads.py).
 # 제시간 실행은 Cloudflare 예약 작업(wrangler.jsonc 10 22·40 10)이 workflow_dispatch로 시작시키고, GitHub 예약은 예비.
 # 같은 날 같은 시간대 글은 한 번만 올린다. 시각이 너무 늦으면(아침 11시·밤 11시 넘음) 댓글 답글만 한다.
 # 필요한 시크릿: THREADS_ACCESS_TOKEN (없으면 아무것도 안 하고 끝남), R2 시크릿.
@@ -14,6 +14,10 @@ on:
         description: "auto(시각으로) · morning · evening · replies"
         required: false
         default: "auto"
+      posts:
+        description: '대기열에 넣을 글 JSON [{"date":"YYYY-MM-DD","slot":"morning|evening","text":"..."}] (매일 아침 Claude 예약 작업이 넣음)'
+        required: false
+        default: ""
       dry_run:
         description: "true면 글만 만들어 보고 올리지 않음"
         required: false
@@ -38,5 +42,6 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           SLOT: ${{ inputs.slot || 'auto' }}
+          THREADS_QUEUE: ${{ inputs.posts }}
           DRY: ${{ inputs.dry_run == 'true' && '--dry-run' || '' }}
         run: python collector/threads.py --slot "$SLOT" $DRY

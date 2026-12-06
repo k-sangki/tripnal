@@ -1,5 +1,6 @@
 """
-Threads(@트립날씨) 자동 게시. 하루 2번(아침·저녁) 글 1개를 올리고, 링크는 내 글에 단 첫 댓글로 붙인다.
+Threads(@트립날씨) 자동 게시. 하루 2번(아침·저녁) 글 1개를 올린다. 링크는 본문에 넣는다.
+매일 아침 Claude 예약 작업이 시의성 글(뉴스·절기·시즌)을 대기열(R2 private/threads/queue.json)에 넣으면 그 글을, 없으면 아래 틀 글을 올린다.
 같은 실행에서 내 글에 남이 단 댓글에 한 번씩 답글을 단다 (남의 글에 좋아요·댓글은 Meta 약관상 하지 않는다).
 
 - 아침: 개편을 마친 명산(MOUNTAIN_GUIDE) 중 하나의 오늘 정상 날씨 한 줄 + 훅
@@ -265,8 +266,33 @@ def guide_post(g, seed):
     return f"{g['h1']}\n\n{desc}\n\n{hook}", f"전체 글 👉 {SITE}/guide/{g['slug']}"
 
 
+QUEUE_KEY = "private/threads/queue.json"
+
+
+def enqueue(s3, raw):
+    """매일 아침 Claude 예약 작업이 쓴 시의성 글을 대기열에 넣는다. raw = JSON [{"date","slot","text"}]"""
+    items = json.loads(raw)
+    if isinstance(items, dict):
+        items = [items]
+    q = r2_get(s3, QUEUE_KEY) or []
+    for it in items:
+        date, slot, text = it["date"], it["slot"], it["text"].strip()
+        if slot not in ("morning", "evening") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) or not text:
+            sys.exit(f"대기열 글 형식이 틀림: {it}")
+        if len(text) > 500:
+            sys.exit(f"Threads 글은 500자까지: {len(text)}자")
+        q = [x for x in q if not (x["date"] == date and x["slot"] == slot)] + [{"date": date, "slot": slot, "text": text}]
+    q = sorted(q, key=lambda x: (x["date"], x["slot"]))[-20:]
+    r2_put(s3, QUEUE_KEY, q)
+    print("대기열:", [(x["date"], x["slot"]) for x in q], flush=True)
+
+
 def compose(slot, now, s3, state):
     today = now.date()
+    if s3:
+        for it in r2_get(s3, QUEUE_KEY) or []:
+            if it["date"] == today.isoformat() and it["slot"] == slot:
+                return f"queue:{it['date']}:{slot}", it["text"], ""
     seed = f"{today.isoformat()}:{slot}"
     pl = places()
     grads = [s for s in graduated() if s in pl]
@@ -341,6 +367,7 @@ def main():
     ap.add_argument("--slot", choices=["auto", "morning", "evening", "replies"], default="auto")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-reply", action="store_true", help="댓글 답글은 건너뜀")
+    ap.add_argument("--enqueue", default=os.environ.get("THREADS_QUEUE", ""), help="대기열에 넣을 글 JSON")
     ap.add_argument("--local", action="store_true", help="R2 없이 DAYS_JSON 파일로 글만 미리보기")
     a = ap.parse_args()
     now = dt.datetime.now(KST)
@@ -358,6 +385,8 @@ def main():
         print("THREADS_ACCESS_TOKEN 시크릿이 아직 없어 건너뜀", flush=True)
         return
     s3 = r2()
+    if a.enqueue.strip():
+        enqueue(s3, a.enqueue)
     state = r2_get(s3, STATE_KEY) or {}
     slot_key = f"{now.date().isoformat()}:{a.slot}"
     if a.slot != "replies" and slot_key in state.get("slots", []):
@@ -370,13 +399,15 @@ def main():
         if not r:
             sys.exit("올릴 글을 만들지 못함 (weekend/days.json 확인)")
         key, text, link = r
-        print(f"[{key}]\n{text}\n--- 첫 댓글 ---\n{link}", flush=True)
+        # 링크는 본문에 바로 (SK 12/6: 광고처럼 안 보이려고 애쓸 필요 없음)
+        text = f"{text}\n\n{link}" if link else text
+        print(f"[{key}]\n{text}", flush=True)
         if not a.dry_run:
             pid = publish(tok, text)
-            publish(tok, link, reply_to=pid)
             state.setdefault("posts", []).append({"id": pid, "key": key, "at": now.isoformat(timespec="minutes")})
             state["posts"] = state["posts"][-200:]
-            state.setdefault("links", {})[pid] = link
+            m = re.search(r"https://tripnalc\.com\S*", text)
+            state.setdefault("links", {})[pid] = m.group(0) if m else SITE
             state["links"] = dict(list(state["links"].items())[-30:])
             state["slots"] = (state.get("slots", []) + [slot_key])[-60:]
             print("게시함", pid, flush=True)

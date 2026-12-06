@@ -3,7 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { PlaceResult } from "@/lib/geo";
 import type { Place } from "@/lib/places";
+import type { Destination } from "@/lib/overseas";
 import { loadSdk, sdkSearch } from "@/lib/kakaoSdk";
+import { useRouter } from "next/navigation";
+
+/** 검색 결과 한 줄. href가 있으면 해외 여행지라 그 페이지로 이동한다 */
+export type SearchItem = PlaceResult & { href?: string };
 
 let sdkBroken = false;
 
@@ -41,6 +46,36 @@ export function localMatches(places: Place[], term: string): PlaceResult[] {
     .map(({ p }) => ({ name: p.name, address: p.region, lat: p.lat, lon: p.lon }));
 }
 
+/**
+ * 해외 여행지(/overseas) 중 이름·영문 이름·별칭·나라가 검색어와 맞는 곳.
+ * 이름이 맞는 곳을 먼저, 나라만 맞는 곳("일본")은 그 뒤에, 모두 3곳까지.
+ */
+export function overseasMatches(list: Destination[], term: string): SearchItem[] {
+  const t = norm(term);
+  if (!t) return [];
+  const scored = list
+    .map((d) => {
+      const names = [d.name, d.en, ...(d.aliases ?? [])].map(norm);
+      const score = names.some((n) => n.startsWith(t)) ? 0 : names.some((n) => n.includes(t)) ? 1 : t.length >= 2 && norm(d.country).startsWith(t) ? 2 : -1;
+      return { d, score };
+    })
+    .filter((x) => x.score >= 0)
+    .sort((a, b) => a.score - b.score);
+  const item = (d: Destination): SearchItem => ({
+    name: d.name,
+    address: `해외 · ${d.country === d.name ? d.en : `${d.country} · ${d.en}`}`,
+    lat: d.lat,
+    lon: d.lon,
+    href: `/overseas/${d.slug}`,
+  });
+  return scored.slice(0, 3).map((x) => item(x.d));
+}
+
+/** 해외 여행지 결과를 맨 앞에, 그 뒤에 우리 장소·카카오 결과 */
+export function withOverseas(list: Destination[] | null, term: string, domestic: SearchItem[]): SearchItem[] {
+  return list ? [...overseasMatches(list, term), ...domestic] : domestic;
+}
+
 /** 우리 장소 결과를 앞에 두고, 이름이 같고 가까운(약 2km) 카카오 결과는 뺀다 */
 export function merge(local: PlaceResult[], remote: PlaceResult[]): PlaceResult[] {
   const near = (a: PlaceResult, b: PlaceResult) => Math.abs(a.lat - b.lat) < 0.02 && Math.abs(a.lon - b.lon) < 0.02;
@@ -55,18 +90,21 @@ interface Props {
 
 export function SearchBar({ onSelect, onLocate, locating }: Props) {
   const [q, setQ] = useState("");
-  const [results, setResults] = useState<PlaceResult[]>([]);
+  const [results, setResults] = useState<SearchItem[]>([]);
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const places = useRef<Place[] | null>(null);
+  const overseas = useRef<Destination[] | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   // 검색 결과가 오기 전에 Enter(키보드 "검색")를 누르면, 그 검색어의 결과가 오는 대로 첫 번째를 고른다
   const pendingEnter = useRef<string | null>(null);
   const doneFor = useRef<string | null>(null);
-  const pick = (r: PlaceResult) => {
-    onSelect({ name: r.name, lat: r.lat, lon: r.lon, address: r.address });
+  const pick = (r: SearchItem) => {
+    if (r.href) router.push(r.href);
+    else onSelect({ name: r.name, lat: r.lat, lon: r.lon, address: r.address });
     pendingEnter.current = null;
     setOpen(false);
     setSearching(false);
@@ -80,6 +118,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
   // 장소 목록은 검색창을 처음 누를 때 불러온다 (첫 화면 용량을 늘리지 않게)
   const loadPlaces = () => {
     if (!places.current) import("@/lib/places").then((m) => (places.current = m.PLACES));
+    if (!overseas.current) import("@/lib/overseas").then((m) => (overseas.current = m.DESTINATIONS));
     // 카카오 SDK도 미리 불러 둔다 (첫 검색 대기 줄이기)
     if (!sdkBroken) loadSdk().catch(() => (sdkBroken = true));
   };
@@ -90,7 +129,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
     if (term.length < 1) return;
     // 우리 장소 목록에서 찾은 결과는 기다림 없이 바로 보여 주고, 카카오 결과가 오면 뒤에 붙인다
     if (places.current) {
-      setResults(localMatches(places.current, term));
+      setResults(withOverseas(overseas.current, term, localMatches(places.current, term)));
       setOpen(true);
     }
     setSearching(true);
@@ -99,7 +138,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
       try {
         const remote = await searchRemote(term, ctrl.signal);
         if (ctrl.signal.aborted) return;
-        const merged = merge(places.current ? localMatches(places.current, term) : [], remote);
+        const merged = withOverseas(overseas.current, term, merge(places.current ? localMatches(places.current, term) : [], remote));
         setResults(merged);
         doneFor.current = term;
         if (pendingEnter.current === term && merged[0]) return pickRef.current(merged[0]);
@@ -166,7 +205,10 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
               <button
                 onClick={() => pick(r)}
               >
-                <strong>{r.name}</strong>
+                <strong>
+                  {r.name}
+                  {r.href && <span className="search-abroad">✈️ 해외 16일 예보</span>}
+                </strong>
                 <span className="muted">{r.address}</span>
               </button>
             </li>

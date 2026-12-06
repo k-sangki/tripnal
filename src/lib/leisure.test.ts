@@ -28,7 +28,7 @@ describe("activities", () => {
     expect(getLeisure("photo").rows).toContain("cloud");
     expect(getLeisure("camping").more[0]).toBe("cloud");
   });
-  it("모르는 활동은 캠핑", () => {
-    expect(getLeisure("x").id).toBe("camping");
+  it("모르는 활동은 여행", () => {
+    expect(getLeisure("x").id).toBe("travel");
   });
 });

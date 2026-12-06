@@ -71,3 +71,11 @@ export function foreignMatch(slug: string, term: string, browser = ""): ForeignH
   const hit = hits.find((h) => h.lang === lang) ?? hits[0];
   return { name: hit.name, lang: hit.lang, href: localePath(hit.lang, `/weather/${slug}`), label: LOCALE_NAME[hit.lang], starts };
 }
+
+/** slug를 읽을 수 있는 로마자 이름으로 ("jarasum-autocamp" → "Jarasum Autocamp") */
+export function romanName(slug: string): string {
+  return slug
+    .split("-")
+    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w))
+    .join(" ");
+}

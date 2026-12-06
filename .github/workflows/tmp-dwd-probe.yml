@@ -1,0 +1,12 @@
+name: tmp-dwd-probe
+on:
+  push:
+    branches: [claude/project-thread-3v6u89]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for d in "" 00/ 00/t_2m/ 12/t_2m/; do echo "=== $d"; curl -sS -m 30 -w '\nHTTP %{http_code}\n' "https://opendata.dwd.de/weather/nwp/icon/grib/$d" | sed -e 's/<[^>]*>//g' | head -25; done
+          echo "=== nwp root"; curl -sS -m 30 https://opendata.dwd.de/weather/nwp/ | sed -e 's/<[^>]*>//g' | head -40
+          echo "=== icon root"; curl -sS -m 30 https://opendata.dwd.de/weather/nwp/icon/ | sed -e 's/<[^>]*>//g' | head -40

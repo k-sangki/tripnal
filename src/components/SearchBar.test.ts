@@ -12,6 +12,15 @@ describe("localMatches", () => {
   it("띄어쓰기를 무시한다", () => {
     expect(localMatches(PLACES, "자라 섬").length).toBeGreaterThan(0);
   });
+  it("일본어·중국어(간체·번체)·영어 이름으로도 찾는다", () => {
+    expect(localMatches(PLACES, "慶州")[0].name).toBe("경주");
+    expect(localMatches(PLACES, "济州")[0].name).toMatch(/제주/);
+    expect(localMatches(PLACES, "濟州")[0].name).toMatch(/제주/);
+    expect(localMatches(PLACES, "済州")[0].name).toMatch(/제주/);
+    expect(localMatches(PLACES, "gyeongju")[0].name).toBe("경주");
+    expect(localMatches(PLACES, "ソウル")[0].name).toBe("서울");
+    expect(localMatches(PLACES, "慶州")[0].address).toContain("慶州");
+  });
   it("최대 4곳", () => {
     expect(localMatches(PLACES, "산").length).toBeLessThanOrEqual(4);
   });

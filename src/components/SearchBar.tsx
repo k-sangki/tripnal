@@ -6,6 +6,7 @@ import type { Place } from "@/lib/places";
 import type { Destination } from "@/lib/overseas";
 import { loadSdk, sdkSearch } from "@/lib/kakaoSdk";
 import { useRouter } from "next/navigation";
+import { foreignMatch } from "@/lib/foreignSearch";
 
 /** 검색 결과 한 줄. href가 있으면 해외 여행지라 그 페이지로 이동한다 */
 export type SearchItem = PlaceResult & { href?: string };
@@ -37,13 +38,16 @@ export function localMatches(places: Place[], term: string): PlaceResult[] {
   return places
     .map((p) => {
       const name = norm(p.name);
-      const score = name.startsWith(t) ? 0 : name.includes(t) ? 1 : (p.aliases ?? []).some((a) => norm(a).includes(t)) ? 2 : norm(p.region).includes(t) ? 3 : -1;
-      return { p, score };
+      let score = name.startsWith(t) ? 0 : name.includes(t) ? 1 : (p.aliases ?? []).some((a) => norm(a).includes(t)) ? 2 : norm(p.region).includes(t) ? 3 : -1;
+      // 영어·일본어·중국어 이름 (慶州, 濟州, Gyeongju): 결과 줄에 그 이름을 같이 보여준다
+      const f = score < 0 ? foreignMatch(p.slug, term) : null;
+      if (f) score = f.starts ? 0 : 1;
+      return { p, score, foreign: f?.name };
     })
     .filter((x) => x.score >= 0)
     .sort((a, b) => a.score - b.score)
     .slice(0, 4)
-    .map(({ p }) => ({ name: p.name, address: p.region, lat: p.lat, lon: p.lon }));
+    .map(({ p, foreign }) => ({ name: p.name, address: foreign ? `${foreign} · ${p.region}` : p.region, lat: p.lat, lon: p.lon }));
 }
 
 /**

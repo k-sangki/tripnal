@@ -12,7 +12,7 @@ export const INTERVALS: { id: Interval; label: string; long: string }[] = [
 ];
 
 export function parseInterval(s: string | null | undefined): Interval {
-  return INTERVALS.find((i) => i.id === s)?.id ?? "day";
+  return INTERVALS.find((i) => i.id === s)?.id ?? "3h"; // 기본 3시간 간격 (SK 2026-12-06)
 }
 
 export function intervalLong(i: Interval, l: Locale = "ko") {

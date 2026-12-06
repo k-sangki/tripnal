@@ -1,4 +1,5 @@
-import { AD_SLOTS, AdSlot } from "@/components/AdSlot";
+import { AdSlot } from "@/components/AdSlot";
+import { AD_SLOTS } from "@/lib/adSlots";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { TripFinder } from "@/components/TripFinder";
 import { bestForMonth, CLIMATE_SOURCE } from "@/lib/climate";

@@ -4,7 +4,8 @@ import { localePath, type ForeignLocale, type Locale } from "@/lib/i18n";
 import { KOREA_MONTH_CITIES, clothes, degrees, krNormals, krStation, krYears, monthName, monthNotes, vsHome } from "@/lib/korea-month";
 import { getPlace } from "@/lib/places";
 import { shortName } from "@/lib/seo-foreign";
-import { AD_SLOTS, AdSlot } from "./AdSlot";
+import { AdSlot } from "./AdSlot";
+import { AD_SLOTS } from "@/lib/adSlots";
 
 type Text = Record<Locale, string>;
 

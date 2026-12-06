@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type React from "react";
 
 const CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim();
 /**
@@ -19,7 +20,18 @@ declare global {
  * 애드센스 수동 광고 슬롯. 캡처 이미지에는 포함되지 않는다(.ad-slot 은 캡처 시 숨김).
  * slot 값은 애드센스에서 만든 광고 단위 ID. 클라이언트 ID가 없으면 개발 중에만 자리 표시를 보여준다.
  */
-export function AdSlot({ slot, format = "auto" }: { slot?: string; format?: string }) {
+export function AdSlot({
+  slot,
+  format = "auto",
+  className,
+  style,
+}: {
+  slot?: string;
+  /** 비우면(null) 자리 크기(style)에 맞는 광고 */
+  format?: string | null;
+  className?: string;
+  style?: React.CSSProperties;
+}) {
   const ref = useRef<HTMLModElement>(null);
 
   useEffect(() => {
@@ -55,11 +67,12 @@ export function AdSlot({ slot, format = "auto" }: { slot?: string; format?: stri
   return (
     <ins
       ref={ref}
-      className="ad-slot"
+      className={className ? `ad-slot ${className}` : "ad-slot"}
+      style={style}
       data-ad-client={CLIENT}
       data-ad-slot={slot}
-      data-ad-format={format}
-      data-full-width-responsive="true"
+      data-ad-format={format ?? undefined}
+      data-full-width-responsive={format ? "true" : undefined}
     />
   );
 }

@@ -1,3 +1,5 @@
+import { MOUNTAIN_GUIDE } from "@/data/mountain-intro";
+
 /**
  * 검색 색인에서 뺄 페이지.
  * 2026-10-24~27 사이트맵이 300여 개에서 4,744개로 늘어난 뒤 구글 노출이 0이 되고(10/28),
@@ -21,4 +23,18 @@ export const INDEXED_LOCALES: readonly string[] = [];
 
 export function localeIndexed(lang: string): boolean {
   return INDEXED_LOCALES.includes(lang);
+}
+
+/**
+ * 구글에서만 뺄 페이지(네이버·빙·다음은 그대로 색인, 화면도 그대로). 2026-12-06.
+ * 10/28 이후 구글이 사이트 전체를 낮게 평가해 새로 크롤한 페이지가 하나도 색인되지 않았다(직접 쓴 가이드 포함).
+ * 구글에는 "개편이 끝난" 페이지만 보여준다: 장소는 산행 길잡이(MOUNTAIN_GUIDE) 등 개편을 마친 곳,
+ * 해외 도시는 직접 쓴 해설(OVERSEAS_GUIDE)이 있는 곳. 나머지 장소·골프 지역 목록·해외 도시는 구글에서만 뺀다.
+ * <meta name="googlebot" content="noindex, follow">. 매일 개편이 끝난 곳은 자동으로 다시 구글에 들어간다.
+ */
+export const GOOGLE_ONLY_NOINDEX = { index: true, follow: true, googleBot: { index: false, follow: true } } as const;
+
+/** 개편을 마쳐 구글에 보여줄 장소. 새 개편 틀(낚시터·해변 등)이 생기면 여기에 더한다. */
+export function googleGraduated(slug: string): boolean {
+  return slug in MOUNTAIN_GUIDE;
 }

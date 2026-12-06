@@ -6,10 +6,13 @@ import type { Place } from "@/lib/places";
 import type { Destination } from "@/lib/overseas";
 import { loadSdk, sdkSearch } from "@/lib/kakaoSdk";
 import { useRouter } from "next/navigation";
-import { foreignMatch } from "@/lib/foreignSearch";
+import { foreignMatch, romanName } from "@/lib/foreignSearch";
+import { placeText } from "@/data/places-i18n";
+import { isForeignLocale, type Locale } from "@/lib/i18n";
+import { useLocale, useT } from "./LocaleContext";
 
 /** 검색 결과 한 줄. href가 있으면 해외 여행지(또는 외국어 이름으로 찾은 장소의 외국어판)라 그 페이지로 이동한다 */
-export type SearchItem = PlaceResult & { href?: string; lang?: string };
+export type SearchItem = PlaceResult & { href?: string; lang?: string; elevation?: number };
 
 let sdkBroken = false;
 
@@ -31,28 +34,41 @@ async function searchRemote(term: string, signal: AbortSignal): Promise<PlaceRes
 
 const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 
-/** 우리 장소 목록에서 이름·별칭·지역이 검색어를 포함하는 곳 (이름이 검색어로 시작하면 앞으로) */
-export function localMatches(places: Place[], term: string): SearchItem[] {
+/**
+ * 우리 장소 목록에서 이름·별칭·지역이 검색어를 포함하는 곳 (이름이 검색어로 시작하면 앞으로).
+ * 영어·일본어·중국어 이름(외국어판 있는 곳)과 로마자 이름(slug)으로도 찾는다.
+ * 한국어 화면: 외국어 이름으로 찾으면 그 언어 페이지로 보낸다(href).
+ * 외국어 화면(locale): 그 자리에서 고르고, 이름은 그 언어 이름(없으면 로마자 · 한글)으로 보여준다.
+ */
+export function localMatches(places: Place[], term: string, locale: Locale = "ko"): SearchItem[] {
   const t = norm(term);
   if (!t) return [];
+  const latin = /^[a-z0-9' -]+$/i.test(term.trim());
   return places
     .map((p) => {
       const name = norm(p.name);
       let score = name.startsWith(t) ? 0 : name.includes(t) ? 1 : (p.aliases ?? []).some((a) => norm(a).includes(t)) ? 2 : norm(p.region).includes(t) ? 3 : -1;
-      // 영어·일본어·중국어 이름 (慶州, 濟州, Gyeongju): 결과 줄에 그 이름을 같이 보여준다
-      // 그 언어로 쳤으면 그 언어 페이지(/ja/weather/gyeongju)로 보낸다. 새 페이지가 아니라 원래 있는 외국어판
       const f = score < 0 ? foreignMatch(p.slug, term, typeof navigator === "undefined" ? "" : navigator.language) : null;
       if (f) score = f.starts ? 0 : 1;
+      // 로마자 이름 (jarasum-autocamp → "jarasum") — 외국어판이 없는 곳도 영문으로 찾게
+      if (score < 0 && latin && t.length >= 3) {
+        const slug = p.slug.replace(/-/g, "");
+        score = slug.startsWith(t) ? 1 : slug.includes(t) ? 2 : -1;
+      }
       return { p, score, f };
     })
     .filter((x) => x.score >= 0)
     .sort((a, b) => a.score - b.score)
     .slice(0, 4)
-    .map(({ p, f }) =>
-      f
+    .map(({ p, f }): SearchItem => {
+      if (isForeignLocale(locale)) {
+        const tx = placeText(p.slug, locale);
+        return { name: tx?.name ?? `${romanName(p.slug)} · ${p.name}`, address: tx?.region ?? p.region, lat: p.lat, lon: p.lon, elevation: p.elevation };
+      }
+      return f
         ? { name: f.name, address: `${p.name} · ${p.region}`, lat: p.lat, lon: p.lon, href: f.href, lang: f.label }
-        : { name: p.name, address: p.region, lat: p.lat, lon: p.lon },
-    );
+        : { name: p.name, address: p.region, lat: p.lat, lon: p.lon, elevation: p.elevation };
+    });
 }
 
 /**
@@ -92,7 +108,7 @@ export function merge(local: PlaceResult[], remote: PlaceResult[]): PlaceResult[
 }
 
 interface Props {
-  onSelect: (p: { name: string; lat: number; lon: number; address?: string }) => void;
+  onSelect: (p: { name: string; lat: number; lon: number; address?: string; elevation?: number }) => void;
   onLocate: () => void;
   locating: boolean;
 }
@@ -101,6 +117,9 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<SearchItem[]>([]);
   const router = useRouter();
+  const { locale } = useLocale();
+  const tt = useT();
+  const foreign = locale !== "ko";
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
@@ -113,7 +132,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
   const doneFor = useRef<string | null>(null);
   const pick = (r: SearchItem) => {
     if (r.href) router.push(r.href);
-    else onSelect({ name: r.name, lat: r.lat, lon: r.lon, address: r.address });
+    else onSelect({ name: r.name, lat: r.lat, lon: r.lon, address: r.address, elevation: r.elevation });
     pendingEnter.current = null;
     setOpen(false);
     setSearching(false);
@@ -138,7 +157,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
     if (term.length < 1) return;
     // 우리 장소 목록에서 찾은 결과는 기다림 없이 바로 보여 주고, 카카오 결과가 오면 뒤에 붙인다
     if (places.current) {
-      setResults(withOverseas(overseas.current, term, localMatches(places.current, term)));
+      setResults(withOverseas(foreign ? null : overseas.current, term, localMatches(places.current, term, locale)));
       setOpen(true);
     }
     setSearching(true);
@@ -147,7 +166,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
       try {
         const remote = await searchRemote(term, ctrl.signal);
         if (ctrl.signal.aborted) return;
-        const merged = withOverseas(overseas.current, term, merge(places.current ? localMatches(places.current, term) : [], remote));
+        const merged = withOverseas(foreign ? null : overseas.current, term, merge(places.current ? localMatches(places.current, term, locale) : [], remote));
         setResults(merged);
         doneFor.current = term;
         if (pendingEnter.current === term && merged[0]) return pickRef.current(merged[0]);
@@ -156,7 +175,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
         setSearching(false);
       } catch (e) {
         if ((e as Error).name !== "AbortError") {
-          setError("검색에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+          setError(tt("검색에 실패했습니다. 잠시 후 다시 시도해 주세요."));
           setSearching(false);
           pendingEnter.current = null;
         }
@@ -166,7 +185,9 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [q]);
+    // tt는 locale에만 따라 바뀐다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, locale, foreign]);
 
   useEffect(() => {
     const close = (e: MouseEvent) => {
@@ -184,8 +205,8 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
           className="search-input"
           type="search"
           inputMode="search"
-          placeholder="국내외 여행지, 산, 바다, 주소 검색"
-          aria-label="장소 검색"
+          placeholder={foreign ? tt("장소 검색") : "국내외 여행지, 산, 바다, 주소 검색"}
+          aria-label={tt("장소 검색")}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onFocus={() => {
@@ -201,14 +222,15 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
             else pendingEnter.current = term;
           }}
         />
-        <button className="icon-btn" onClick={onLocate} aria-label="현재 위치 날씨" title="현재 위치" disabled={locating}>
+        <button className="icon-btn" onClick={onLocate} aria-label={tt("현재 위치 날씨")} title={tt("현재 위치")} disabled={locating}>
           <LocateIcon spinning={locating} />
         </button>
       </div>
       {error && <p className="muted">{error}</p>}
+      {foreign && !q && <p className="muted search-hint">{tt("SEARCH_HINT")}</p>}
       {open && q.trim() && (
         <ul className="search-results" role="listbox">
-          {results.length === 0 && <li className="muted" style={{ padding: 12 }}>{searching ? "찾는 중…" : "검색 결과가 없습니다."}</li>}
+          {results.length === 0 && <li className="muted" style={{ padding: 12 }}>{searching ? tt("찾는 중…") : tt("검색 결과가 없습니다.")}</li>}
           {results.map((r) => (
             <li key={`${r.name}-${r.lat}-${r.lon}`}>
               <button
@@ -222,7 +244,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
               </button>
             </li>
           ))}
-          {searching && results.length > 0 && <li className="muted search-more">더 찾는 중…</li>}
+          {searching && results.length > 0 && <li className="muted search-more">{tt("더 찾는 중…")}</li>}
         </ul>
       )}
     </div>

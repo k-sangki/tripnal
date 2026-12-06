@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "./LocaleContext";
 import { KAKAO_JS_KEY as KEY, loadSdk, type KLatLng, type KMap, type KMarker, type KakaoMaps } from "@/lib/kakaoSdk";
 
 /** 위치 확인·선택용 지도. 지도를 누르면 "이 위치의 예보 보기" 버튼이 뜨고, 누르면 그 지점의 날씨로 바뀐다. */
@@ -9,6 +10,8 @@ export function KakaoMap({ lat, lon, onPick }: { lat: number; lon: number; onPic
   const map = useRef<{ map: KMap; marker: KMarker; maps: KakaoMaps } | null>(null);
   const pickRef = useRef(onPick);
   const [failed, setFailed] = useState<string | null>(null);
+  const t = useT();
+  const pickLabel = useRef(t("이 위치의 예보 보기"));
 
   useEffect(() => {
     pickRef.current = onPick;
@@ -27,7 +30,7 @@ export function KakaoMap({ lat, lon, onPick }: { lat: number; lon: number; onPic
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "map-pick";
-        btn.textContent = "이 위치의 예보 보기";
+        btn.textContent = pickLabel.current;
         const overlay = new maps.CustomOverlay({ position: center, content: btn, yAnchor: 1.3, clickable: true });
         let picked: KLatLng | null = null;
         btn.addEventListener("click", (ev) => {
@@ -72,5 +75,5 @@ export function KakaoMap({ lat, lon, onPick }: { lat: number; lon: number; onPic
       </div>
     );
   }
-  return <div className="map-box" ref={el} role="application" aria-label="지도에서 위치 선택" />;
+  return <div className="map-box" ref={el} role="application" aria-label={t("지도에서 위치 선택")} />;
 }

@@ -207,4 +207,27 @@ export const WORDS: Record<string, { en: string; ja: string; zh: string }> = {
   "여행 날씨": { en: "Travel weather", ja: "旅行の天気", zh: "旅遊天氣" },
   "등산/트레킹 날씨": { en: "Hiking weather", ja: "登山の天気", zh: "登山天氣" },
   "스키/스노보드 날씨": { en: "Ski weather", ja: "スキー場の天気", zh: "滑雪場天氣" },
+
+  // 외국어 메인 검색·지도 (2026-12-06 SK: 외국어 메인도 한국어 메인처럼)
+  "장소 검색": { en: "Search places in Korea", ja: "韓国の地名で検索", zh: "搜尋韓國地點" },
+  "현재 위치": { en: "My location", ja: "現在地", zh: "目前位置" },
+  "현재 위치 날씨": { en: "Weather at my location", ja: "現在地の天気", zh: "目前位置的天氣" },
+  "찾는 중…": { en: "Searching…", ja: "検索中…", zh: "搜尋中…" },
+  "더 찾는 중…": { en: "Searching more…", ja: "さらに検索中…", zh: "繼續搜尋中…" },
+  "검색 결과가 없습니다.": { en: "No results.", ja: "見つかりませんでした。", zh: "找不到結果。" },
+  "검색에 실패했습니다. 잠시 후 다시 시도해 주세요.": { en: "Search failed. Please try again.", ja: "検索に失敗しました。もう一度お試しください。", zh: "搜尋失敗，請稍後再試。" },
+  "SEARCH_HINT": {
+    en: "Try Seoul, Busan, Jeju, Seoraksan… Korean place names work too.",
+    ja: "ソウル、釜山、済州、雪嶽山など。韓国語の地名でも探せます。",
+    zh: "例如首爾、釜山、濟州、雪嶽山。也可以用韓文地名搜尋。",
+  },
+  "지도에서 찾기": { en: "Pick on map", ja: "地図で探す", zh: "在地圖上找" },
+  "펼치기 ▾": { en: "Open ▾", ja: "開く ▾", zh: "展開 ▾" },
+  "접기 ▴": { en: "Close ▴", ja: "閉じる ▴", zh: "收起 ▴" },
+  "이 위치의 예보 보기": { en: "Show forecast here", ja: "この場所の予報を見る", zh: "看這裡的預報" },
+  "지도에서 고른 위치": { en: "Picked on map", ja: "地図で選んだ場所", zh: "地圖上選的位置" },
+  "지도에서 위치 선택": { en: "Pick a location on the map", ja: "地図で場所を選ぶ", zh: "在地圖上選擇位置" },
+  "활동 선택": { en: "Activity", ja: "目的", zh: "活動" },
+  "서울": { en: "Seoul", ja: "ソウル", zh: "首爾" },
+  "서울특별시": { en: "Seoul, South Korea", ja: "韓国・ソウル特別市", zh: "韓國・首爾特別市" },
 };

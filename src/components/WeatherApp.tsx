@@ -58,8 +58,13 @@ interface Props {
   ads?: boolean;
 }
 
+/** 외국어 화면에서 고를 수 있는 활동 (화면 글자가 번역된 것만) */
+const FOREIGN_ACTS: LeisureId[] = ["travel", "hiking", "ski"];
+
 const DEFAULT_PLACE: AppPlace = { name: "서울", lat: 37.5665, lon: 126.978, address: "서울특별시" };
 const STORE_KEY = "tripnal:last";
+/** 외국어 화면은 장소 이름이 그 언어라 따로 기억한다 */
+const storeKey = (locale: string) => (locale === "ko" ? STORE_KEY : `${STORE_KEY}:${locale}`);
 
 function store(): Storage | null {
   try {
@@ -74,9 +79,12 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   const { locale, units, setUnits } = useLocale();
   const t = useT();
   const overseas = overseasOffset != null;
-  /** 영어·일본어 장소 페이지: 해외 여행지처럼 검색·지도·특보·알림 없이 (시간은 한국 시간) */
+  /**
+   * 영어·일본어·중국어 화면: 한국어 메인처럼 검색·지도·활동 고르기는 그대로 쓴다 (SK 2026-12-06).
+   * 한국어로만 된 기능(즐겨찾기·알림·특보 띠·판정 카드·안내 창)은 뺀다. 시간은 한국 시간.
+   */
   const foreign = locale !== "ko";
-  const simple = overseas || foreign;
+  const simple = overseas;
   // 판정 카드 공유 링크(?vd=날짜)로 들어오면 그 날을 고른다. 주소는 곧 다시 쓰이므로 처음에 읽어 둔다
   const [sharedDate] = useState(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("vd")));
   // 판정 카드에서 고른 날 (공유받은 날 포함). 주소에 담아 링크 미리보기가 그날 판정으로 나오게 한다
@@ -110,12 +118,12 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
           const { latitude: lat, longitude: lon } = pos.coords;
           const address = await lookupAddress(lat, lon);
           setLocating(false);
-          choose({ name: "현재 위치", lat, lon, address });
+          choose({ name: t("현재 위치"), lat, lon, address });
         },
         () => {
           setLocating(false);
           if (!silent) setError(t("위치 권한을 허용하면 현재 위치의 날씨를 볼 수 있습니다."));
-          else setPlace((p) => p ?? DEFAULT_PLACE);
+          else setPlace((p) => p ?? { ...DEFAULT_PLACE, name: t(DEFAULT_PLACE.name), address: t(DEFAULT_PLACE.address ?? "") });
         },
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 10 * 60 * 1000 },
       );
@@ -138,7 +146,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
         from: period.from,
         to: period.to,
       });
-      router.push(`/?${q}`);
+      router.push(foreign ? `/${locale}?${q}` : `/?${q}`);
       return;
     }
     setPlace(p);
@@ -159,7 +167,20 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   // 처음 진입: 위치가 없으면 마지막 장소 → 현재 위치 → 서울 순으로 정한다
   useEffect(() => {
     if (place) return;
-    const saved = store()?.getItem(STORE_KEY);
+    // 외국어 메인은 정적 페이지라 공유 링크(?lat=&lon=&name=)를 브라우저에서 읽는다
+    const sp = new URLSearchParams(window.location.search);
+    const lat = Number(sp.get("lat"));
+    const lon = Number(sp.get("lon"));
+    if (foreign && sp.get("lat") && Number.isFinite(lat) && Number.isFinite(lon)) {
+      // 하이드레이션 이후에만 읽을 수 있는 주소창 값을 한 번 반영한다
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPlace({ name: sp.get("name")?.slice(0, 40) || t("지도에서 고른 위치"), lat, lon });
+      if (sp.get("act")) setLeisureId(getLeisure(sp.get("act")).id);
+      if (sp.get("int")) setIntervalChoice(parseInterval(sp.get("int")));
+      if (sp.get("from") && sp.get("to")) setPeriod(clampPeriod(sp.get("from"), sp.get("to"), today));
+      return;
+    }
+    const saved = store()?.getItem(storeKey(locale));
     if (saved) {
       try {
         const s = JSON.parse(saved);
@@ -218,8 +239,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
     q.set("to", period.to);
     if (verdictDate && /^\d{4}-\d{2}-\d{2}$/.test(verdictDate) && verdictDate >= today) q.set("vd", verdictDate);
     window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q}`);
-    if (!place.slug) store()?.setItem(STORE_KEY, JSON.stringify({ place, leisure: leisureId }));
-  }, [place, leisureId, interval, period, verdictDate, today]);
+    if (!place.slug) store()?.setItem(storeKey(locale), JSON.stringify({ place, leisure: leisureId }));
+  }, [place, leisureId, interval, period, verdictDate, today, locale]);
 
   const days = useMemo(() => (forecast ? forecast.days.filter((d) => inPeriod(d.date, period)) : []), [forecast, period]);
 
@@ -239,14 +260,14 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
         {place && !simple && (
           <div className={`o-map card map-card${mapOpen ? " open" : ""}`}>
             <button className="map-toggle" aria-expanded={mapOpen} onClick={() => setMapOpen((o) => !o)}>
-              <span>🗺️ 지도에서 찾기</span>
-              <span className="muted">{mapOpen ? "접기 ▴" : "펼치기 ▾"}</span>
+              <span>🗺️ {t("지도에서 찾기")}</span>
+              <span className="muted">{mapOpen ? t("접기 ▴") : t("펼치기 ▾")}</span>
             </button>
             {mapOpen && (
               <KakaoMap
                 lat={place.lat}
                 lon={place.lon}
-                onPick={async (lat, lon) => choose({ name: "지도에서 고른 위치", lat, lon, address: await lookupAddress(lat, lon) })}
+                onPick={async (lat, lon) => choose({ name: t("지도에서 고른 위치"), lat, lon, address: await lookupAddress(lat, lon) })}
               />
             )}
           </div>
@@ -274,7 +295,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
 
       <main className="a-main">
         <div className="o-hero">
-          {!simple && !initialPlace?.slug && (
+          {!simple && !foreign && !initialPlace?.slug && (
             <MyPlaces
               today={today}
               onPick={(p) => {
@@ -308,12 +329,12 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                   ⛰️ {t("해발")} {Math.round(forecast.elevation).toLocaleString()}m
                 </span>
               )}
-              {place && !simple && (
+              {place && !simple && !foreign && (
                 <FavButton
                   place={{ name: place.name, lat: place.lat, lon: place.lon, elevation: place.elevation, address: place.address, slug: place.slug, act: leisureId }}
                 />
               )}
-              {place && forecast && !simple && <AlertButton
+              {place && forecast && !simple && !foreign && <AlertButton
                   key={`${place.lat},${place.lon}`}
                   place={place}
                   act={leisureId}
@@ -328,7 +349,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
 
 
         <div className="o-fc">
-          {!simple && <WarningTicker address={place?.address} />}
+          {!simple && !foreign && <WarningTicker address={place?.address} />}
           {loading && !forecast ? (
             <div className="skeleton" />
           ) : (
@@ -336,7 +357,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               <div style={{ opacity: loading ? 0.5 : 1 }}>
                 <ForecastTable days={days} leisure={leisure} interval={interval} today={today} nowHour={nowHour} />
                 {/* 판정 카드: 예보표 아래 (날씨 검색이 먼저, SK 2026-11-10) */}
-                {!simple && place && (
+                {!simple && !foreign && place && (
                   <VerdictCard
                     days={days}
                     leisure={leisure}
@@ -369,9 +390,26 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                     </p>
                   ))}
                 {/* 외국어 페이지는 장소에 맞는 활동 하나로 고정한다 (활동 목록은 한국 레저 위주라서) */}
-                {!foreign && (
+                {/* 외국어 화면은 번역된 여행·등산·스키 셋만 (활동 목록은 한국 레저 위주라서) */}
+                {!simple && (
                   <div className="card act-card">
-                    <LeisureTabs value={leisureId} onChange={setLeisureId} />
+                    {foreign ? (
+                      <div className="grp-grid" role="group" aria-label={t("활동 선택")}>
+                        {FOREIGN_ACTS.map((id) => {
+                          const a = getLeisure(id);
+                          return (
+                            <button key={id} className="grp-btn" aria-pressed={a.group === leisure.group} onClick={() => setLeisureId(id)}>
+                              <span className="grp-emoji" aria-hidden>
+                                {a.emoji}
+                              </span>
+                              <span className="grp-label">{t(a.label)}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <LeisureTabs value={leisureId} onChange={setLeisureId} />
+                    )}
                   </div>
                 )}
                 <p className="muted" style={{ marginTop: 12 }}>
@@ -437,7 +475,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
         />
       )}
       {/* 해외 여행지는 알림이 없으므로 안내도 띄우지 않는다 */}
-      {!simple && !capturing && <WelcomePopup />}
+      {!simple && !foreign && !capturing && <WelcomePopup />}
       {capturing && <CaptureSheet target={getTarget} fileName={fileName} shareUrl={shareUrl} onClose={() => setCapturing(false)} />}
     </div>
   );
@@ -449,5 +487,5 @@ async function lookupAddress(lat: number, lon: number): Promise<string> {
     const r = await fetch(`/api/reverse?lat=${lat}&lon=${lon}`).then((x) => x.json());
     if (r.address) return r.address;
   } catch {}
-  return `위도 ${lat.toFixed(4)}, 경도 ${lon.toFixed(4)}`;
+  return `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
 }

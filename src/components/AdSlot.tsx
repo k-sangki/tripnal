@@ -29,6 +29,9 @@ export function AdSlot({ slot, format = "auto" }: { slot?: string; format?: stri
       // 숨겨진 자리(모바일의 PC 전용 사이드 광고 등)는 폭이 0이라 애드센스가 오류를 낸다 → 보일 때만 채운다
       if (el.dataset.loaded || el.offsetWidth === 0) return false;
       el.dataset.loaded = "1";
+      // 애드센스는 push() 때 "아직 처리 안 된 첫 ins.adsbygoogle"을 채운다. 숨은 자리에 이 클래스가 있으면
+      // 그 자리가 대신 잡혀 보이는 광고가 안 뜨므로, 채울 차례가 된 자리에만 클래스를 붙인다.
+      el.classList.add("adsbygoogle");
       try {
         (window.adsbygoogle = window.adsbygoogle || []).push({});
       } catch {
@@ -52,7 +55,7 @@ export function AdSlot({ slot, format = "auto" }: { slot?: string; format?: stri
   return (
     <ins
       ref={ref}
-      className="adsbygoogle ad-slot"
+      className="ad-slot"
       data-ad-client={CLIENT}
       data-ad-slot={slot}
       data-ad-format={format}

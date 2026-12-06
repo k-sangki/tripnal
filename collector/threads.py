@@ -134,8 +134,13 @@ def token(s3):
     return tok
 
 
-def publish(tok, text, reply_to=None):
-    params = {"media_type": "TEXT", "text": text}
+def og_image(slug):
+    """트립날씨 예보 카드 그림 (공유할 때 뜨는 /api/og 그림, 장소 이름·날씨 아이콘·기온)"""
+    return f"{SITE}/api/og?slug={urllib.parse.quote(slug)}"
+
+
+def publish(tok, text, reply_to=None, image=None):
+    params = {"media_type": "IMAGE", "image_url": image, "text": text} if image else {"media_type": "TEXT", "text": text}
     if reply_to:
         params["reply_to_id"] = reply_to
     c = call("POST", "me/threads", tok, **params)
@@ -182,13 +187,13 @@ def mountain_post(p, day, when, seed):
     lo, hi, gust, wind = day.get("tMin"), day.get("tMax"), day.get("gust"), day.get("wind")
     feel = wind_chill(lo, wind)
     rain, prob, code = day.get("rain") or 0, day.get("prob") or 0, day.get("code")
-    facts = f"{when} {name}{elev} 최저 {fmt(lo)}° / 최고 {fmt(hi)}°"
-    if gust is not None:
-        facts += f", 돌풍 {fmt(gust)}m/s"
+    facts = f"{when} {name}{elev} 정상은 {fmt(lo)}도에서 {fmt(hi)}도 사이예요."
     if feel is not None and lo is not None and feel < lo - 2:
-        facts += f", 체감 {fmt(feel)}°"
+        facts += f" 바람 때문에 체감은 {fmt(feel)}도까지 내려가요."
+    if gust is not None and gust >= 10:
+        facts += f" 돌풍이 초속 {fmt(gust)}m라 능선에선 몸이 휘청할 정도고요."
     if rain >= 1:
-        facts += f", 비·눈 {rain:.0f}mm({fmt(prob)}%)"
+        facts += f" 비나 눈도 {rain:.0f}mm쯤 예보돼 있어요."
 
     if code in SNOW and rain >= 1:
         hook = pick(["설경 맛집 오픈. 단, 아이젠 없으면 엉덩이 썰매 확정.", "눈꽃 보러 갔다가 눈사람 돼서 내려오는 코스.", "하얀 세상 보장. 스패츠 안 챙기면 양말 젖음도 보장."], seed)
@@ -202,7 +207,7 @@ def mountain_post(p, day, when, seed):
         hook = pick(["정상은 이미 겨울. 산 아래 날씨만 믿고 가면 후회해요.", "아침 계단은 살얼음 주의. 장갑 꼭 챙기세요.", "맑아도 정상은 영하. 얇은 패딩 하나는 배낭에."], seed)
     else:
         hook = pick(["오늘 안 가면 손해 보는 날씨.", "산 타기 딱 좋은 날. 핑계 댈 거리가 없어요.", "정상 인증샷 각. 하늘이 도와주는 날."], seed)
-    return f"{facts}\n\n{hook}", f"{name} 3시간 간격 예보·코스별 체크포인트 👉 {SITE}/weather/{p['slug']}"
+    return f"{facts}\n\n{hook}", f"시간대별 예보랑 코스별 체크포인트는 여기 있어요 {SITE}/weather/{p['slug']}"
 
 
 LEISURE_LABEL = [("camping", "⛺ 캠핑"), ("hiking", "⛰️ 산"), ("fishing", "🎣 바다낚시")]
@@ -255,7 +260,7 @@ def weekend_post(days_data, pl, dates, seed):
     rng = f"{md(dates[0])}~{md(dates[-1])}" if len(dates) > 1 else md(dates[0])
     hook = pick(["주말에 집에만 있으면 날씨가 서운해해요.", "단톡방에 \"어디 갈래?\" 올라오기 전에 먼저 던지세요.", "주말 계획 없는 사람 손. 여기 정답지 있어요.", "날씨 운 쓰러 가는 주말, 자리 먼저 잡는 사람이 승자."], seed)
     text = f"이번 주말({rng}) 날씨 좋은 곳 1등\n\n" + "\n".join(lines) + f"\n\n{hook}"
-    return text, f"레저별 TOP 8 전체 순위 👉 {SITE}/weekend"
+    return text, f"캠핑·산·낚시별 순위 전체 보기 {SITE}/weekend"
 
 
 def guide_post(g, seed):
@@ -263,7 +268,7 @@ def guide_post(g, seed):
     desc = g["desc"]
     if len(desc) > 220:
         desc = desc[:217].rsplit(" ", 1)[0] + "…"
-    return f"{g['h1']}\n\n{desc}\n\n{hook}", f"전체 글 👉 {SITE}/guide/{g['slug']}"
+    return f"{g['h1']}\n\n{desc}\n\n{hook}", f"{SITE}/guide/{g['slug']}"
 
 
 QUEUE_KEY = "private/threads/queue.json"
@@ -276,12 +281,12 @@ def enqueue(s3, raw):
         items = [items]
     q = r2_get(s3, QUEUE_KEY) or []
     for it in items:
-        date, slot, text = it["date"], it["slot"], it["text"].strip()
+        date, slot, text, image = it["date"], it["slot"], it["text"].strip(), (it.get("image") or "").strip()
         if slot not in ("morning", "evening") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) or not text:
             sys.exit(f"대기열 글 형식이 틀림: {it}")
         if len(text) > 500:
             sys.exit(f"Threads 글은 500자까지: {len(text)}자")
-        q = [x for x in q if not (x["date"] == date and x["slot"] == slot)] + [{"date": date, "slot": slot, "text": text}]
+        q = [x for x in q if not (x["date"] == date and x["slot"] == slot)] + [{"date": date, "slot": slot, "text": text, "image": image}]
     q = sorted(q, key=lambda x: (x["date"], x["slot"]))[-20:]
     r2_put(s3, QUEUE_KEY, q)
     print("대기열:", [(x["date"], x["slot"]) for x in q], flush=True)
@@ -292,7 +297,8 @@ def compose(slot, now, s3, state):
     if s3:
         for it in r2_get(s3, QUEUE_KEY) or []:
             if it["date"] == today.isoformat() and it["slot"] == slot:
-                return f"queue:{it['date']}:{slot}", it["text"], ""
+                img = it.get("image") or ""
+                return f"queue:{it['date']}:{slot}", it["text"], "", (img if img.startswith("https://") else og_image(img) if img else None)
     seed = f"{today.isoformat()}:{slot}"
     pl = places()
     grads = [s for s in graduated() if s in pl]
@@ -307,11 +313,11 @@ def compose(slot, now, s3, state):
             dates = [sat.isoformat(), (sat + dt.timedelta(days=1)).isoformat()]
             r = weekend_post(days_data, pl, dates, seed)
             if r:
-                return f"weekend:{dates[0]}:{wd}", *r
+                return f"weekend:{dates[0]}:{wd}", *r, None
         posted = {h.get("key") for h in state.get("posts", [])}
         for g in sorted(guides(), key=lambda g: g["date"], reverse=True):
             if g["date"] >= (today - dt.timedelta(days=2)).isoformat() and f"guide:{g['slug']}" not in posted:
-                return f"guide:{g['slug']}", *guide_post(g, seed)
+                return f"guide:{g['slug']}", *guide_post(g, seed), None
 
     when, day = ("오늘", today) if slot == "morning" else ("내일", today + dt.timedelta(days=1))
     # 최근 글에 안 나온 명산을 날짜로 돌려가며
@@ -320,7 +326,7 @@ def compose(slot, now, s3, state):
     for slug in order:
         d = next((x for x in days_data.get(slug, []) if x["date"] == day.isoformat()), None)
         if d:
-            return f"mountain:{slug}", *mountain_post(pl[slug], d, when, seed)
+            return f"mountain:{slug}", *mountain_post(pl[slug], d, when, seed), og_image(slug)
     return None
 
 
@@ -398,12 +404,18 @@ def main():
         r = compose(a.slot, now, s3, state)
         if not r:
             sys.exit("올릴 글을 만들지 못함 (weekend/days.json 확인)")
-        key, text, link = r
+        key, text, link, image = r
         # 링크는 본문에 바로 (SK 12/6: 광고처럼 안 보이려고 애쓸 필요 없음)
         text = f"{text}\n\n{link}" if link else text
-        print(f"[{key}]\n{text}", flush=True)
+        print(f"[{key}]\n{text}\n(그림: {image})", flush=True)
         if not a.dry_run:
-            pid = publish(tok, text)
+            try:
+                pid = publish(tok, text, image=image)
+            except RuntimeError as e:
+                if not image:
+                    raise
+                print("그림 게시 실패, 글만 올림:", e, flush=True)
+                pid = publish(tok, text)
             state.setdefault("posts", []).append({"id": pid, "key": key, "at": now.isoformat(timespec="minutes")})
             state["posts"] = state["posts"][-200:]
             m = re.search(r"https://tripnalc\.com\S*", text)

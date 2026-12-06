@@ -3,6 +3,8 @@ import { NoCrawlLink } from "./NoCrawlLink";
 import { Logo } from "./Logo";
 import { InstallButton } from "./InstallButton";
 import { SLOGAN, SLOGAN_C } from "@/lib/brand";
+import { AdSlot } from "./AdSlot";
+import { AD_SLOTS } from "@/lib/adSlots";
 
 const OV_FONT = `https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=${encodeURIComponent("해외날씨·여행지")}&display=swap`;
 /** 띠 아랫줄: 날씨(맑은 곳)와 돈(싼 곳) 두 가지 이득을 짧게, 수고는 적게(3초) */
@@ -28,14 +30,20 @@ export function OverseasBanner({ className }: { className?: string }) {
   );
 }
 
-/** overseasBanner: 맨 위 "해외날씨 보러가기" 띠 카드 (해외 날씨 페이지에서는 끈다). */
+/**
+ * overseasBanner: 맨 위 "해외날씨 보러가기" 띠 카드 (해외 날씨 페이지에서는 끈다).
+ * topAd: 모바일 페이지 최상단(로고 위) 낮은 가로 배너. UI 사이에 끼면 화면이 잘려 보여 맨 위로 (SK 2026-12-06). PC는 사이드 광고가 있어 숨김.
+ */
 export function SiteHeader({
   overseasBanner = true,
+  topAd = false,
 }: {
   overseasBanner?: boolean;
+  topAd?: boolean;
 }) {
   return (
     <>
+      {topAd && <AdSlot slot={AD_SLOTS.top} format={null} className="ad-top mobile-only" />}
       <header className="topbar">
         <Link href="/" aria-label="트립날씨 tripnalc 홈" className="brand">
           <Logo />

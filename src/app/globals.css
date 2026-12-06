@@ -603,12 +603,13 @@ a[data-nocrawl] {
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
-/* 모바일 장소 카드 아래 낮은 가로 배너 (320×100·320×50) */
+/* 모바일 맨 위 낮은 가로 배너 (320×100·320×50). order 0 = 검색창(order 1)보다 위, 검색창과 실수 클릭 안 나게 간격 */
 .ad-slot.ad-top {
+  order: 0;
   width: 100%;
   height: 100px;
   min-height: 0;
-  margin-top: 12px;
+  margin-bottom: 8px;
 }
 .mobile-only {
   display: block;

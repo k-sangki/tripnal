@@ -273,6 +273,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
       </div>
 
       <main className="a-main">
+        {/* 모바일 상단 낮은 배너: 맨 위 해외날씨 띠 아래·검색창 위 (SK 2026-12-06 시안 A, UI 중간에 끼지 않게). PC는 사이드 광고가 있어 숨김 */}
+        {ads && <AdSlot slot={AD_SLOTS.top} format={null} className="ad-top mobile-only" />}
         <div className="o-hero">
           {!simple && !initialPlace?.slug && (
             <MyPlaces
@@ -324,10 +326,6 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                 />}
             </div>
           </section>
-          {/* 모바일 상단 낮은 배너: 장소 카드 바로 아래 (SK 2026-12-06 시안 B). PC는 사이드 광고가 있어 숨김 */}
-          {ads && (
-            <AdSlot slot={AD_SLOTS.top} format={null} className="ad-top mobile-only" />
-          )}
         </div>
 
 

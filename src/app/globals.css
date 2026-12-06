@@ -603,6 +603,10 @@ a[data-nocrawl] {
   border-radius: var(--radius-sm);
   overflow: hidden;
 }
+/* 광고가 안 채워진 자리는 빈 칸으로 남기지 않고 접는다 (애드센스 권장 방식) */
+ins.ad-slot[data-ad-status="unfilled"] {
+  display: none !important;
+}
 .ad-slot.dev {
   display: grid;
   place-items: center;

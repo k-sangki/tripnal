@@ -16,6 +16,10 @@ function beacon(token: string) {
   return `(function(){try{var q=new URLSearchParams(location.search).get("me");if(q==="1")localStorage.setItem("tripnal-me","1");if(q==="0")localStorage.removeItem("tripnal-me");if(localStorage.getItem("tripnal-me"))return}catch(e){}var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",${JSON.stringify(JSON.stringify({ token }))});document.body.appendChild(s)})()`;
 }
 
+/** 애드센스 "광고 차단 복구" 메시지 태그 (애드센스 개인 정보 보호 및 메시지 → 광고 차단 복구 → 태그 지정에서 받은 코드 그대로).
+ *  광고 차단 시 중앙 모달(닫기 가능)로 허용을 부탁한다 (SK 2026-12-06). */
+const FC_PRESENT = `(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();`;
+
 /** GA4 기본 태그. 통계에서 뺀 운영자 브라우저(?me=1)는 GA4도 끈다 */
 function gtagInit(id: string) {
   return `(function(){try{var q=new URLSearchParams(location.search).get("me");if(q==="1")localStorage.setItem("tripnal-me","1");if(q==="0")localStorage.removeItem("tripnal-me");if(localStorage.getItem("tripnal-me"))window["ga-disable-${id}"]=true}catch(e){}})();window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","${id}");`;
@@ -49,6 +53,12 @@ export function RootDocument({ lang, children }: { lang: string; children: React
             crossOrigin="anonymous"
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}`}
           />
+        )}
+        {ADSENSE && (
+          <>
+            <script async src={`https://fundingchoicesmessages.google.com/i/${ADSENSE.replace(/^ca-/, "")}?ers=1`} />
+            <script dangerouslySetInnerHTML={{ __html: FC_PRESENT }} />
+          </>
         )}
         {/* Google tag (gtag.js) */}
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />

@@ -43,6 +43,8 @@ async function dispatch(env: Env, workflow: string): Promise<void> {
 
 /** wrangler.jsonc triggers.crons와 같은 값 */
 const PREWARM_CRON = "5 15 * * *";
+/** Threads 자동 게시 (07:10·19:40 KST, threads.yml) */
+const THREADS_CRONS = ["10 22 * * *", "40 10 * * *"];
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: Ctx): Promise<Response> {
@@ -50,7 +52,9 @@ const worker = {
   },
   async scheduled(controller: { cron?: string }, env: Env, ctx: Ctx): Promise<void> {
     // 15:05 UTC(한국 자정 직후): 새 날짜의 장소 예보를 미리 채운다 (prewarm.yml). 나머지는 수집 시작
-    ctx.waitUntil(dispatch(env, controller.cron === PREWARM_CRON ? "prewarm.yml" : "collect.yml"));
+    // 07:10·19:40 KST: Threads 자동 게시 (threads.yml)
+    const cron = controller.cron ?? "";
+    ctx.waitUntil(dispatch(env, cron === PREWARM_CRON ? "prewarm.yml" : THREADS_CRONS.includes(cron) ? "threads.yml" : "collect.yml"));
   },
 };
 

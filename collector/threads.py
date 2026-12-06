@@ -153,7 +153,8 @@ def token(s3):
 
 def og_image(slug):
     """트립날씨 예보 카드 그림 (공유할 때 뜨는 /api/og 그림, 장소 이름·날씨 아이콘·기온)"""
-    return f"{SITE}/api/og?slug={urllib.parse.quote(slug)}"
+    lang = ACCOUNT["lang"]
+    return f"{SITE}/api/og?slug={urllib.parse.quote(slug)}" + ("" if lang == "ko" else f"&lang={lang}")
 
 
 def publish(tok, text, reply_to=None, image=None):

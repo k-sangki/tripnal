@@ -8,8 +8,8 @@ import { loadSdk, sdkSearch } from "@/lib/kakaoSdk";
 import { useRouter } from "next/navigation";
 import { foreignMatch } from "@/lib/foreignSearch";
 
-/** 검색 결과 한 줄. href가 있으면 해외 여행지라 그 페이지로 이동한다 */
-export type SearchItem = PlaceResult & { href?: string };
+/** 검색 결과 한 줄. href가 있으면 해외 여행지(또는 외국어 이름으로 찾은 장소의 외국어판)라 그 페이지로 이동한다 */
+export type SearchItem = PlaceResult & { href?: string; lang?: string };
 
 let sdkBroken = false;
 
@@ -32,7 +32,7 @@ async function searchRemote(term: string, signal: AbortSignal): Promise<PlaceRes
 const norm = (s: string) => s.replace(/\s+/g, "").toLowerCase();
 
 /** 우리 장소 목록에서 이름·별칭·지역이 검색어를 포함하는 곳 (이름이 검색어로 시작하면 앞으로) */
-export function localMatches(places: Place[], term: string): PlaceResult[] {
+export function localMatches(places: Place[], term: string): SearchItem[] {
   const t = norm(term);
   if (!t) return [];
   return places
@@ -40,14 +40,19 @@ export function localMatches(places: Place[], term: string): PlaceResult[] {
       const name = norm(p.name);
       let score = name.startsWith(t) ? 0 : name.includes(t) ? 1 : (p.aliases ?? []).some((a) => norm(a).includes(t)) ? 2 : norm(p.region).includes(t) ? 3 : -1;
       // 영어·일본어·중국어 이름 (慶州, 濟州, Gyeongju): 결과 줄에 그 이름을 같이 보여준다
-      const f = score < 0 ? foreignMatch(p.slug, term) : null;
+      // 그 언어로 쳤으면 그 언어 페이지(/ja/weather/gyeongju)로 보낸다. 새 페이지가 아니라 원래 있는 외국어판
+      const f = score < 0 ? foreignMatch(p.slug, term, typeof navigator === "undefined" ? "" : navigator.language) : null;
       if (f) score = f.starts ? 0 : 1;
-      return { p, score, foreign: f?.name };
+      return { p, score, f };
     })
     .filter((x) => x.score >= 0)
     .sort((a, b) => a.score - b.score)
     .slice(0, 4)
-    .map(({ p, foreign }) => ({ name: p.name, address: foreign ? `${foreign} · ${p.region}` : p.region, lat: p.lat, lon: p.lon }));
+    .map(({ p, f }) =>
+      f
+        ? { name: f.name, address: `${p.name} · ${p.region}`, lat: p.lat, lon: p.lon, href: f.href, lang: f.label }
+        : { name: p.name, address: p.region, lat: p.lat, lon: p.lon },
+    );
 }
 
 /**
@@ -211,7 +216,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
               >
                 <strong>
                   {r.name}
-                  {r.href && <span className="search-abroad">✈️ 해외 16일 예보</span>}
+                  {r.href && <span className="search-abroad">{r.lang ?? "✈️ 해외 16일 예보"}</span>}
                 </strong>
                 <span className="muted">{r.address}</span>
               </button>

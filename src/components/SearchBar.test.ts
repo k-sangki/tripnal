@@ -13,13 +13,21 @@ describe("localMatches", () => {
     expect(localMatches(PLACES, "자라 섬").length).toBeGreaterThan(0);
   });
   it("일본어·중국어(간체·번체)·영어 이름으로도 찾는다", () => {
-    expect(localMatches(PLACES, "慶州")[0].name).toBe("경주");
-    expect(localMatches(PLACES, "济州")[0].name).toMatch(/제주/);
-    expect(localMatches(PLACES, "濟州")[0].name).toMatch(/제주/);
-    expect(localMatches(PLACES, "済州")[0].name).toMatch(/제주/);
-    expect(localMatches(PLACES, "gyeongju")[0].name).toBe("경주");
-    expect(localMatches(PLACES, "ソウル")[0].name).toBe("서울");
-    expect(localMatches(PLACES, "慶州")[0].address).toContain("慶州");
+    expect(localMatches(PLACES, "慶州")[0].address).toMatch(/^경주/);
+    expect(localMatches(PLACES, "济州")[0].address).toMatch(/제주/);
+    expect(localMatches(PLACES, "濟州")[0].address).toMatch(/제주/);
+    expect(localMatches(PLACES, "済州")[0].address).toMatch(/제주/);
+    expect(localMatches(PLACES, "gyeongju")[0].address).toMatch(/^경주/);
+    expect(localMatches(PLACES, "ソウル")[0].address).toMatch(/^서울/);
+    expect(localMatches(PLACES, "慶州")[0].address).toContain("경주");
+  });
+  it("외국어 이름으로 찾으면 그 언어 페이지로 보낸다", () => {
+    expect(localMatches(PLACES, "gyeongju")[0].href).toBe("/en/weather/gyeongju");
+    expect(localMatches(PLACES, "ソウル")[0].href).toBe("/ja/weather/seoul");
+    expect(localMatches(PLACES, "済州")[0].href).toMatch(/^\/ja\//);
+    expect(localMatches(PLACES, "济州")[0].href).toMatch(/^\/zh\//);
+    expect(localMatches(PLACES, "首爾")[0].href).toBe("/zh/weather/seoul");
+    expect(localMatches(PLACES, "경주")[0].href).toBeUndefined();
   });
   it("최대 4곳", () => {
     expect(localMatches(PLACES, "산").length).toBeLessThanOrEqual(4);

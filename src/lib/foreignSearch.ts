@@ -1,4 +1,5 @@
 import { PLACE_TEXT } from "@/data/places-i18n";
+import { LOCALE_NAME, localePath, type ForeignLocale } from "@/lib/i18n";
 
 /**
  * 메인 검색창에서 영어·일본어·중국어 이름으로도 장소를 찾게 한다 (2026-12-06 SK, 慶州·濟州·Gyeongju 등).
@@ -17,22 +18,56 @@ export function foldName(s: string): string {
   return [...s.replace(/[\s（）()・·]/g, "").toLowerCase()].map((c) => FOLD[c] ?? c).join("");
 }
 
-/** slug → 외국어 이름들 (괄호 안 읽기도 따로: "済州島（チェジュ）" → 済州島, チェジュ) */
-export const FOREIGN_NAMES: Record<string, string[]> = Object.fromEntries(
+/** slug → 언어별 외국어 이름들 (괄호 안 읽기도 따로: "済州島（チェジュ）" → 済州島, チェジュ) */
+const NAMES: Record<string, { lang: ForeignLocale; name: string; keys: string[] }[]> = Object.fromEntries(
   Object.entries(PLACE_TEXT).map(([slug, langs]) => [
     slug,
-    [...new Set(Object.values(langs).flatMap((t) => [t.name, ...t.name.split(/[（）()]/).filter(Boolean)]))],
+    (Object.entries(langs) as [ForeignLocale, { name: string }][]).map(([lang, t]) => ({
+      lang,
+      name: t.name,
+      keys: [t.name, ...t.name.split(/[（）()]/).filter(Boolean)].map(foldName),
+    })),
   ]),
 );
 
-/** 검색어가 그 장소의 외국어 이름과 맞으면 그 이름, 아니면 null */
-export function foreignMatch(slug: string, term: string): { name: string; starts: boolean } | null {
+const KANA = /[\u3040-\u30ff]/;
+/** 일본식 신자체·간체가 들어 있으면 그 언어로 */
+const JA_ONLY = /[済広営緑徳]/;
+const ZH_HINT = /[济庆尔汉龙凤广宝绿阳统营乐爱岛东丽云异园临阁顺达滩韩国归]/;
+
+/**
+ * 같은 한자 이름(慶州)은 일본어·중국어 둘 다 맞으므로 글자 모양과 브라우저 언어로 고른다.
+ * 가나 → 일본어, 신자체 → 일본어, 간체 → 중국어, 그 외 한자는 브라우저가 일본어면 일본어, 아니면 중국어(대만).
+ */
+function chooseLang(term: string, langs: ForeignLocale[], browser: string): ForeignLocale {
+  if (langs.length === 1) return langs[0];
+  if (KANA.test(term) || JA_ONLY.test(term)) return langs.includes("ja") ? "ja" : langs[0];
+  if (ZH_HINT.test(term)) return langs.includes("zh") ? "zh" : langs[0];
+  if (/^ja/i.test(browser) && langs.includes("ja")) return "ja";
+  if (langs.includes("zh")) return "zh";
+  return langs[0];
+}
+
+export interface ForeignHit {
+  /** 검색어와 맞은 그 언어 이름 (慶州) */
+  name: string;
+  lang: ForeignLocale;
+  /** 그 언어의 장소 페이지 (/ja/weather/gyeongju). 새 페이지가 아니라 원래 있는 외국어판 */
+  href: string;
+  /** 검색 결과에 붙일 언어 이름 (日本語) */
+  label: string;
+  starts: boolean;
+}
+
+/** 검색어가 그 장소의 외국어 이름과 맞으면 그 언어 페이지로 보낼 정보, 아니면 null */
+export function foreignMatch(slug: string, term: string, browser = ""): ForeignHit | null {
   const t = foldName(term);
   if (!t) return null;
-  for (const n of FOREIGN_NAMES[slug] ?? []) {
-    const f = foldName(n);
-    if (f.startsWith(t)) return { name: n, starts: true };
-    if (t.length >= 2 && f.includes(t)) return { name: n, starts: false };
-  }
-  return null;
+  let hits = (NAMES[slug] ?? []).filter((n) => n.keys.some((k) => k.startsWith(t)));
+  const starts = hits.length > 0;
+  if (!starts && t.length >= 2) hits = (NAMES[slug] ?? []).filter((n) => n.keys.some((k) => k.includes(t)));
+  if (!hits.length) return null;
+  const lang = /^[a-z0-9' -]+$/i.test(term.trim()) ? "en" : chooseLang(term, hits.map((h) => h.lang), browser);
+  const hit = hits.find((h) => h.lang === lang) ?? hits[0];
+  return { name: hit.name, lang: hit.lang, href: localePath(hit.lang, `/weather/${slug}`), label: LOCALE_NAME[hit.lang], starts };
 }

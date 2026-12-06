@@ -175,7 +175,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
           className="search-input"
           type="search"
           inputMode="search"
-          placeholder="캠핑장, 산, 바다, 주소 검색"
+          placeholder="국내외 여행지, 산, 바다, 주소 검색"
           aria-label="장소 검색"
           value={q}
           onChange={(e) => setQ(e.target.value)}

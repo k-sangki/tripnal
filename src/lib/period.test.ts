@@ -37,6 +37,11 @@ describe("topic", () => {
 });
 
 describe("chipPeriod", () => {
+  it("기본 기간: 일요일엔 다음 토·일(주말 버튼과 같음)", () => {
+    expect(clampPeriod(null, null, "2026-12-06")).toEqual({ from: "2026-12-12", to: "2026-12-13" });
+    expect(matchPreset(clampPeriod(null, null, "2026-12-06"), "2026-12-06")).toBe("weekend");
+    expect(clampPeriod(null, null, "2026-12-05")).toEqual({ from: "2026-12-05", to: "2026-12-06" });
+  });
   it("일요일의 주말 버튼은 다음 토·일", () => {
     expect(chipPeriod("weekend", "2026-11-22")).toEqual({ from: "2026-11-28", to: "2026-11-29" });
     expect(matchPreset({ from: "2026-11-28", to: "2026-11-29" }, "2026-11-22")).toBe("weekend");

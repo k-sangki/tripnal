@@ -17,11 +17,11 @@ on:
         required: false
         default: "all"
       slot:
-        description: "auto(시각으로) · morning · evening · replies · find(반응하러 갈 글 찾기, 키워드 검색 권한 필요)"
+        description: "auto(시각으로) · morning · evening · now(대기열의 now 글을 바로, 아침·저녁 칸과 별개) · replies · find(반응하러 갈 글 찾기, 키워드 검색 권한 필요)"
         required: false
         default: "auto"
       posts:
-        description: '대기열에 넣을 글 JSON [{"account":"ko|jp|tw","date":"YYYY-MM-DD","slot":"morning|evening","text":"...","image":"slug(선택)"}]'
+        description: '대기열에 넣을 글 JSON [{"account":"ko|jp|tw","date":"YYYY-MM-DD","slot":"morning|evening|now","text":"...","image":"slug(선택)"}]'
         required: false
         default: ""
       dry_run:

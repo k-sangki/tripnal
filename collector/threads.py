@@ -303,7 +303,7 @@ def enqueue(s3, raw):
     q = r2_get(s3, QUEUE_KEY) or []
     for it in items:
         date, slot, text, image = it["date"], it["slot"], it["text"].strip(), (it.get("image") or "").strip()
-        if slot not in ("morning", "evening") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) or not text:
+        if slot not in ("morning", "evening", "now") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) or not text:
             sys.exit(f"대기열 글 형식이 틀림: {it}")
         if len(text) > 500:
             sys.exit(f"Threads 글은 500자까지: {len(text)}자")
@@ -478,7 +478,7 @@ def find_posts(tok, account, out=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--slot", choices=["auto", "morning", "evening", "replies", "find"], default="auto")
+    ap.add_argument("--slot", choices=["auto", "morning", "evening", "now", "replies", "find"], default="auto")
     ap.add_argument("--account", choices=list(ACCOUNTS), default="ko")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-reply", action="store_true", help="댓글 답글은 건너뜀")

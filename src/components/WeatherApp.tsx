@@ -22,6 +22,7 @@ import { KakaoMap } from "./KakaoMap";
 import { LeisureTabs } from "./LeisureTabs";
 import { useLocale, useT } from "./LocaleContext";
 import { PeriodPicker } from "./PeriodPicker";
+import { FarNormals } from "./FarNormals";
 import { SearchBar } from "./SearchBar";
 import { WarningTicker } from "./WarningTicker";
 import { VerdictCard, type NearbyPlace } from "./VerdictCard";
@@ -275,6 +276,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
         )}
         <div className="o-controls card">
           <PeriodPicker value={period} today={today} onChange={setPeriod} />
+          {/* 16일 너머: 가까운 도시의 주간 평년값 (메인만, SK 2026-12-07) */}
+          {!initialPlace?.slug && !overseas && <FarNormals lat={place?.lat} lon={place?.lon} today={today} />}
           <div style={{ height: 12 }} />
           <IntervalPicker value={interval} onChange={setIntervalChoice} />
           {locale === "en" && (

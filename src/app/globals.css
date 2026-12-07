@@ -3986,3 +3986,126 @@ button.cc-col.on {
   color: var(--muted);
   font-size: 13px;
 }
+
+/* 16일 너머 주간 평년 날씨 (FarNormals, 2026-12-07) */
+.far {
+  margin-top: 10px;
+}
+.far-btn {
+  width: 100%;
+}
+.far-panel .muted {
+  margin: 12px 0 6px;
+  font-size: 12.5px;
+}
+.far-months {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.far-weeks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.far-months button,
+.far-weeks button {
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 0;
+  background: var(--chip);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.far-weeks button small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.far-months button[aria-pressed="true"] {
+  background: var(--pine);
+  color: #fff;
+}
+.far-weeks button[aria-pressed="true"],
+.far-weeks button[aria-pressed="true"] small {
+  background: var(--mint);
+  color: var(--pine);
+}
+.far-card,
+.far-chart {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.far-card h3,
+.far-chart h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.far-src {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.far-big {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 12px 0 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.far-big b {
+  display: block;
+  font-size: 24px;
+  color: var(--ink);
+}
+.far-big .hi b {
+  color: #e5484d;
+}
+.far-big .lo b {
+  color: var(--rain);
+}
+.far-big .vs b {
+  font-size: 17px;
+  margin-top: 6px;
+  color: var(--rain);
+}
+.far-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--chip);
+  font-size: 13.5px;
+}
+.far-row b {
+  text-align: right;
+}
+.far-note {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  color: #7a5a00;
+  font-size: 12px;
+}
+.far-leg {
+  display: flex;
+  gap: 12px;
+  margin: 6px 0;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.far-leg i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}

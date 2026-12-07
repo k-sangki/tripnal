@@ -31,6 +31,8 @@ export function cacheTtl(pathname: string): number | null {
   if (pathname === "/api/warnings") return 5 * MIN;
   if (["/sitemap.xml", "/robots.txt", "/llms.txt", "/manifest.webmanifest", "/ads.txt"].includes(pathname)) return 6 * HOUR;
   if (/^(\/(en|ja|zh))?\/(about|privacy|contact)$/.test(pathname)) return 24 * HOUR;
+  // 한국 여행 혜택 (곧 시작·진행 중이 날짜로 바뀐다)
+  if (/^\/(ja|zh)\/deals$/.test(pathname)) return HOUR;
   return null;
 }
 

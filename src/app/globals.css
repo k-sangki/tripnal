@@ -723,17 +723,83 @@ ins.ad-slot[data-ad-status="unfilled"] {
   font-size: 18px;
   font-weight: 800;
 }
-.install-guide ol {
-  margin: 12px 0 16px;
-  padding-left: 20px;
-  line-height: 1.7;
+.fab-install,
+.foot-install {
+  gap: 6px;
 }
-.ios-share {
-  display: inline-block;
-  padding: 0 6px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+.install-ico {
+  flex: none;
+}
+.install-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.install-head img {
+  flex: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(14, 59, 54, 0.18);
+}
+.install-head b {
+  font-size: 18px;
+}
+.install-head p {
+  margin: 2px 0 0;
   font-size: 13px;
+}
+.install-steps {
+  list-style: none;
+  margin: 16px 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.install-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f3f6f5;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.install-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--pine);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.install-text {
+  flex: 1;
+  min-width: 0;
+}
+.install-step-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #fff;
+  color: #1c6dd0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.install-step-word {
+  font-size: 13px;
+  font-weight: 800;
+}
+.install-merit {
+  margin: 0 0 14px;
+  font-size: 13px;
+  text-align: center;
 }
 .install-actions {
   display: flex;

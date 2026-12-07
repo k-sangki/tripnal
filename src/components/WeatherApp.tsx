@@ -15,6 +15,7 @@ import { AD_SLOTS } from "@/lib/adSlots";
 import { CaptureFrame } from "./CaptureFrame";
 import { AlertButton } from "./AlertButton";
 import { CaptureSheet } from "./CaptureSheet";
+import { InstallButton } from "./InstallButton";
 import { ForecastTable } from "./ForecastTable";
 import { IntervalPicker } from "./IntervalPicker";
 import { KakaoMap } from "./KakaoMap";
@@ -446,6 +447,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
       {forecast && !capturing && (
         // 오른손으로 누르기 쉽게 캡처를 오른쪽에 둔다
         <div className="fab-bar fab-corner">
+          {!foreign && <InstallButton variant="fab" />}
           <button className="fab" onClick={() => setCapturing(true)} aria-label={t("캡처해서 공유")}>
             <i className="logo-dot" aria-hidden />
             {foreign ? (

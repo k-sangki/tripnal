@@ -3811,6 +3811,10 @@ button.cc-col.on {
     padding: 0 16px;
     font-size: 14px;
   }
+  .fab-corner .fab-sub {
+    padding: 0 14px;
+    font-size: 13px;
+  }
 }
 @media (min-width: 1024px) {
   .fab-short {

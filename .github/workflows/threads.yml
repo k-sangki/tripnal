@@ -44,8 +44,8 @@ jobs:
         id: pick
         run: |
           want="${{ inputs.account || 'all' }}"
-          # 멈춘 계정 (SK 12/7: tripnalc 계정 접근 문제, 복구될 때까지 게시·답글 중지). 풀려면 비우기: PAUSED=""
-          PAUSED="ko"
+          # 멈춘 계정 (SK 12/7: 세 계정 잠김(해킹 보호), 복구될 때까지 게시·답글 중지). 풀려면 비우기: PAUSED=""
+          PAUSED="ko jp tw"
           for p in $PAUSED; do if [ "$p" = "${{ matrix.account }}" ]; then echo "${{ matrix.account }} 계정은 멈춤"; exit 0; fi; done
           if [ "$want" = "all" ] || [ "$want" = "${{ matrix.account }}" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; fi
       - if: steps.pick.outputs.go == 'true'

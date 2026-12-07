@@ -105,7 +105,7 @@ export const GUIDES: Guide[] = [
     description:
       "하늘이 맑다는 예보만 믿고 갔다가 수평선 구름에 해를 못 보는 일이 많아요. 해돋이를 가리는 낮은 구름과 해무, 동해·남해·산 정상의 차이, 새벽 체감온도와 출발 전 체크 순서를 정리했어요.",
     date: "2026-12-06",
-    leisure: ["sunview", "photo", "hiking"],
+    leisure: ["travel", "hiking"],
     places: ["gyeongpo-beach", "haeundae-beach", "seongsanpo", "seoraksan-daecheongbong", "jirisan-cheonwangbong"],
     blocks: [
       {
@@ -168,7 +168,7 @@ export const GUIDES: Guide[] = [
     description:
       "같은 강수 예보라도 기온 1~2도 차이로 비가 되기도 눈이 되기도 해요. 비와 눈을 가르는 기온, 강수량(mm)과 적설(cm)의 관계, 눈 온 다음 날 블랙아이스, 산간과 해안이 다른 이유를 정리했어요.",
     date: "2026-12-05",
-    leisure: ["ski", "hiking", "camping", "drive"],
+    leisure: ["ski", "hiking", "camping", "travel"],
     general: true,
     places: [],
     blocks: [

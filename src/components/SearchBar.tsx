@@ -5,6 +5,7 @@ import type { PlaceResult } from "@/lib/geo";
 import type { Place } from "@/lib/places";
 import type { Destination } from "@/lib/overseas";
 import { loadSdk, sdkSearch } from "@/lib/kakaoSdk";
+import { guessLeisure } from "@/lib/leisure";
 import { useRouter } from "next/navigation";
 import { foreignMatch, romanName } from "@/lib/foreignSearch";
 import { placeText } from "@/data/places-i18n";
@@ -12,7 +13,7 @@ import { isForeignLocale, type Locale } from "@/lib/i18n";
 import { useLocale, useT } from "./LocaleContext";
 
 /** 검색 결과 한 줄. href가 있으면 해외 여행지(또는 외국어 이름으로 찾은 장소의 외국어판)라 그 페이지로 이동한다 */
-export type SearchItem = PlaceResult & { href?: string; lang?: string; elevation?: number };
+export type SearchItem = PlaceResult & { href?: string; lang?: string; elevation?: number; act?: string };
 
 let sdkBroken = false;
 
@@ -63,11 +64,11 @@ export function localMatches(places: Place[], term: string, locale: Locale = "ko
     .map(({ p, f }): SearchItem => {
       if (isForeignLocale(locale)) {
         const tx = placeText(p.slug, locale);
-        return { name: tx?.name ?? `${romanName(p.slug)} · ${p.name}`, address: tx?.region ?? p.region, lat: p.lat, lon: p.lon, elevation: p.elevation };
+        return { name: tx?.name ?? `${romanName(p.slug)} · ${p.name}`, address: tx?.region ?? p.region, lat: p.lat, lon: p.lon, elevation: p.elevation, act: p.leisure };
       }
       return f
         ? { name: f.name, address: `${p.name} · ${p.region}`, lat: p.lat, lon: p.lon, href: f.href, lang: f.label }
-        : { name: p.name, address: p.region, lat: p.lat, lon: p.lon, elevation: p.elevation };
+        : { name: p.name, address: p.region, lat: p.lat, lon: p.lon, elevation: p.elevation, act: p.leisure };
     });
 }
 
@@ -102,13 +103,14 @@ export function withOverseas(list: Destination[] | null, term: string, domestic:
 }
 
 /** 우리 장소 결과를 앞에 두고, 이름이 같고 가까운(약 2km) 카카오 결과는 뺀다 */
-export function merge(local: PlaceResult[], remote: PlaceResult[]): PlaceResult[] {
+export function merge<T extends PlaceResult>(local: T[], remote: T[]): T[] {
   const near = (a: PlaceResult, b: PlaceResult) => Math.abs(a.lat - b.lat) < 0.02 && Math.abs(a.lon - b.lon) < 0.02;
   return [...local, ...remote.filter((r) => !local.some((l) => norm(l.name) === norm(r.name) && near(l, r)))];
 }
 
 interface Props {
-  onSelect: (p: { name: string; lat: number; lon: number; address?: string; elevation?: number }) => void;
+  /** act: 고른 곳에 맞는 활동 (우리 장소면 그 장소 페이지의 활동, 아니면 이름으로 짐작) */
+  onSelect: (p: { name: string; lat: number; lon: number; address?: string; elevation?: number; act: string }) => void;
   onLocate: () => void;
   locating: boolean;
 }
@@ -132,7 +134,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
   const doneFor = useRef<string | null>(null);
   const pick = (r: SearchItem) => {
     if (r.href) router.push(r.href);
-    else onSelect({ name: r.name, lat: r.lat, lon: r.lon, address: r.address, elevation: r.elevation });
+    else onSelect({ name: r.name, lat: r.lat, lon: r.lon, address: r.address, elevation: r.elevation, act: r.act ?? guessLeisure(r.name) });
     pendingEnter.current = null;
     setOpen(false);
     setSearching(false);

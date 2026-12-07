@@ -53,7 +53,7 @@ export const METRIC_LABEL: Record<MetricKey, string> = {
   range: "일교차",
 };
 
-export type GroupId = "marine" | "active" | "camp" | "snow" | "view" | "outdoor" | "air" | "trip";
+export type GroupId = "marine" | "active" | "camp" | "snow" | "golf" | "outdoor" | "air" | "trip";
 
 export interface ActivityGroup {
   id: GroupId;
@@ -77,8 +77,12 @@ export const GROUPS: ActivityGroup[] = [
   { id: "snow", primary: ["temp", "ice", "snow"] },
   // 풍속·풍향·기류
   { id: "air", primary: ["wind", "windDir", "turbulence"] },
-  // 가시거리·구름
-  { id: "view", primary: ["visibility", "cloud"], sun: "both" },
+  // 골프: 바람(OB)·낙뢰·안개(가시거리), 티오프 시각을 위해 일출·일몰 (2026-12-07 SK: 사진촬영 칸을 골프로 바꿈)
+  {
+    id: "golf",
+    primary: ["wind", "gust", "thunder", "visibility"],
+    sun: "both",
+  },
   // 여행·피크닉·산책: 하늘(구름)·미세먼지·자외선·체감온도 (2026-12-06 SK: 활동 칸에 "여행" 추가)
   { id: "trip", primary: ["cloud", "pm10", "uv", "feels"], sun: "sunset" },
 ];
@@ -90,23 +94,25 @@ export const ACTIVITIES = [
   { id: "yacht", label: "요트", emoji: "⛵", group: "marine" },
   { id: "island", label: "섬 여행", emoji: "🏝️", group: "marine" },
   { id: "hiking", label: "등산/트레킹", emoji: "⛰️", group: "active" },
-  { id: "golf", label: "골프", emoji: "⛳", group: "active" },
   { id: "cycling", label: "자전거", emoji: "🚴", group: "active" },
   { id: "tennis", label: "테니스", emoji: "🎾", group: "active" },
   { id: "climbing", label: "암벽 등반", emoji: "🧗", group: "active" },
   { id: "camping", label: "캠핑", emoji: "🏕️", group: "camp" },
   { id: "ski", label: "스키/스노보드", emoji: "🏂", group: "snow" },
   { id: "icefishing", label: "얼음낚시", emoji: "🧊", group: "snow" },
-  { id: "photo", label: "사진촬영", emoji: "📷", group: "view" },
-  { id: "drive", label: "드라이브", emoji: "🚗", group: "view" },
-  { id: "sunview", label: "일출/일몰 감상", emoji: "🌅", group: "view" },
+  { id: "golf", label: "골프", emoji: "⛳", group: "golf" },
   { id: "running", label: "러닝", emoji: "🏃", group: "outdoor" },
   { id: "travel", label: "여행", emoji: "🧳", group: "trip" },
   { id: "picnic", label: "피크닉/산책", emoji: "🧺", group: "trip" },
   { id: "badminton", label: "배드민턴", emoji: "🏸", group: "air" },
   { id: "drone", label: "드론 비행", emoji: "🚁", group: "air" },
   { id: "paragliding", label: "패러글라이딩", emoji: "🪂", group: "air" },
-] as const satisfies readonly { id: string; label: string; emoji: string; group: GroupId }[];
+] as const satisfies readonly {
+  id: string;
+  label: string;
+  emoji: string;
+  group: GroupId;
+}[];
 
 export type LeisureId = (typeof ACTIVITIES)[number]["id"];
 
@@ -132,7 +138,10 @@ export interface Leisure {
 export const TOP_METRICS: MetricKey[] = ["precip", "temp", "feels"];
 
 /** 강수·기온·체감 다음에 그룹의 주 지표, 그 아래 나머지 기본 지표, 필요 없는 추가 지표는 더보기로 */
-export function rowsForGroup(g: ActivityGroup): { rows: MetricKey[]; more: MetricKey[] } {
+export function rowsForGroup(g: ActivityGroup): {
+  rows: MetricKey[];
+  more: MetricKey[];
+} {
   const primary = g.primary.filter((k) => !TOP_METRICS.includes(k));
   const rest: MetricKey[] = BASE_METRICS.filter((k) => !TOP_METRICS.includes(k) && !primary.includes(k));
   // 주 지표에 풍속만 있고 돌풍이 없으면 돌풍을 부 지표 맨 앞에 둔다
@@ -149,10 +158,42 @@ export function rowsForGroup(g: ActivityGroup): { rows: MetricKey[]; more: Metri
 export const LEISURES: Leisure[] = ACTIVITIES.map((a) => {
   const g = GROUPS.find((x) => x.id === a.group)!;
   const groupItems = ACTIVITIES.filter((x) => x.group === a.group).flatMap((x) => x.label.split("/"));
-  return { ...a, ...rowsForGroup(g), groupItems, groupLabel: groupItems.join(" · "), emphasis: g.primary, sun: g.sun };
+  return {
+    ...a,
+    ...rowsForGroup(g),
+    groupItems,
+    groupLabel: groupItems.join(" · "),
+    emphasis: g.primary,
+    sun: g.sun,
+  };
 });
+
+/**
+ * 없어진 활동의 예전 저장값·공유 링크 (2026-12-07 SK: 사진촬영 칸을 골프로 바꿈).
+ * 사진촬영은 그 칸을 이어받은 골프로, 같은 칸에 있던 드라이브·일출/일몰은 하늘을 보는 여행으로.
+ */
+const RENAMED: Record<string, LeisureId> = {
+  photo: "golf",
+  drive: "travel",
+  sunview: "travel",
+};
 
 /** 활동을 안 고르면 여행 (2026-12-06 SK: 메인 기본을 캠핑 → 여행) */
 export function getLeisure(id: string | null | undefined): Leisure {
-  return LEISURES.find((l) => l.id === id) ?? LEISURES.find((l) => l.id === "travel")!;
+  const key = id && RENAMED[id] ? RENAMED[id] : id;
+  return LEISURES.find((l) => l.id === key) ?? LEISURES.find((l) => l.id === "travel")!;
+}
+
+/**
+ * 검색으로 고른 곳의 이름으로 활동을 정한다 (2026-12-07 SK: 골프장→골프, 캠핑장→캠핑, 낚시터·항구→낚시, 산→등산, 나머지 여행).
+ * 우리 장소 목록에 있는 곳은 그 장소 페이지의 활동을 쓰고, 이 함수는 카카오 검색 결과처럼 목록에 없는 곳에 쓴다.
+ */
+export function guessLeisure(name: string): LeisureId {
+  const n = name.replace(/\s+/g, "");
+  if (/골프|컨트리클럽|(?:^|[가-힣\d])(?:CC|GC|C\.C|G\.C)(?:$|[^A-Za-z])|cc$|gc$/i.test(n)) return "golf";
+  if (/캠핑|야영|글램핑|오토캠/.test(n)) return "camping";
+  if (/스키|리조트스노|스노우파크/.test(n)) return "ski";
+  if (/낚시|방파제|갯바위|선착장|포구|물때|좌대|항$|항구|부두/.test(n)) return "fishing";
+  if (/(?:산|봉|령|재|고개)$|국립공원|산성$|정상|등산로|탐방로/.test(n)) return "hiking";
+  return "travel";
 }

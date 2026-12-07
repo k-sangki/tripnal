@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/weather/[s
   const description = foreignDescription(x.place, x.text, x.lang);
   const path = `/weather/${slug}`;
   const url = localePath(x.lang, path);
-  const image = `/api/og?${new URLSearchParams({ slug, lang: x.lang })}`;
+  const image = `/og?${new URLSearchParams({ slug, lang: x.lang })}`;
   return {
     title: { absolute: title },
     description,

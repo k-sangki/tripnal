@@ -27,7 +27,7 @@ export function cacheTtl(pathname: string): number | null {
   // 계절 페이지 (첫눈·스키장·단풍·김장): 자료가 하루 두 번 바뀐다
   if (["/first-snow", "/ski", "/autumn-foliage", "/kimjang", "/tide"].includes(pathname)) return HOUR;
   if (pathname === "/api/forecast") return 15 * MIN;
-  if (pathname === "/api/og") return 3 * HOUR;
+  if (pathname === "/api/og" || pathname === "/og") return 3 * HOUR;
   if (pathname === "/api/warnings") return 5 * MIN;
   if (["/sitemap.xml", "/robots.txt", "/llms.txt", "/manifest.webmanifest", "/ads.txt"].includes(pathname)) return 6 * HOUR;
   if (/^(\/(en|ja|zh))?\/(about|privacy|contact)$/.test(pathname)) return 24 * HOUR;

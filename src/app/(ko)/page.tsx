@@ -132,7 +132,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <Link href="/weather">장소별 날씨 전체 보기</Link>
         </p>
       </section>
-      <SiteFooter />
+      <SiteFooter install={false} />
     </div>
   );
 }

@@ -66,7 +66,8 @@ export function SiteHeader({
 
 /** langPath: 영어·일본어판이 있는 페이지면 그 경로 (예: "/weather/seoul") → 바닥글에 언어 링크. 외국어판은 noindex라 로봇이 따라가지 않는 링크로 둔다 */
 /** pcAd: 본문에 광고가 없는 페이지는 PC에서 바닥글 바로 위에 가로 광고 1개 (SK 2026-12-07). 모바일은 최상단 광고가 있어 숨김 */
-export function SiteFooter({ langPath, pcAd = false }: { langPath?: string; pcAd?: boolean } = {}) {
+/** install=false: 캡처 버튼 옆에 "홈 화면에 추가"가 있는 예보 화면(메인·장소)은 바닥글 버튼을 뺀다 */
+export function SiteFooter({ langPath, pcAd = false, install = true }: { langPath?: string; pcAd?: boolean; install?: boolean } = {}) {
   return (
     <>
       {pcAd && <AdSlot slot={AD_SLOTS.bottom} className="pc-only ad-foot" />}
@@ -101,7 +102,7 @@ export function SiteFooter({ langPath, pcAd = false }: { langPath?: string; pcAd
           <Link href="/privacy">개인정보처리방침</Link>
           <Link href="/contact">문의</Link>
         </nav>
-        <InstallButton />
+        {install && <InstallButton />}
         <p className="foot-slogan">{SLOGAN}</p>
         <p>© 트립날씨 tripnalc.com</p>
       </footer>

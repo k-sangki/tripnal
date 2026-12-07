@@ -22,7 +22,7 @@ import { KakaoMap } from "./KakaoMap";
 import { LeisureTabs } from "./LeisureTabs";
 import { useLocale, useT } from "./LocaleContext";
 import { PeriodPicker } from "./PeriodPicker";
-import { FarNormals } from "./FarNormals";
+import { FarCaptureFrame, FarPicker, FarResult, FarToggle, defaultFar, farCity, farLabel, useFarWeeks, type FarRange } from "./FarNormals";
 import { SearchBar } from "./SearchBar";
 import { WarningTicker } from "./WarningTicker";
 import { VerdictCard, type NearbyPlace } from "./VerdictCard";
@@ -104,6 +104,11 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   const [capturing, setCapturing] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const captureRef = useRef<HTMLDivElement>(null);
+  // 16일 너머 "더 먼 날짜(평년)" 모드 (메인만, SK 2026-12-07): 켜면 날짜 고르기·간격은 꺼지고 16일 예보 대신 평년값
+  const [far, setFar] = useState<FarRange | null>(null);
+  const farPlace = useMemo(() => (initialPlace?.slug || overseas ? null : farCity(place?.lat, place?.lon)), [initialPlace?.slug, overseas, place?.lat, place?.lon]);
+  const farOn = far != null && farPlace != null;
+  const farWeeks = useFarWeeks(farPlace?.slug, farOn);
   const skipFirstFetch = useRef(!!initialForecast);
 
   const leisure = getLeisure(leisureId);
@@ -247,7 +252,10 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   const days = useMemo(() => (forecast ? forecast.days.filter((d) => inPeriod(d.date, period)) : []), [forecast, period]);
 
   const shareUrl = typeof window === "undefined" ? "https://tripnalc.com" : window.location.href;
-  const fileName = `tripnalc_${place?.name ?? "weather"}_${period.from}_${period.to}_${interval}.png`.replace(/\s+/g, "_");
+  const fileName = (farOn
+    ? `tripnalc_${place?.name ?? "weather"}_평년_w${far!.from + 1}-${far!.to + 1}.png`
+    : `tripnalc_${place?.name ?? "weather"}_${period.from}_${period.to}_${interval}.png`
+  ).replace(/\s+/g, "_");
   const getTarget = useCallback(() => captureRef.current, []);
 
   return (
@@ -275,11 +283,21 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
           </div>
         )}
         <div className="o-controls card">
-          <PeriodPicker value={period} today={today} onChange={setPeriod} />
-          {/* 16일 너머: 가까운 도시의 주간 평년값 (메인만, SK 2026-12-07) */}
-          {!initialPlace?.slug && !overseas && <FarNormals lat={place?.lat} lon={place?.lon} today={today} />}
-          <div style={{ height: 12 }} />
-          <IntervalPicker value={interval} onChange={setIntervalChoice} />
+          <div className={farOn ? "is-off" : undefined} inert={farOn}>
+            <PeriodPicker value={period} today={today} onChange={setPeriod} />
+          </div>
+          {farPlace && (
+            <div className="far">
+              <FarToggle on={farOn} onToggle={() => setFar(farOn ? null : defaultFar(today))} />
+              {farOn && <FarPicker value={far!} onChange={setFar} />}
+            </div>
+          )}
+          {!farOn && (
+            <>
+              <div style={{ height: 12 }} />
+              <IntervalPicker value={interval} onChange={setIntervalChoice} />
+            </>
+          )}
           {locale === "en" && (
             <div className="seg unit-seg" role="group" aria-label="Temperature unit" style={{ marginTop: 12 }}>
               {(["C", "F"] as const).map((u) => (
@@ -309,7 +327,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
             />
           )}
           {/* 서버 오류 글은 한국어라 외국어 화면에서는 같은 뜻의 번역으로 */}
-          {error && <div className="error">{foreign ? t("날씨 정보를 가져오지 못했습니다.") : error}</div>}
+          {error && !farOn && <div className="error">{foreign ? t("날씨 정보를 가져오지 못했습니다.") : error}</div>}
           <section className="hero">
             <div className="hero-top">
               <span>
@@ -325,7 +343,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
             </h1>
             {place?.address && place.address !== place.name && <div className="hero-addr">{place.address}</div>}
             <div className="hero-meta">
-              <span className="pill mint">{periodLabel(period, locale)}</span>
+              <span className="pill mint">{farOn ? farLabel(far!, locale) : periodLabel(period, locale)}</span>
               {overseas && <span className="pill">🕒 현지 시간</span>}
               {foreign && <span className="pill">🕒 {t("한국 시간")}</span>}
               {forecast?.elevation != null && (
@@ -353,6 +371,10 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
 
 
         <div className="o-fc">
+          {farOn ? (
+            <FarResult weeks={farWeeks} range={far!} city={farPlace!} />
+          ) : (
+          <>
           {!simple && !foreign && <WarningTicker address={place?.address} />}
           {loading && !forecast ? (
             <div className="skeleton" />
@@ -444,10 +466,12 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               <AdSlot slot={AD_SLOTS.bottom} />
             </>
           )}
+          </>
+          )}
         </div>
       </main>
 
-      {forecast && !capturing && (
+      {(forecast || (farOn && farWeeks)) && !capturing && (
         // 오른손으로 누르기 쉽게 캡처를 오른쪽에 둔다
         <div className="fab-bar fab-corner">
           {!foreign && <InstallButton variant="fab" />}
@@ -464,7 +488,10 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
           </button>
         </div>
       )}
-      {capturing && forecast && place && (
+      {capturing && farOn && place && (
+        <FarCaptureFrame frameRef={captureRef} weeks={farWeeks} range={far!} city={farPlace!} placeName={place.name} address={place.address} />
+      )}
+      {capturing && !farOn && forecast && place && (
         <CaptureFrame
           frameRef={captureRef}
           days={days}

@@ -6,6 +6,7 @@ const DAUM = "#DaumWebMasterTool:473f7c68444c608ea9926e63f2727f0c5b83d8f667bce74
 
 /**
  * AI 검색·답변·학습 로봇을 이름으로 적어 허용한다 (AI 채팅 답변에 인용·추천되도록, 2026-11 SK 결정).
+ * /api/og(공유 미리보기 그림)는 열어 둔다: X(Twitterbot) 등은 robots.txt를 지켜서 막혀 있으면 링크 카드 그림이 비어 나옴(2026-12-08).
  * 이름이 적힌 로봇은 `*` 묶음을 보지 않으므로 /api/ 차단을 같이 적는다.
  * Cloudflare "AI 봇 정책"도 모두 허용, "봇 기본 설정 동기화"는 꺼 둠 (켜면 이 파일 앞에 차단 줄이 붙음).
  */
@@ -32,10 +33,12 @@ export function GET() {
   const body = [
     "User-Agent: *",
     "Allow: /",
+    "Allow: /api/og",
     "Disallow: /api/",
     "",
     ...AI_BOTS.map((b) => `User-Agent: ${b}`),
     "Allow: /",
+    "Allow: /api/og",
     "Disallow: /api/",
     "",
     `Sitemap: ${BASE}/sitemap.xml`,

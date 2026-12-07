@@ -4,7 +4,13 @@
  * start/end: KST 날짜(YYYY-MM-DD). end 없음 = 상시(종료 발표 전). checked: 마지막 확인일.
  */
 export type DealLocale = "ja" | "zh";
-export type DealText = { title: string; save: string; points: string[] };
+export type DealText = {
+  title: string;
+  save: string;
+  points: string[];
+  /** 공유 그림(/og?deal=)용 짧은 글: big=한 줄 핵심(크게), small=기한 등 한 줄 */
+  og?: { big: string; small: string };
+};
 
 export type Deal = {
   id: string;
@@ -62,6 +68,7 @@ export const DEALS: Deal[] = [
     text: {
       ja: {
         title: "エアプサン コリアグランドセール",
+        og: { big: "福岡－釜山 片道2,000円〜", small: "日本－釜山・ソウル線（税・燃油別）　販売は1/31まで" },
         save: "日本－釜山・ソウル線が片道2,000円から（税・燃油別）",
         points: [
           "販売：2026/12/3〜2027/1/31　搭乗：〜2027/3/26",
@@ -84,6 +91,7 @@ export const DEALS: Deal[] = [
     text: {
       ja: {
         title: "ジンエアー コリアグランドセール",
+        og: { big: "事前手荷物5kg追加 50%オフ", small: "日本－ソウル・釜山の往復、12/23〜2/13搭乗（数量限定）" },
         save: "事前手荷物5kg追加が50%オフ＋韓国で使えるクーポン",
         points: [
           "期間：2026/12/1〜2027/2/13",

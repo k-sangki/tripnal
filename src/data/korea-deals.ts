@@ -1,0 +1,160 @@
+/**
+ * 외국인 여행자용 "한국 여행 혜택" (일본어·번체, SK 승인 2026-12-07).
+ * 공식 발표를 직접 확인한 것만 적는다. 숫자는 출처에 있는 것만, 불확실한 기한·요금은 쓰지 않는다.
+ * start/end: KST 날짜(YYYY-MM-DD). end 없음 = 상시(종료 발표 전). checked: 마지막 확인일.
+ */
+export type DealLocale = "ja" | "zh";
+export type DealText = { title: string; save: string; points: string[] };
+
+export type Deal = {
+  id: string;
+  start: string;
+  end?: string;
+  region: "all" | "seoul" | "busan";
+  /** 기간 날씨로 이어 줄 장소 (외국어 장소 페이지 slug) */
+  weather?: string;
+  source: { name: string; url: string; date?: string };
+  checked: string;
+  text: Record<DealLocale, DealText>;
+};
+
+export const DEALS: Deal[] = [
+  {
+    id: "korea-grand-sale-2027",
+    start: "2026-12-23",
+    end: "2027-02-13",
+    region: "all",
+    weather: "seoul",
+    source: { name: "MCST / Korea Herald", url: "https://biz.heraldcorp.com/article/10890002", date: "2026-10-01" },
+    checked: "2026-12-07",
+    text: {
+      ja: {
+        title: "コリアグランドセール 2027",
+        save: "航空・ホテル・買い物・体験の割引がまとめて出る冬のセール",
+        points: [
+          "期間：2026/12/23〜2027/2/13（53日間）",
+          "対象：韓国を訪れる外国人旅行者",
+          "今回の割引内容は公式発表待ち。前回（2025/12〜2026/2）は韓国の航空会社10社の韓国行き路線セール（最大96%）、Olive Youngなどのブランド割引、UnionPay・WOWPASSの即時割引・キャッシュバック（最大15%）があった",
+          "公式サイト：en.koreagrandsale.co.kr",
+        ],
+      },
+      zh: {
+        title: "韓國購物觀光節（Korea Grand Sale）2027",
+        save: "機票、住宿、購物、體驗優惠一次推出的冬季活動",
+        points: [
+          "期間：2026/12/23～2027/2/13（共53天）",
+          "對象：訪韓外國旅客",
+          "本屆優惠內容尚待官方公布。上一屆（2025/12～2026/2）有韓國10家航空公司飛韓航線特價（最高96%折扣）、Olive Young等品牌折扣，以及UnionPay・WOWPASS即時折扣與回饋（最高15%）",
+          "官方網站：en.koreagrandsale.co.kr",
+        ],
+      },
+    },
+  },
+  {
+    id: "climate-card-short-term",
+    start: "2024-07-01",
+    region: "seoul",
+    weather: "seoul",
+    source: { name: "VISITKOREA", url: "https://english.visitkorea.or.kr/svc/contents/infoBscView.do?vcontsId=140663" },
+    checked: "2026-12-07",
+    text: {
+      ja: {
+        title: "気候同行カード 旅行者用短期券（ソウル）",
+        save: "ソウルの地下鉄・バスが乗り放題、1日5,000ウォンから",
+        points: [
+          "1日 5,000／2日 8,000／3日 10,000／5日 15,000／7日 20,000ウォン（カード代 3,000ウォン別）",
+          "新盆唐線・GTXは対象外。ソウル市外の駅で降りると追加料金",
+          "チャージした瞬間から使用開始、期間の途中で変更・再チャージはできない",
+          "⚠ 購入・チャージは現金か韓国で発行されたカードのみ。観光案内所・駅の窓口・一部コンビニで購入",
+        ],
+      },
+      zh: {
+        title: "氣候同行卡 觀光客短期券（首爾）",
+        save: "首爾地鐵、公車無限搭乘，1天5,000韓元起",
+        points: [
+          "1天 5,000／2天 8,000／3天 10,000／5天 15,000／7天 20,000韓元（卡片另付3,000韓元）",
+          "新盆唐線、GTX不適用；在首爾市外車站下車需補票",
+          "儲值後立即開始計算，期間內不能更改或再次儲值",
+          "⚠ 購買與儲值只能用現金或韓國發行的卡片。可在觀光服務中心、車站窗口及部分便利商店購買",
+        ],
+      },
+    },
+  },
+  {
+    id: "k-tour-pass-busan",
+    start: "2026-10-01",
+    region: "busan",
+    weather: "busan",
+    source: { name: "Korea.net", url: "https://www.korea.net/NewsFocus/FoodTravel/view?articleId=300427", date: "2026-10-01" },
+    checked: "2026-12-07",
+    text: {
+      ja: {
+        title: "K-Tour Pass（釜山）",
+        save: "15,000ウォンで釜山行き長距離交通40%オフ＋観光地1か所無料",
+        points: [
+          "1日型：釜山へ行く都市間交通が40%オフ。KORAIL型（2〜5日）：KORAILパスの購入割引",
+          "どちらも釜山の有料観光地35か所から1か所無料、提携約50店で割引",
+          "Klook・HopnHopのアプリ・サイトで購入（外国人のみ）。交通カードは仁川・金浦・金海空港、ソウル駅・釜山駅のキオスクで無料発行",
+          "試行事業のため、終了日は公式発表を確認",
+        ],
+      },
+      zh: {
+        title: "K-Tour Pass（釜山）",
+        save: "15,000韓元：前往釜山的城際交通6折＋1處景點免費",
+        points: [
+          "一日型：前往釜山的城際交通6折。KORAIL型（2～5天）：購買KORAIL PASS享折扣",
+          "兩種都可在釜山35處收費景點中免費參觀1處，約50家合作店家享優惠",
+          "在Klook、HopnHop的App或網站購買（限外國旅客）。交通卡可在仁川、金浦、金海機場及首爾站、釜山站的自助機免費領取",
+          "目前為試辦，結束日期請以官方公告為準",
+        ],
+      },
+    },
+  },
+  {
+    id: "bus-discount-2026-summer",
+    start: "2026-06-15",
+    end: "2026-07-14",
+    region: "all",
+    source: { name: "MCST", url: "https://www.mcst.go.kr/english/policy/pressView.jsp?pSeq=644" },
+    checked: "2026-12-07",
+    text: {
+      ja: { title: "高速・市外バス 外国人割引", save: "予約時5,000ウォン割引（6/15〜7/14）", points: [] },
+      zh: { title: "高速・市外巴士 外國旅客折扣", save: "訂票時折抵5,000韓元（6/15～7/14）", points: [] },
+    },
+  },
+];
+
+export type DealStatus = "soon" | "live" | "ended";
+
+/** today: KST YYYY-MM-DD */
+export function dealStatus(d: Deal, today: string): DealStatus {
+  if (d.end && d.end < today) return "ended";
+  if (d.start > today) return "soon";
+  return "live";
+}
+
+/** 두 KST 날짜 사이 날 수 */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+}
+
+export function kstToday(now = Date.now()): string {
+  return new Date(now + 9 * 3_600_000).toISOString().slice(0, 10);
+}
+
+/** 곧 시작(30일 안)하거나 진행 중인 혜택 수와 가장 가까운 "곧 시작" 혜택 */
+export function dealsSummary(today: string): { active: number; next?: { deal: Deal; days: number } } {
+  let active = 0;
+  let next: { deal: Deal; days: number } | undefined;
+  for (const d of DEALS) {
+    const s = dealStatus(d, today);
+    if (s === "ended") continue;
+    if (s === "soon") {
+      const days = daysBetween(today, d.start);
+      if (days > 30) continue;
+      if (!next || days < next.days) next = { deal: d, days };
+    }
+    active++;
+  }
+  return { active, next };
+}

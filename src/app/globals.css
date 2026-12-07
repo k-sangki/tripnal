@@ -3838,3 +3838,151 @@ button.cc-col.on {
   font-weight: 700;
   box-shadow: var(--shadow);
 }
+
+/* 한국 여행 혜택 (일본어·번체, 2026-12-07) */
+.deals-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--amber-soft);
+  color: #5a4300;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.deals-banner b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.deals-badge {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--amber);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.deals-more {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.deals-head h1 {
+  margin: 8px 2px 6px;
+  font-size: 22px;
+}
+.deals-head p {
+  margin: 0 2px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.deal-chips {
+  display: flex;
+  gap: 6px;
+  margin: 14px 0 0;
+  overflow-x: auto;
+}
+.deal-chips button {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 13px;
+  background: var(--card);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.deal-chips button.on {
+  background: var(--pine);
+  color: #fff;
+}
+.card.deal {
+  margin-top: 12px;
+}
+.deal-top {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+.deal-tag {
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.deal-tag.soon {
+  background: var(--amber-soft);
+  color: #a86b00;
+}
+.deal-tag.live {
+  background: var(--mint-soft);
+  color: #108a55;
+}
+.deal-tag.ended {
+  background: var(--chip);
+  color: var(--muted);
+}
+.deal-region {
+  color: var(--muted);
+}
+.deal h2 {
+  margin: 8px 0 4px;
+  font-size: 17px;
+}
+.deal-save {
+  margin: 2px 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--pine);
+}
+.deal ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #333d4b;
+}
+.deal-weather {
+  display: block;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--rain-soft);
+  color: #1b64da;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.deal-meta {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--chip);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.deal-meta a {
+  color: var(--rain);
+}
+.deal.past {
+  opacity: 0.6;
+}
+.deal-sec {
+  margin: 22px 2px 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.deal-empty {
+  margin: 16px 2px;
+  color: var(--muted);
+  font-size: 13px;
+}

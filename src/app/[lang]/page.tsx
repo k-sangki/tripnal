@@ -9,6 +9,7 @@ import { getPlace } from "@/lib/places";
 import { foreignLeisure } from "@/lib/seo-foreign";
 import { withFlags } from "@/components/Flag";
 import { WeatherApp } from "@/components/WeatherApp";
+import { DealsBanner } from "@/components/DealsBanner";
 
 const HOME: Record<ForeignLocale, { title: string; description: string; h1: string; lead: string[]; months: string; groups: Record<string, string> }> = {
   en: {
@@ -80,6 +81,8 @@ export default async function ForeignHome({ params }: PageProps<"/[lang]">) {
     <div className="shell">
       <ForeignHeader locale={lang} path="/" />
       {/* 한국어 메인처럼 검색·지도·기간·예보표 (SK 2026-12-06). 장소는 마지막 장소 → 현재 위치 → 서울 */}
+      {/* 한국 여행 혜택 한 줄 띠 (일본어·번체, SK 승인 2026-12-07) */}
+      {lang !== "en" && <DealsBanner locale={lang} />}
       <WeatherApp initialPlace={null} initialLeisure="travel" />
       <section className="card seo-text" style={{ marginTop: 16 }}>
         <h2 style={{ fontSize: 20, margin: "0 0 8px" }}>{h.h1}</h2>

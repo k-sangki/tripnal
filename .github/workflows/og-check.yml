@@ -5,6 +5,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -s -A "Twitterbot/1.0" "https://tripnalc.com/ja/deals?d=airbusan-grand-sale&v=3" | grep -o '<meta[^>]*\(twitter:image\|og:image\)[^>]*>' | head -3
-          curl -s -o /tmp/og.png -w "%{http_code} %{content_type} %{size_download}\n" -A "Twitterbot/1.0" "https://tripnalc.com/og?slug=busan&lang=ja"
+          curl -s -A "Twitterbot/1.0" "https://tripnalc.com/ja/deals?d=jinair-grand-sale&v=4" | grep -o '<meta[^>]*twitter:image[^>]*>'
+          curl -s -o /tmp/og.png -w "%{http_code} %{content_type} %{size_download}\n" -A "Twitterbot/1.0" "https://tripnalc.com/og?slug=seoul&lang=ja&deal=jinair-grand-sale"
           file /tmp/og.png

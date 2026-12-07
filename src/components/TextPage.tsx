@@ -2,7 +2,7 @@ import { SiteFooter, SiteHeader } from "./SiteHeader";
 
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "contact@tripnalc.com";
 
-export function TextPage({ title, children }: { title: string; children: React.ReactNode }) {
+export function TextPage({ title, children, pcAd = false }: { title: string; children: React.ReactNode; pcAd?: boolean }) {
   return (
     <div className="shell">
       <SiteHeader />
@@ -10,7 +10,7 @@ export function TextPage({ title, children }: { title: string; children: React.R
         <h1>{title}</h1>
         {children}
       </article>
-      <SiteFooter />
+      <SiteFooter pcAd={pcAd} />
     </div>
   );
 }

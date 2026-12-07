@@ -163,7 +163,7 @@ export default async function MonthPage({ params }: PageProps<"/overseas/[slug]/
           <Link href={`/overseas/month/${m}`}>{m}월에 가기 좋은 다른 여행지 →</Link>
         </p>
       </section>
-      <SiteFooter />
+      <SiteFooter pcAd />
     </div>
   );
 }

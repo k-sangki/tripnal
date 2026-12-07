@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function GuideIndex() {
   return (
-    <TextPage title="날씨 가이드">
+    <TextPage pcAd title="날씨 가이드">
       <p>
         캠핑·낚시·등산·자전거·여행을 떠나기 전에 예보를 제대로 읽는 법을
         정리했어요. 트립날씨가 예보를 만드는 방식(세 모델의 중간값, 정상 고도

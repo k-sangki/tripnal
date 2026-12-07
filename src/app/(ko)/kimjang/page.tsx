@@ -80,7 +80,7 @@ export default async function KimjangPage() {
           간격으로 확인할 수 있어요.
         </p>
       </section>
-      <SiteFooter />
+      <SiteFooter pcAd />
     </div>
   );
 }

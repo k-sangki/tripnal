@@ -84,7 +84,7 @@ export default async function SkiPage() {
           계산합니다. 스키장을 누르면 3시간 간격 날씨와 바람·체감온도를 볼 수 있어요.
         </p>
       </section>
-      <SiteFooter />
+      <SiteFooter pcAd />
     </div>
   );
 }

@@ -88,7 +88,7 @@ export default async function FoliagePage() {
           3시간 간격 날씨와 정상 체감온도, 일몰 시각을 볼 수 있습니다.
         </p>
       </section>
-      <SiteFooter />
+      <SiteFooter pcAd />
     </div>
   );
 }

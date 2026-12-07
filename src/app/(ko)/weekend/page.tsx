@@ -54,7 +54,7 @@ export default async function WeekendPage() {
 
   return (
     <div className="shell">
-      <SiteHeader />
+      <SiteHeader house={{ href: "/weather", title: "🏕️ 캠핑장·산·바다 장소별 날씨", sub: "16일 날씨를 3시간 간격으로", more: "보러가기 →" }} />
       <h1 style={{ fontSize: 24, letterSpacing: "-0.03em" }}>이번 주말 날씨 좋은 곳</h1>
       <p className="sub" style={{ margin: "4px 0 12px" }}>
         {fresh ? `${range} 예보 기준 · 비·바람·기온으로 매긴 날씨 점수 순` : "이번 주말 예보를 정리하는 중이에요. 잠시 후 다시 확인해 주세요."}
@@ -107,7 +107,7 @@ export default async function WeekendPage() {
           있어요. 주말 캠핑·등산·여행 일정을 정할 때 참고하세요.
         </p>
       </section>
-      <SiteFooter />
+      <SiteFooter pcAd />
     </div>
   );
 }

@@ -102,7 +102,7 @@ export default async function FirstSnowPage() {
           조금 이르거나 늦을 수 있어요. 산은 정상 높이로 기온을 고쳐 계산해서 도시보다 훨씬 일찍 눈 예보가 나옵니다.
         </p>
       </section>
-      <SiteFooter />
+      <SiteFooter pcAd />
     </div>
   );
 }

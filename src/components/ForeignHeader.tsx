@@ -4,6 +4,14 @@ import { LANG_TAG, LOCALE_NAME, localePath, type ForeignLocale, type Locale } fr
 import { Logo } from "./Logo";
 import { CONTACT_EMAIL } from "./TextPage";
 import { withFlags } from "./Flag";
+import { TopAd, type TopAdHouse } from "./TopAd";
+
+/** 최상단 광고가 비었을 때 보일 띠 */
+const FOREIGN_HOUSE: Record<ForeignLocale, Omit<TopAdHouse, "href">> = {
+  en: { title: "☀️ Weather for places in Korea", sub: "16-day forecast, every 3 hours", more: "See all →" },
+  ja: { title: "☀️ 韓国の場所別天気", sub: "最大16日・3時間ごとの予報", more: "見る →" },
+  zh: { title: "☀️ 韓國各地天氣", sub: "最長16天・每3小時預報", more: "查看 →" },
+};
 
 /**
  * 영어·일본어·중국어 페이지 머리. 로고 옆 슬로건과 언어 전환(지금 보는 페이지의 다른 언어판)만 둔다.
@@ -12,19 +20,22 @@ import { withFlags } from "./Flag";
 export function ForeignHeader({ locale, path, koPath = path }: { locale: ForeignLocale; path: string; koPath?: string }) {
   const others: Locale[] = (["en", "ja", "zh", "ko"] as const).filter((l) => l !== locale);
   return (
-    <header className="topbar topbar-foreign">
-      <Link href={localePath(locale, "/")} aria-label={`TripNalc ${LOCALE_NAME[locale]}`} className="brand">
-        <Logo />
-        <span className="slogan">{SLOGAN_FOREIGN[locale]}</span>
-      </Link>
-      <nav className="top-nav lang-nav" aria-label="Language">
-        {others.map((l) => (
-          <Link key={l} href={l === "ko" ? koPath : localePath(l, path)} hrefLang={LANG_TAG[l]} lang={LANG_TAG[l]} className="tagline">
-            {LOCALE_NAME[l]}
-          </Link>
-        ))}
-      </nav>
-    </header>
+    <>
+      <TopAd house={{ href: localePath(locale, "/"), ...FOREIGN_HOUSE[locale] }} />
+      <header className="topbar topbar-foreign">
+        <Link href={localePath(locale, "/")} aria-label={`TripNalc ${LOCALE_NAME[locale]}`} className="brand">
+          <Logo />
+          <span className="slogan">{SLOGAN_FOREIGN[locale]}</span>
+        </Link>
+        <nav className="top-nav lang-nav" aria-label="Language">
+          {others.map((l) => (
+            <Link key={l} href={l === "ko" ? koPath : localePath(l, path)} hrefLang={LANG_TAG[l]} lang={LANG_TAG[l]} className="tagline">
+              {LOCALE_NAME[l]}
+            </Link>
+          ))}
+        </nav>
+      </header>
+    </>
   );
 }
 

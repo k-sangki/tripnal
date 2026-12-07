@@ -3,6 +3,7 @@ import { NoCrawlLink } from "./NoCrawlLink";
 import { Logo } from "./Logo";
 import { InstallButton } from "./InstallButton";
 import { SLOGAN, SLOGAN_C } from "@/lib/brand";
+import { TopAd, type TopAdHouse } from "./TopAd";
 import { AdSlot } from "./AdSlot";
 import { AD_SLOTS } from "@/lib/adSlots";
 
@@ -32,31 +33,21 @@ export function OverseasBanner({ className }: { className?: string }) {
 
 /**
  * overseasBanner: 맨 위 "해외날씨 보러가기" 띠 카드 (해외 날씨 페이지에서는 끈다).
- * topAd: 모바일 페이지 최상단(로고 위) 낮은 가로 배너. UI 사이에 끼면 화면이 잘려 보여 맨 위로 (SK 2026-12-06). PC는 사이드 광고가 있어 숨김.
+ * topAd: 모바일 페이지 최상단(로고 위) 낮은 가로 배너(TopAd). 모든 페이지 기본 켬 (SK 2026-12-07).
  */
 export function SiteHeader({
   overseasBanner = true,
-  topAd = false,
+  topAd = true,
+  house,
 }: {
   overseasBanner?: boolean;
   topAd?: boolean;
+  /** 광고가 비었을 때 대신 보일 띠 (기본: 이번 주말 날씨 좋은 곳) */
+  house?: TopAdHouse;
 }) {
   return (
     <>
-      {topAd && (
-        // 높이 100px 고정 자리: 광고가 채워지면 광고가 위를 덮고, 안 채워지거나 차단되면 아래 "주말 좋은 곳" 띠가 보인다.
-        // 자리가 접히지 않아 화면이 흔들리지 않는다(CLS 0).
-        <div className="ad-top-wrap mobile-only">
-          <Link href="/weekend" className="ad-top-house">
-            <span className="ov-banner-text">
-              <b>☀️ 이번 주말 날씨 좋은 곳</b>
-              <small>집에만 있긴 아까운 캠핑장·산·바다</small>
-            </span>
-            <span>보러가기 →</span>
-          </Link>
-          <AdSlot slot={AD_SLOTS.top} format={null} className="ad-top" />
-        </div>
-      )}
+      {topAd && <TopAd house={house} />}
       <header className="topbar">
         <Link href="/" aria-label="트립날씨 tripnalc 홈" className="brand">
           <Logo />
@@ -74,43 +65,47 @@ export function SiteHeader({
 }
 
 /** langPath: 영어·일본어판이 있는 페이지면 그 경로 (예: "/weather/seoul") → 바닥글에 언어 링크. 외국어판은 noindex라 로봇이 따라가지 않는 링크로 둔다 */
-export function SiteFooter({ langPath }: { langPath?: string } = {}) {
+/** pcAd: 본문에 광고가 없는 페이지는 PC에서 바닥글 바로 위에 가로 광고 1개 (SK 2026-12-07). 모바일은 최상단 광고가 있어 숨김 */
+export function SiteFooter({ langPath, pcAd = false }: { langPath?: string; pcAd?: boolean } = {}) {
   return (
-    <footer className="foot">
-      {langPath && (
-        <nav className="foot-lang" aria-label="Language">
-          <span aria-hidden>🌐</span>
-          <NoCrawlLink base="/en" tail={langPath} lang="en">
-            English
-          </NoCrawlLink>
-          <span aria-hidden>·</span>
-          <NoCrawlLink base="/ja" tail={langPath} lang="ja">
-            日本語
-          </NoCrawlLink>
-          <span aria-hidden>·</span>
-          <NoCrawlLink base="/zh" tail={langPath} lang="zh-Hant">
-            繁體中文
-          </NoCrawlLink>
+    <>
+      {pcAd && <AdSlot slot={AD_SLOTS.bottom} className="pc-only ad-foot" />}
+      <footer className="foot">
+        {langPath && (
+          <nav className="foot-lang" aria-label="Language">
+            <span aria-hidden>🌐</span>
+            <NoCrawlLink base="/en" tail={langPath} lang="en">
+              English
+            </NoCrawlLink>
+            <span aria-hidden>·</span>
+            <NoCrawlLink base="/ja" tail={langPath} lang="ja">
+              日本語
+            </NoCrawlLink>
+            <span aria-hidden>·</span>
+            <NoCrawlLink base="/zh" tail={langPath} lang="zh-Hant">
+              繁體中文
+            </NoCrawlLink>
+          </nav>
+        )}
+        <p>
+          트립날씨(tripnalc)는 캠핑날씨·여행날씨·등산·낚시 물때표처럼 대한민국
+          레저 활동을 위한 이번주·주말 16일 날씨 서비스입니다. 예보는 수치예보모델
+          자료를 3시간 단위로 정리한 것으로 실제 날씨와 다를 수 있습니다.
+          산행·출항 전에는 기상청 특보를 꼭 확인하세요.
+        </p>
+        <nav className="foot-links">
+          <Link href="/about">소개</Link>
+          <Link href="/weather">장소별 날씨</Link>
+          <Link href="/overseas">해외 날씨</Link>
+          <Link href="/guide">날씨 가이드</Link>
+          <Link href="/privacy">개인정보처리방침</Link>
+          <Link href="/contact">문의</Link>
         </nav>
-      )}
-      <p>
-        트립날씨(tripnalc)는 캠핑날씨·여행날씨·등산·낚시 물때표처럼 대한민국
-        레저 활동을 위한 이번주·주말 16일 날씨 서비스입니다. 예보는 수치예보모델
-        자료를 3시간 단위로 정리한 것으로 실제 날씨와 다를 수 있습니다.
-        산행·출항 전에는 기상청 특보를 꼭 확인하세요.
-      </p>
-      <nav className="foot-links">
-        <Link href="/about">소개</Link>
-        <Link href="/weather">장소별 날씨</Link>
-        <Link href="/overseas">해외 날씨</Link>
-        <Link href="/guide">날씨 가이드</Link>
-        <Link href="/privacy">개인정보처리방침</Link>
-        <Link href="/contact">문의</Link>
-      </nav>
-      <InstallButton />
-      <p className="foot-slogan">{SLOGAN}</p>
-      <p>© 트립날씨 tripnalc.com</p>
-    </footer>
+        <InstallButton />
+        <p className="foot-slogan">{SLOGAN}</p>
+        <p>© 트립날씨 tripnalc.com</p>
+      </footer>
+    </>
   );
 }
 

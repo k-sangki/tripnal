@@ -47,7 +47,7 @@ export default function GolfIndex() {
           OpenStreetMap contributors) 자료입니다.
         </p>
       </section>
-      <SiteFooter />
+      <SiteFooter pcAd />
     </div>
   );
 }

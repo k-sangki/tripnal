@@ -101,7 +101,7 @@ export default async function GolfRegionPage({ params }: PageProps<"/golf/[regio
           <Link href="/golf">전국 골프장 날씨</Link>
         </nav>
       </section>
-      <SiteFooter />
+      <SiteFooter pcAd />
     </div>
   );
 }

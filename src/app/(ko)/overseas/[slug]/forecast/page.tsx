@@ -87,7 +87,6 @@ export default async function DestinationForecastPage({ params }: PageProps<"/ov
         ← {d.name} 월별 날씨·여행 정보
       </Link>
       <WeatherApp
-        ads={false}
         initialPlace={{ name: d.name, lat: d.lat, lon: d.lon, address: d.country, slug: d.slug }}
         initialForecast={forecast}
         initialLeisure="travel"

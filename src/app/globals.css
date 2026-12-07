@@ -662,6 +662,10 @@ a[data-nocrawl] {
     display: none !important;
   }
 }
+/* PC 바닥글 위 가로 광고 (광고 없는 페이지용) */
+.ad-slot.ad-foot {
+  margin-top: 16px;
+}
 /* 광고가 안 채워진 자리는 빈 칸으로 남기지 않고 접는다 (애드센스 권장 방식) */
 ins.ad-slot[data-ad-status="unfilled"] {
   display: none !important;

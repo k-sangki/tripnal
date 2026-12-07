@@ -141,14 +141,14 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   );
 
   /** 장소 변경. 장소 페이지에서 다른 곳을 고르면 홈으로 이동한다. */
-  function choose(p: AppPlace) {
+  function choose(p: AppPlace, act: LeisureId = leisureId) {
     setError(null);
     if (initialPlace?.slug) {
       const q = new URLSearchParams({
         lat: p.lat.toFixed(4),
         lon: p.lon.toFixed(4),
         name: p.name,
-        act: leisureId,
+        act,
         int: interval,
         from: period.from,
         to: period.to,
@@ -264,7 +264,18 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
       <div className="a-side">
         {!simple && (
           <div className="o-search">
-            <SearchBar onSelect={(p) => choose(p)} onLocate={() => locate(false)} locating={locating} />
+            <SearchBar
+              onSelect={({ act, ...p }) => {
+                // 검색한 곳에 맞는 활동으로 바꾼다 (골프장→골프, 캠핑장→캠핑, 산→등산, 낚시터→낚시, 스키장→스키, 나머지 여행. 2026-12-07 SK)
+                // 외국어 화면은 여행·등산·스키 셋만 있어 활동을 그대로 둔다
+                if (foreign) return choose(p);
+                const id = getLeisure(act).id;
+                setLeisureId(id);
+                choose(p, id);
+              }}
+              onLocate={() => locate(false)}
+              locating={locating}
+            />
           </div>
         )}
         {place && !simple && (

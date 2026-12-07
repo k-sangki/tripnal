@@ -372,7 +372,16 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
 
         <div className="o-fc">
           {farOn ? (
-            <FarResult weeks={farWeeks} range={far!} city={farPlace!} />
+            <>
+              <FarResult weeks={farWeeks} range={far!} city={farPlace!} />
+              {/* 16일 예보 아래와 같은 자리 광고 (SK 2026-12-07: 더 먼 날짜에서 광고가 사라짐) */}
+              {ads && (
+                <>
+                  <div style={{ height: 12 }} />
+                  <AdSlot slot={AD_SLOTS.afterSummary} />
+                </>
+              )}
+            </>
           ) : (
           <>
           {!simple && !foreign && <WarningTicker address={place?.address} />}

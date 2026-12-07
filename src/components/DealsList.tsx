@@ -52,10 +52,10 @@ const md = (s: string) => `${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))}`;
 
 function Card({ d, s, today, locale }: { d: Deal; s: DealStatus; today: string; locale: DealLocale }) {
   const t = T[locale];
-  const x = d.text[locale];
+  const x = d.text[locale]!;
   const tag = s === "soon" ? t.soon(daysBetween(today, d.start)) : s === "live" ? t.live : t.ended(md(d.end!));
   return (
-    <article className={`card deal${s === "ended" ? " past" : ""}`}>
+    <article id={d.id} className={`card deal${s === "ended" ? " past" : ""}`}>
       <div className="deal-top">
         <span className={`deal-tag ${s}`} suppressHydrationWarning>
           {tag}
@@ -94,7 +94,7 @@ export function DealsList({ locale }: { locale: DealLocale }) {
   const [f, setF] = useState<Filter>("all");
   const today = kstToday();
   const t = T[locale];
-  const rows = DEALS.map((d) => ({ d, s: dealStatus(d, today) }));
+  const rows = DEALS.filter((d) => d.text[locale]).map((d) => ({ d, s: dealStatus(d, today) }));
   const order: Record<DealStatus, number> = { soon: 0, live: 1, ended: 2 };
   const open = rows
     .filter(({ d, s }) => s !== "ended" && (f === "all" || f === s || f === d.region || (d.region === "all" && (f === "seoul" || f === "busan"))))

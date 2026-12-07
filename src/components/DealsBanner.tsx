@@ -15,7 +15,7 @@ const SHORT: Record<string, Record<DealLocale, string>> = {
 /** 일본어·번체 메인 검색창 위 한 줄 띠 → /{lang}/deals (SK 승인 2026-12-07) */
 export function DealsBanner({ locale }: { locale: DealLocale }) {
   // 날짜는 브라우저에서 다시 계산 (정적 HTML이 남아 있어도 D-day가 맞게)
-  const { active, next } = dealsSummary(kstToday());
+  const { active, next } = dealsSummary(kstToday(), locale);
   if (!active) return null;
   const t = T[locale];
   return (
@@ -23,7 +23,7 @@ export function DealsBanner({ locale }: { locale: DealLocale }) {
       <b suppressHydrationWarning>{t.title(active)}</b>
       {next && next.days > 0 ? (
         <span className="deals-badge" suppressHydrationWarning>
-          {t.soon(SHORT[next.deal.id]?.[locale] ?? next.deal.text[locale].title, next.days)}
+          {t.soon(SHORT[next.deal.id]?.[locale] ?? next.deal.text[locale]?.title, next.days)}
         </span>
       ) : (
         <span className="deals-more">{t.more}</span>

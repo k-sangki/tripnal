@@ -4030,22 +4030,6 @@ button.cc-col.on {
   background: var(--pine);
   color: #fff;
 }
-.far-weeks button[aria-pressed="true"],
-.far-weeks button[aria-pressed="true"] small {
-  background: var(--mint);
-  color: var(--pine);
-}
-.far-card,
-.far-chart {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-.far-card h3,
-.far-chart h3 {
-  margin: 0;
-  font-size: 16px;
-}
 .far-src {
   margin: 2px 0 0;
   font-size: 11.5px;
@@ -4108,4 +4092,40 @@ button.cc-col.on {
   margin-right: 4px;
   border-radius: 3px;
   vertical-align: -1px;
+}
+/* 더 먼 날짜 모드: 위 날짜 고르기는 흐리게 꺼 둔다 */
+.is-off {
+  opacity: 0.35;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+.far-months button.has:not([aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 2px var(--mint);
+}
+.far-weeks button.edge,
+.far-weeks button.edge small {
+  background: var(--pine);
+  color: #fff;
+}
+.far-weeks button.in,
+.far-weeks button.in small {
+  background: var(--mint-soft);
+  color: var(--pine);
+}
+.far-result .card {
+  margin-top: 12px;
+}
+.far-result .card:first-child {
+  margin-top: 0;
+}
+.far-card h2,
+.far-chart h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.far-cf-body .far-result .card {
+  color: var(--ink);
+}
+.far-cf-body .far-note {
+  display: none;
 }

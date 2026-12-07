@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ForeignFooter, ForeignHeader } from "@/components/ForeignHeader";
 import { DealsList } from "@/components/DealsList";
 import { SITE_NAME, localePath } from "@/lib/i18n";
-import type { DealLocale } from "@/data/korea-deals";
+import { DEALS, type DealLocale } from "@/data/korea-deals";
 
 /** 날짜(곧 시작·진행 중·종료)를 요청 때 계산 */
 export const dynamic = "force-dynamic";
@@ -25,15 +25,25 @@ const DOC: Record<DealLocale, { title: string; description: string; h1: string; 
 
 const isDealLocale = (s: string): s is DealLocale => s === "ja" || s === "zh";
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/deals">): Promise<Metadata> {
+/**
+ * 공유 미리보기 그림: ?d={혜택 id}면 그 혜택 제목·도시 예보 카드, 아니면 서울 카드.
+ * X·Threads 글 링크(/ja/deals?d=…#…)가 그림 카드로 펼쳐지게.
+ */
+export async function generateMetadata({ params, searchParams }: PageProps<"/[lang]/deals">): Promise<Metadata> {
   const { lang } = await params;
   if (!isDealLocale(lang)) return {};
   const d = DOC[lang];
+  const q = (await searchParams).d;
+  const deal = DEALS.find((x) => x.id === q && x.text[lang]);
+  const title = deal ? `${deal.text[lang]!.title}｜${d.h1}` : d.title;
+  const description = deal ? deal.text[lang]!.save : d.description;
+  const image = `/api/og?slug=${deal?.weather ?? "seoul"}&lang=${lang}`;
   return {
     title: { absolute: d.title },
     description: d.description,
     alternates: { canonical: localePath(lang, "/deals") },
-    openGraph: { siteName: SITE_NAME[lang], title: d.title, description: d.description, url: localePath(lang, "/deals") },
+    openGraph: { siteName: SITE_NAME[lang], title, description, url: localePath(lang, "/deals"), images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 

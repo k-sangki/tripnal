@@ -3973,6 +3973,7 @@ button.cc-col.on {
   color: #fff;
 }
 .card.deal {
+  scroll-margin-top: 72px;
   margin-top: 12px;
 }
 .deal-top {

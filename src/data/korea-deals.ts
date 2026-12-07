@@ -15,7 +15,8 @@ export type Deal = {
   weather?: string;
   source: { name: string; url: string; date?: string };
   checked: string;
-  text: Record<DealLocale, DealText>;
+  /** 언어별 글. 없는 언어 페이지엔 안 보임(예: 일본 출발 노선 세일은 ja만) */
+  text: Partial<Record<DealLocale, DealText>>;
 };
 
 export const DEALS: Deal[] = [
@@ -46,6 +47,49 @@ export const DEALS: Deal[] = [
           "對象：訪韓外國旅客",
           "本屆優惠內容尚待官方公布。上一屆（2025/12～2026/2）有韓國10家航空公司飛韓航線特價（最高96%折扣）、Olive Young等品牌折扣，以及UnionPay・WOWPASS即時折扣與回饋（最高15%）",
           "官方網站：en.koreagrandsale.co.kr",
+        ],
+      },
+    },
+  },
+  {
+    id: "airbusan-grand-sale",
+    start: "2026-12-03",
+    end: "2027-01-31",
+    region: "busan",
+    weather: "busan",
+    source: { name: "LCCjp（エアプサン発表）", url: "https://dsk.ne.jp/news/airbusan_sale_20261203.html" },
+    checked: "2026-12-08",
+    text: {
+      ja: {
+        title: "エアプサン コリアグランドセール",
+        save: "日本－釜山・ソウル線が片道2,000円から（税・燃油別）",
+        points: [
+          "販売：2026/12/3〜2027/1/31　搭乗：〜2027/3/26",
+          "福岡－釜山 2,000円〜、高松－釜山 2,500円〜",
+          "大阪(関西)・札幌・静岡・松山・長崎－釜山 3,000円〜、東京(成田)－釜山 4,000円〜、鹿児島－釜山 5,000円〜",
+          "東京(成田)・大阪(関西)・福岡－ソウル(仁川) 3,000円〜",
+          "価格は最安の目安。条件はエアプサン公式サイトで確認",
+        ],
+      },
+    },
+  },
+  {
+    id: "jinair-grand-sale",
+    start: "2026-12-01",
+    end: "2027-02-13",
+    region: "all",
+    weather: "seoul",
+    source: { name: "LCCjp（ジンエアー発表）", url: "https://dsk.ne.jp/news/jinair_koreagrandsale_202612.html" },
+    checked: "2026-12-08",
+    text: {
+      ja: {
+        title: "ジンエアー コリアグランドセール",
+        save: "事前手荷物5kg追加が50%オフ＋韓国で使えるクーポン",
+        points: [
+          "期間：2026/12/1〜2027/2/13",
+          "手荷物クーポン：日本－ソウル・釜山線を往復で、2026/12/23〜2027/2/13に搭乗する人が対象。片道1区間に1回、数量限定でなくなり次第終了",
+          "航空券を買った人に、交通・宿泊・グルメ・体験のショッピングクーポン",
+          "条件はジンエアー公式サイトで確認",
         ],
       },
     },
@@ -143,10 +187,11 @@ export function kstToday(now = Date.now()): string {
 }
 
 /** 곧 시작(30일 안)하거나 진행 중인 혜택 수와 가장 가까운 "곧 시작" 혜택 */
-export function dealsSummary(today: string): { active: number; next?: { deal: Deal; days: number } } {
+export function dealsSummary(today: string, locale?: DealLocale): { active: number; next?: { deal: Deal; days: number } } {
   let active = 0;
   let next: { deal: Deal; days: number } | undefined;
   for (const d of DEALS) {
+    if (locale && !d.text[locale]) continue;
     const s = dealStatus(d, today);
     if (s === "ended") continue;
     if (s === "soon") {

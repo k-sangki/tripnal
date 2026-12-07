@@ -37,7 +37,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
   const deal = DEALS.find((x) => x.id === q && x.text[lang]);
   const title = deal ? `${deal.text[lang]!.title}｜${d.h1}` : d.title;
   const description = deal ? deal.text[lang]!.save : d.description;
-  const image = `/og?slug=${deal?.weather ?? "seoul"}&lang=${lang}`;
+  const image = `/og?slug=${deal?.weather ?? "seoul"}&lang=${lang}${deal ? `&deal=${deal.id}` : ""}`;
   return {
     title: { absolute: d.title },
     description: d.description,

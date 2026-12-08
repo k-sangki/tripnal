@@ -439,6 +439,9 @@ def answer_replies(tok, state, dry):
     state["answered"] = list(done)[-500:]
 
 
+EVENING_ONLY = {"jp", "tw"}
+
+
 # 반응하러 갈 글 찾기(키워드 검색). 자동으로 좋아요·댓글은 하지 않고 목록만 보여 준다(Meta 약관).
 FIND_TERMS = {
     "ko": ["캠핑 날씨", "등산 날씨", "낚시 물때", "주말 여행 날씨", "차박", "백패킹"],
@@ -496,6 +499,10 @@ def main():
         # 예약 실행이 늦게 시작돼도 아침 글이 점심에, 저녁 글이 한밤에 올라가지 않게 시각으로 고른다
         a.slot = "morning" if 5 <= now.hour < 11 else "evening" if 17 <= now.hour < 23 else "replies"
         print("slot:", a.slot, flush=True)
+    if a.account in EVENING_ONLY and a.slot == "morning":
+        # jp·tw는 하루 1개, 현지 저녁에만 (SK 12/9: X 계정처럼). 아침 실행은 답글만
+        print("이 계정은 저녁 글만 올림", flush=True)
+        a.slot = "replies"
 
     if a.local:
         r = compose(a.slot, now, None, {})

@@ -5,6 +5,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -s -A "Twitterbot/1.0" "https://tripnalc.com/ja/deals?d=jinair-grand-sale&v=4" | grep -o '<meta[^>]*twitter:image[^>]*>'
-          curl -s -o /tmp/og.png -w "%{http_code} %{content_type} %{size_download}\n" -A "Twitterbot/1.0" "https://tripnalc.com/og?slug=seoul&lang=ja&deal=jinair-grand-sale"
-          file /tmp/og.png
+          curl -s -A "Twitterbot/1.0" "https://tripnalc.com/ja/deals?d=gwanghwamun-market-2026" | grep -o '<meta[^>]*twitter:image[^>]*>'
+          curl -s -A "Twitterbot/1.0" "https://tripnalc.com/ja/deals" | grep -c "サンタ村"
+          curl -s -o og.png -w "%{http_code} %{content_type} %{size_download}\n" -A "Twitterbot/1.0" "https://tripnalc.com/og?slug=seoul&lang=ja&deal=gwanghwamun-market-2026"
+          file og.png
+      - uses: actions/upload-artifact@v4
+        with: { name: og, path: og.png }

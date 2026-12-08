@@ -2,6 +2,8 @@ import type { Viewport } from "next";
 import type { ReactNode } from "react";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { UpdateWatcher } from "@/components/UpdateWatcher";
+import { CaptureFab } from "@/components/CaptureFab";
+import type { Locale } from "@/lib/i18n";
 
 // 시크릿에 줄바꿈이 섞여 들어와도 ads.txt·스크립트 주소가 깨지지 않게 다듬는다
 export const ADSENSE = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim();
@@ -35,7 +37,7 @@ export const SITE_VIEWPORT: Viewport = {
 };
 
 /** 한국어·외국어 루트 레이아웃이 같이 쓰는 html 뼈대 (글꼴·광고·통계) */
-export function RootDocument({ lang, children }: { lang: string; children: ReactNode }) {
+export function RootDocument({ lang, locale = "ko", children }: { lang: string; locale?: Locale; children: ReactNode }) {
   return (
     <html lang={lang}>
       {/* 루트 레이아웃 두 곳이 같이 쓰는 뼈대라 <head>를 직접 쓴다 (App Router 루트 레이아웃과 같음) */}
@@ -68,6 +70,7 @@ export function RootDocument({ lang, children }: { lang: string; children: React
         <PullToRefresh />
         {children}
         <UpdateWatcher />
+        <CaptureFab locale={locale} />
         {CF_BEACON && (
           <script dangerouslySetInnerHTML={{ __html: beacon(CF_BEACON) }} />
         )}

@@ -43,7 +43,7 @@ export default async function ForeignLayout({ children, params }: LayoutProps<"/
   const { lang } = await params;
   if (!isForeignLocale(lang)) notFound();
   return (
-    <RootDocument lang={LANG_TAG[lang]}>
+    <RootDocument lang={LANG_TAG[lang]} locale={lang}>
       <LocaleProvider locale={lang}>{children}</LocaleProvider>
     </RootDocument>
   );

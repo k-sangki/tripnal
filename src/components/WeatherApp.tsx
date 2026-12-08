@@ -14,7 +14,8 @@ import { AdSlot } from "./AdSlot";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { CaptureFrame } from "./CaptureFrame";
 import { AlertButton } from "./AlertButton";
-import { CaptureSheet } from "./CaptureSheet";
+import { CapturePicker } from "./CapturePicker";
+import { useCaptureOwner } from "./CaptureFab";
 import { InstallButton } from "./InstallButton";
 import { ForecastTable } from "./ForecastTable";
 import { IntervalPicker } from "./IntervalPicker";
@@ -257,6 +258,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
     : `tripnalc_${place?.name ?? "weather"}_${period.from}_${period.to}_${interval}.png`
   ).replace(/\s+/g, "_");
   const getTarget = useCallback(() => captureRef.current, []);
+  useCaptureOwner();
 
   return (
     <div className="layout">
@@ -528,10 +530,20 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
       )}
       {/* 해외 여행지는 알림이 없으므로 안내도 띄우지 않는다 */}
       {!simple && !foreign && !capturing && <WelcomePopup />}
-      {capturing && <CaptureSheet target={getTarget} fileName={fileName} shareUrl={shareUrl} onClose={() => setCapturing(false)} />}
+      {capturing && (
+        <CapturePicker
+          special={{ label: farOn ? FAR_CHIP[locale] : t("16일 예보 표"), target: getTarget }}
+          fileName={fileName}
+          shareUrl={shareUrl}
+          onClose={() => setCapturing(false)}
+        />
+      )}
     </div>
   );
 }
+
+/** 캡처 칩 이름: 더 먼 날짜(평년) 결과 */
+const FAR_CHIP = { ko: "더 먼 날짜(평년)", en: "Further out (normals)", ja: "もっと先（平年）", zh: "更遠日期（平年）" } as const;
 
 /** 좌표의 주소. 찾지 못하면 좌표를 그대로 보여준다. */
 async function lookupAddress(lat: number, lon: number): Promise<string> {

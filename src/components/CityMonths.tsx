@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CaptureSheet } from "@/components/CaptureSheet";
+import { CapturePicker } from "@/components/CapturePicker";
+import { useCaptureOwner } from "@/components/CaptureFab";
 import { ClimateChart, GuideCard, MonthCards } from "@/components/CityClimate";
 import { InstallButton } from "@/components/InstallButton";
 import { Logo } from "@/components/Logo";
@@ -44,6 +45,7 @@ export function CityMonths({
   const [capturing, setCapturing] = useState(false);
   const captureRef = useRef<HTMLDivElement>(null);
   const getTarget = useCallback(() => captureRef.current, []);
+  useCaptureOwner();
   const detail = useRef<HTMLDivElement>(null);
   const n = normals[month - 1];
   const g = good.find((x) => x.month === month);
@@ -141,8 +143,8 @@ export function CityMonths({
             guide={guide}
             source={source}
           />
-          <CaptureSheet
-            target={getTarget}
+          <CapturePicker
+            special={{ label: `${name} 월별 날씨`, target: getTarget }}
             fileName={`tripnalc_${name}_월별날씨_${month}월.png`.replace(/\s+/g, "_")}
             shareUrl={window.location.href}
             onClose={() => setCapturing(false)}

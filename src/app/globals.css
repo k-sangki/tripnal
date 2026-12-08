@@ -4274,3 +4274,53 @@ button.cc-col.on {
   color: var(--ink-3, #8b95a1);
   font-weight: 700;
 }
+
+/* ---------- 카드 골라 캡처 (CapturePicker) ---------- */
+.capx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 108px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+.capx-chips button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--chip);
+  color: var(--ink-2);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.capx-chips button[aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--pine);
+  border-color: var(--pine);
+}
+.capx-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.capx .cf-title b {
+  font-size: 20px;
+}
+.capx.narrow .cf-title {
+  order: 0;
+  flex-basis: auto;
+}
+.capx-item {
+  box-shadow: none;
+}
+.sheet-preview.busy {
+  opacity: 0.45;
+  transition: opacity 0.15s;
+}
+/* 여러 카드를 붙인 캡처에서는 판정 카드 자체 바닥 글(사이트 주소)이 틀 바닥과 겹치므로 뺀다 */
+.capx-body .verdict-mark {
+  display: none;
+}

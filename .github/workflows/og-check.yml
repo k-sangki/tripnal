@@ -1,13 +1,20 @@
 name: og-check
 on: push
+permissions: { contents: write }
 jobs:
   c:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          curl -s -A "Twitterbot/1.0" "https://tripnalc.com/ja/deals?d=gwanghwamun-market-2026" | grep -o '<meta[^>]*twitter:image[^>]*>'
-          curl -s -A "Twitterbot/1.0" "https://tripnalc.com/ja/deals" | grep -c "サンタ村"
-          curl -s -o og.png -w "%{http_code} %{content_type} %{size_download}\n" -A "Twitterbot/1.0" "https://tripnalc.com/og?slug=seoul&lang=ja&deal=gwanghwamun-market-2026"
-          file og.png
-      - uses: actions/upload-artifact@v4
-        with: { name: og, path: og.png }
+          mkdir -p fetched
+          for a in 2020167 2016486 2016342 2016490 2016544; do
+            curl -s -A "Mozilla/5.0" "https://mediahub.seoul.go.kr/archives/$a" -o p.html
+            grep -o '<img[^>]*src="[^"]*wp-content/uploads[^"]*"[^>]*>' p.html | head -8 | while read -r t; do
+              u=$(echo "$t" | grep -o 'src="[^"]*"' | cut -d'"' -f2); alt=$(echo "$t" | grep -o 'alt="[^"]*"' | cut -d'"' -f2)
+              f="fetched/${a}_$(basename "$u")"; curl -s -A "Mozilla/5.0" "$u" -o "$f"; echo "$f | $alt | $u" >> fetched/list.txt
+            done
+          done
+          cat fetched/list.txt
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add fetched && git commit -qm "temp: fetched images [skip ci]" && git push -q

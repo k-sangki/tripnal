@@ -32,6 +32,9 @@ export function useCaptureOwner() {
   }, []);
 }
 
+/** 글만 있는 설명 페이지(가이드·소개·개인정보·문의)에는 캡처 버튼을 두지 않는다 (SK 2026-12-08) */
+const TEXT_ONLY = /^(\/(en|ja|zh))?\/(guide|about|privacy|contact)(\/|$)/;
+
 function Fab() {
   const t = useT();
   const pathname = usePathname();
@@ -45,7 +48,7 @@ function Fab() {
     return () => clearTimeout(id);
   }, [pathname]);
 
-  if (owned || !has) return null;
+  if (owned || !has || TEXT_ONLY.test(pathname ?? "")) return null;
   return (
     <>
       {!open && (

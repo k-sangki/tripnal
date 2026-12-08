@@ -6,7 +6,8 @@ import type { Leisure } from "@/lib/leisure";
 import { weekday, weekdayKo } from "@/lib/time";
 import { fetchForecast } from "@/lib/forecastClient";
 import { trackEvent, trackShare } from "@/lib/track";
-import { dayVerdict, luckTitle, verdictDay, type VerdictLevel } from "@/lib/verdict";
+import { dayVerdict, golfParts, luckTitle, verdictDay, type VerdictLevel } from "@/lib/verdict";
+import { codeIcon, codeInfo } from "@/lib/weather/codes";
 import type { DayForecast } from "@/lib/weather/types";
 import { captureElement } from "./CaptureSheet";
 import { QueryLink } from "@/components/QueryLink";
@@ -65,6 +66,7 @@ export function VerdictCard({ days, leisure, placeName, today, initialDate, near
   // 기간을 바꿔 고른 날이 빠지면 다시 고른다
   const day = days.find((d) => d.date === date) ?? days.find((d) => d.date === pickDefault(days, today, null));
   const v = useMemo(() => (day ? dayVerdict(verdictDay(day), leisure.id, leisure.group) : null), [day, leisure]);
+  const parts = useMemo(() => (day && leisure.id === "golf" ? golfParts(day, leisure.id, leisure.group) : null), [day, leisure]);
   const needAlts = !!v && v.level !== "go" && !!nearby?.length;
   // 렌더 중 바로 받지 않고, 나쁜 날을 한 번이라도 보면 그때부터 받는다
   if (needAlts && !wantAlts) setWantAlts(true);
@@ -159,6 +161,43 @@ export function VerdictCard({ days, leisure, placeName, today, initialDate, near
           </span>
         ))}
       </div>
+      {parts && (
+        <div className="golf-parts" aria-label="1·2·3부 날씨">
+          {parts.map((p) => {
+            const v = p.day;
+            const r0 = (x: number | null) => (x == null ? "-" : Math.round(x));
+            return (
+              <div key={p.label} className={`golf-part${v ? "" : " off"}`}>
+                <div className="golf-part-h">
+                  <b>{p.label}</b>
+                  {p.level && <em className={`verdict-dot ${p.level}`} aria-hidden />}
+                </div>
+                <div className="golf-part-time">
+                  {String(p.from).padStart(2, "0")}~{p.to}시 · {p.when}
+                </div>
+                {v ? (
+                  <>
+                    <div className="golf-part-sky">
+                      <span aria-hidden>{codeIcon(v.code, p.from < 18)}</span>
+                      <small>{codeInfo(v.code).label}</small>
+                    </div>
+                    <div className="golf-part-t">
+                      {r0(v.tMin)}°~{r0(v.tMax)}°
+                    </div>
+                    <div className={`golf-part-v${v.rain >= 1 ? " bad" : v.rain === 0 ? " dim" : ""}`}>
+                      ☔ {v.rain}mm{v.prob != null && <small> {v.prob}%</small>}
+                    </div>
+                    <div className={`golf-part-v${Math.round(v.gust ?? 0) >= 10 ? " bad" : ""}`}>💨 {r0(v.gust)}m/s</div>
+                  </>
+                ) : (
+                  <div className="golf-part-none">지난 시간</div>
+                )}
+              </div>
+            );
+          })}
+          <p className="golf-parts-note">라운딩 4~5시간을 묶어 봤어요. 3부는 야간 조명 있는 골프장만, 티타임은 골프장·계절마다 달라요</p>
+        </div>
+      )}
       {day.predictability != null && (
         <div className={`verdict-pd ${day.predictability >= 80 ? "hi" : day.predictability >= 60 ? "mid" : "lo"}`}>
           <span>

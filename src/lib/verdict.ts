@@ -257,3 +257,51 @@ export function signalWindow(dates: string[], picked: string, n = 7): string[] {
   const start = i < n ? 0 : Math.max(0, Math.min(i - (n - 3), dates.length - n));
   return dates.slice(start, start + n);
 }
+
+/**
+ * 골프 1·2·3부 시간대 (국내 골프장 흔한 운영: 1부 새벽~아침 티오프, 2부 낮 티오프, 3부 야간 조명 라운드).
+ * 18홀이 4~5시간이라 티오프 뒤 6시간 구간(3시간 칸 2개)을 묶어 요약한다. 실제 티타임은 골프장·계절마다 다르다.
+ */
+export const GOLF_PARTS = [
+  { label: "1부", when: "아침", from: 6, to: 12 },
+  { label: "2부", when: "낮", from: 12, to: 18 },
+  { label: "3부", when: "야간", from: 18, to: 24 },
+] as const;
+
+export interface GolfPart {
+  label: string;
+  when: string;
+  from: number;
+  to: number;
+  /** 그 시간대 예보가 없으면(이미 지났거나 자료 없음) null */
+  day: VerdictDay | null;
+  level: VerdictLevel | null;
+}
+
+/** WMO 코드는 대체로 클수록 궂다(맑음→구름→안개→비→눈→소나기→뇌우): 가장 궂은 칸을 대표로 */
+function worstCode(codes: (number | null)[]): number | null {
+  let best: number | null = null;
+  for (const c of codes) if (c != null && (best == null || c > best)) best = c;
+  return best;
+}
+
+export function golfParts(d: DayForecast, leisure: LeisureId, group: GroupId): GolfPart[] {
+  return GOLF_PARTS.map((p) => {
+    const ss = d.slots.filter((s) => s.hour >= p.from && s.hour < p.to);
+    if (!ss.length) return { ...p, day: null, level: null };
+    const nums = (xs: (number | null)[]) => xs.filter((x): x is number => x != null);
+    const temps = nums(ss.map((s) => s.temp));
+    const gusts = nums(ss.map((s) => s.gust));
+    const probs = nums(ss.map((s) => s.precipProb));
+    const v: VerdictDay = {
+      code: worstCode(ss.map((s) => s.code)),
+      rain: Math.round(ss.reduce((a, s) => a + (s.precip ?? 0), 0) * 10) / 10,
+      prob: probs.length ? Math.max(...probs) : null,
+      gust: gusts.length ? Math.round(Math.max(...gusts)) : null,
+      tMin: temps.length ? Math.min(...temps) : null,
+      tMax: temps.length ? Math.max(...temps) : null,
+      wave: null,
+    };
+    return { ...p, day: v, level: dayVerdict(v, leisure, group).level };
+  });
+}

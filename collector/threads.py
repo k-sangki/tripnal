@@ -371,7 +371,8 @@ def compose(slot, now, s3, state):
     days_data = (data or {}).get("places", {})
     used = {h.get("key") for h in state.get("posts", [])[-6:]}
     if ACCOUNT["lang"] != "ko":
-        return foreign_post(slot, today, days_data, used, seed)
+        # jp·tw는 그날 쓴 글만 올린다(SK 12/9: 틀 글 대신 저녁 직전에 쓴 최신 글). 틀 글 foreign_post는 안 씀
+        return None
 
     if slot == "evening":
         wd = today.weekday()  # 월=0
@@ -528,8 +529,12 @@ def main():
 
     if a.slot != "replies":
         r = compose(a.slot, now, s3, state)
-        if not r:
+        if not r and a.account in EVENING_ONLY:
+            print("오늘 대기열 글이 아직 없음, 건너뜀 (매일 글 작업이 쓰고 바로 올림)", flush=True)
+            a.slot = "replies"
+        elif not r:
             sys.exit("올릴 글을 만들지 못함 (weekend/days.json 확인)")
+    if a.slot != "replies":
         key, text, link, image = r
         # 링크는 본문에 바로 (SK 12/6: 광고처럼 안 보이려고 애쓸 필요 없음)
         text = f"{text}\n\n{link}" if link else text

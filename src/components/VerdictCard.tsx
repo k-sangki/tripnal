@@ -195,7 +195,6 @@ export function VerdictCard({ days, leisure, placeName, today, initialDate, near
               </div>
             );
           })}
-          <p className="golf-parts-note">라운딩 4~5시간을 묶어 봤어요. 3부는 야간 조명 있는 골프장만, 티타임은 골프장·계절마다 달라요</p>
         </div>
       )}
       {day.predictability != null && (

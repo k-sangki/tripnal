@@ -4274,10 +4274,3 @@ button.cc-col.on {
   color: var(--ink-3, #8b95a1);
   font-weight: 700;
 }
-.golf-parts-note {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 11px;
-  color: var(--ink-3, #8b95a1);
-  word-break: keep-all;
-}

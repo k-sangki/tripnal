@@ -10,9 +10,9 @@ jobs:
           mkdir -p fetched
           for a in 2020167 2016486 2016342 2016490 2016544; do
             curl -s -A "Mozilla/5.0" "https://mediahub.seoul.go.kr/archives/$a" -o p.html
-            grep -o '<img[^>]*src="[^"]*wp-content/uploads[^"]*"[^>]*>' p.html | head -8 | while read -r t; do
-              u=$(echo "$t" | grep -o 'src="[^"]*"' | cut -d'"' -f2); alt=$(echo "$t" | grep -o 'alt="[^"]*"' | cut -d'"' -f2)
-              f="fetched/${a}_$(basename "$u")"; curl -s -A "Mozilla/5.0" "$u" -o "$f"; echo "$f | $alt | $u" >> fetched/list.txt
+            echo "== $a $(wc -c < p.html)"; grep -o '<meta property="og:image"[^>]*>' p.html | head -2
+            grep -oE 'https?://[^"'"'"' )]+\.(jpg|jpeg|png)' p.html | grep -v -i "logo\|icon\|banner\|sns" | sort -u | head -6 | while read -r u; do
+              f="fetched/${a}_$(basename "$u")"; curl -s -A "Mozilla/5.0" "$u" -o "$f"; echo "$f | $u" >> fetched/list.txt
             done
           done
           cat fetched/list.txt

@@ -32,7 +32,8 @@ export function ForeignHeader({
   const others: Locale[] = (["en", "ja", "zh", "ko"] as const).filter((l) => l !== locale);
   return (
     <>
-      <TopAd house={{ href: localePath(locale, "/"), ...FOREIGN_HOUSE[locale] }} />
+      {/* 최상단 광고는 12/8 구글 상단 앵커로 대체 (되돌리려면 TopAd 다시) */}
+      {false && <TopAd house={{ href: localePath(locale, "/"), ...FOREIGN_HOUSE[locale] }} />}
       <header className="topbar topbar-foreign">
         <Link href={localePath(locale, "/")} aria-label={`TripNalc ${LOCALE_NAME[locale]}`} className="brand">
           <Logo />

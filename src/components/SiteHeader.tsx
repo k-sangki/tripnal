@@ -33,11 +33,11 @@ export function OverseasBanner({ className }: { className?: string }) {
 
 /**
  * overseasBanner: 맨 위 "해외날씨 보러가기" 띠 카드 (해외 날씨 페이지에서는 끈다).
- * topAd: 모바일 페이지 최상단(로고 위) 낮은 가로 배너(TopAd). 모든 페이지 기본 켬 (SK 2026-12-07).
+ * topAd: 모바일 페이지 최상단(로고 위) 낮은 가로 배너(TopAd). 12/8 SK 결정으로 구글 자동 광고 상단 앵커로 대체해 기본 끔 (되돌리려면 true).
  */
 export function SiteHeader({
   overseasBanner = true,
-  topAd = true,
+  topAd = false,
   house,
 }: {
   overseasBanner?: boolean;

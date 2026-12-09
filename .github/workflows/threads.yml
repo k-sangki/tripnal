@@ -44,8 +44,8 @@ jobs:
         id: pick
         run: |
           want="${{ inputs.account || 'all' }}"
-          # 멈춘 계정 (SK 12/7 세 계정 로그인 잠김; 12/8 SK: jp·tw는 API로 살아 있어 재개, ko만 중지). 풀려면 비우기: PAUSED=""
-          PAUSED="ko"
+          # 멈춘 계정 (SK 12/7 세 계정 로그인 잠김; 12/8 SK: jp·tw는 API로 살아 있어 재개, ko만 중지). 풀려면 비우기: PAUSED=""; 12/9 SK: jp·tw 계정 잠김(체크포인트)으로 전부 멈춤
+          PAUSED="ko jp tw"
           for p in $PAUSED; do if [ "$p" = "${{ matrix.account }}" ]; then echo "${{ matrix.account }} 계정은 멈춤"; exit 0; fi; done
           if [ "$want" = "all" ] || [ "$want" = "${{ matrix.account }}" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; fi
       - if: steps.pick.outputs.go == 'true'

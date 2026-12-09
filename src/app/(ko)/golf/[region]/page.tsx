@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GOOGLE_ONLY_NOINDEX } from "@/lib/indexing";
+import { GOOGLE_ONLY_NOINDEX, golfRegionGoogleIndexed } from "@/lib/indexing";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GolfCards } from "@/components/GolfFinder";
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/golf/[region]">):
     description,
     keywords: [`${r.name} 골프장 날씨`, `${r.short} 골프장 날씨`, `${r.short} CC 날씨`, "골프장 날씨", "라운딩 날씨"],
     alternates: { canonical: url },
-    robots: GOOGLE_ONLY_NOINDEX,
+    ...(golfRegionGoogleIndexed(r.slug) ? {} : { robots: GOOGLE_ONLY_NOINDEX }),
     openGraph: { siteName: "트립날씨", locale: "ko_KR", title, description, url },
   };
 }

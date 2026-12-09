@@ -450,6 +450,17 @@ a[data-nocrawl] {
   display: block;
   font-size: 15px;
 }
+.search-abroad {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: var(--chip);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 2px;
+}
 
 /* ---------- 칩 / 탭 ---------- */
 .chips {
@@ -651,6 +662,10 @@ a[data-nocrawl] {
     display: none !important;
   }
 }
+/* PC 바닥글 위 가로 광고 (광고 없는 페이지용) */
+.ad-slot.ad-foot {
+  margin-top: 16px;
+}
 /* 광고가 안 채워진 자리는 빈 칸으로 남기지 않고 접는다 (애드센스 권장 방식) */
 ins.ad-slot[data-ad-status="unfilled"] {
   display: none !important;
@@ -708,17 +723,83 @@ ins.ad-slot[data-ad-status="unfilled"] {
   font-size: 18px;
   font-weight: 800;
 }
-.install-guide ol {
-  margin: 12px 0 16px;
-  padding-left: 20px;
-  line-height: 1.7;
+.fab-install,
+.foot-install {
+  gap: 6px;
 }
-.ios-share {
-  display: inline-block;
-  padding: 0 6px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+.install-ico {
+  flex: none;
+}
+.install-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.install-head img {
+  flex: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(14, 59, 54, 0.18);
+}
+.install-head b {
+  font-size: 18px;
+}
+.install-head p {
+  margin: 2px 0 0;
   font-size: 13px;
+}
+.install-steps {
+  list-style: none;
+  margin: 16px 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.install-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f3f6f5;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.install-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--pine);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+}
+.install-text {
+  flex: 1;
+  min-width: 0;
+}
+.install-step-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #fff;
+  color: #1c6dd0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.install-step-word {
+  font-size: 13px;
+  font-weight: 800;
+}
+.install-merit {
+  margin: 0 0 14px;
+  font-size: 13px;
+  text-align: center;
 }
 .install-actions {
   display: flex;
@@ -3796,6 +3877,10 @@ button.cc-col.on {
     padding: 0 16px;
     font-size: 14px;
   }
+  .fab-corner .fab-sub {
+    padding: 0 14px;
+    font-size: 13px;
+  }
 }
 @media (min-width: 1024px) {
   .fab-short {
@@ -3818,4 +3903,424 @@ button.cc-col.on {
   font-size: 13px;
   font-weight: 700;
   box-shadow: var(--shadow);
+}
+
+/* 한국 여행 혜택 (일본어·번체, 2026-12-07) */
+.deals-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--amber-soft);
+  color: #5a4300;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.deals-banner b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.deals-badge {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--amber);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.deals-more {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+.deals-head h1 {
+  margin: 8px 2px 6px;
+  font-size: 22px;
+}
+.deals-head p {
+  margin: 0 2px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.deal-chips {
+  display: flex;
+  gap: 6px;
+  margin: 14px 0 0;
+  overflow-x: auto;
+}
+.deal-chips button {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 13px;
+  background: var(--card);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.deal-chips button.on {
+  background: var(--pine);
+  color: #fff;
+}
+.card.deal {
+  scroll-margin-top: 72px;
+  margin-top: 12px;
+}
+.deal-top {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+}
+.deal-tag {
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.deal-tag.soon {
+  background: var(--amber-soft);
+  color: #a86b00;
+}
+.deal-tag.live {
+  background: var(--mint-soft);
+  color: #108a55;
+}
+.deal-tag.ended {
+  background: var(--chip);
+  color: var(--muted);
+}
+.deal-region {
+  color: var(--muted);
+}
+.deal h2 {
+  margin: 8px 0 4px;
+  font-size: 17px;
+}
+.deal-save {
+  margin: 2px 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--pine);
+}
+.deal ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #333d4b;
+}
+.deal-weather {
+  display: block;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--rain-soft);
+  color: #1b64da;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.deal-meta {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--chip);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.deal-meta a {
+  color: var(--rain);
+}
+.deal.past {
+  opacity: 0.6;
+}
+.deal-sec {
+  margin: 22px 2px 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.deal-empty {
+  margin: 16px 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 16일 너머 주간 평년 날씨 (FarNormals, 2026-12-07) */
+.far {
+  margin-top: 10px;
+}
+.far-btn {
+  width: 100%;
+}
+.far-panel .muted {
+  margin: 12px 0 6px;
+  font-size: 12.5px;
+}
+.far-months {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.far-weeks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.far-months button,
+.far-weeks button {
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 0;
+  background: var(--chip);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.far-weeks button small {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.far-months button[aria-pressed="true"] {
+  background: var(--pine);
+  color: #fff;
+}
+.far-src {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.far-big {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 12px 0 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.far-big b {
+  display: block;
+  font-size: 24px;
+  color: var(--ink);
+}
+.far-big .hi b {
+  color: #e5484d;
+}
+.far-big .lo b {
+  color: var(--rain);
+}
+.far-big .vs b {
+  font-size: 17px;
+  margin-top: 6px;
+  color: var(--rain);
+}
+.far-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--chip);
+  font-size: 13.5px;
+}
+.far-row b {
+  text-align: right;
+}
+.far-note {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--amber-soft);
+  color: #7a5a00;
+  font-size: 12px;
+}
+.far-leg {
+  display: flex;
+  gap: 12px;
+  margin: 6px 0;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+.far-leg i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+/* 더 먼 날짜 모드: 위 날짜 고르기는 흐리게 꺼 둔다 */
+.is-off {
+  opacity: 0.35;
+  filter: grayscale(1);
+  pointer-events: none;
+}
+.far-months button.has:not([aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 2px var(--mint);
+}
+.far-weeks button.edge,
+.far-weeks button.edge small {
+  background: var(--pine);
+  color: #fff;
+}
+.far-weeks button.in,
+.far-weeks button.in small {
+  background: var(--mint-soft);
+  color: var(--pine);
+}
+.far-result .card {
+  margin-top: 12px;
+}
+.far-result .card:first-child {
+  margin-top: 0;
+}
+.far-card h2,
+.far-chart h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.far-cf-body .far-result .card {
+  color: var(--ink);
+}
+.far-cf-body .far-note {
+  display: none;
+}
+
+/* 골프 1·2·3부 날씨 (판정 카드 안, 골프일 때만) */
+.golf-parts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.golf-part {
+  border-radius: 12px;
+  background: var(--chip);
+  padding: 7px 9px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+  min-width: 0;
+}
+.golf-part.off {
+  opacity: 0.5;
+}
+.golf-part-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.golf-part-h b {
+  font-size: 14px;
+  font-weight: 900;
+}
+.golf-part-h .verdict-dot {
+  margin: 0;
+}
+.golf-part-time {
+  color: var(--ink-3, #8b95a1);
+  font-size: 11px;
+  font-weight: 600;
+}
+.golf-part-sky {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  font-weight: 700;
+}
+.golf-part-sky span {
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+}
+.golf-part-sky small {
+  font-size: 11px;
+  line-height: 1.2;
+  word-break: keep-all;
+}
+.golf-part-t {
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+.golf-part-v {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.golf-part-v small {
+  color: var(--ink-3, #8b95a1);
+  font-weight: 600;
+}
+.golf-part-v.bad {
+  color: #d64545;
+}
+.golf-part-v.dim {
+  color: var(--ink-3, #8b95a1);
+}
+.golf-part-none {
+  margin-top: 14px;
+  color: var(--ink-3, #8b95a1);
+  font-weight: 700;
+}
+
+/* ---------- 카드 골라 캡처 (CapturePicker) ---------- */
+.capx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 108px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+.capx-chips button {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--chip);
+  color: var(--ink-2);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.capx-chips button[aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--pine);
+  border-color: var(--pine);
+}
+.capx-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.capx .cf-title b {
+  font-size: 20px;
+}
+.capx.narrow .cf-title {
+  order: 0;
+  flex-basis: auto;
+}
+.capx-item {
+  box-shadow: none;
+}
+.sheet-preview.busy {
+  opacity: 0.45;
+  transition: opacity 0.15s;
+}
+/* 여러 카드를 붙인 캡처에서는 판정 카드 자체 바닥 글(사이트 주소)이 틀 바닥과 겹치므로 뺀다 */
+.capx-body .verdict-mark {
+  display: none;
 }

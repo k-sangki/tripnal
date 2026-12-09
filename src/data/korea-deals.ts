@@ -1,0 +1,256 @@
+/**
+ * 외국인 여행자용 "한국 여행 혜택" (일본어·번체, SK 승인 2026-12-07).
+ * 공식 발표를 직접 확인한 것만 적는다. 숫자는 출처에 있는 것만, 불확실한 기한·요금은 쓰지 않는다.
+ * start/end: KST 날짜(YYYY-MM-DD). end 없음 = 상시(종료 발표 전). checked: 마지막 확인일.
+ */
+export type DealLocale = "ja" | "zh";
+export type DealText = {
+  title: string;
+  save: string;
+  points: string[];
+  /** 공유 그림(/og?deal=)용 짧은 글: big=한 줄 핵심(크게), small=기한 등 한 줄 */
+  og?: { big: string; small: string };
+};
+
+export type Deal = {
+  id: string;
+  start: string;
+  end?: string;
+  region: "all" | "seoul" | "busan";
+  /** 기간 날씨로 이어 줄 장소 (외국어 장소 페이지 slug) */
+  weather?: string;
+  /** 공유 그림 오른쪽 그림 (src/app/api/og/dealArt.ts) */
+  art?: "xmas" | "plane";
+  /** 공유 그림 오른쪽 사진의 출처 (사진은 src/app/api/og/dealPhotos.ts, 있으면 art 대신) */
+  photoCredit?: string;
+  source: { name: string; url: string; date?: string };
+  checked: string;
+  /** 언어별 글. 없는 언어 페이지엔 안 보임(예: 일본 출발 노선 세일은 ja만) */
+  text: Partial<Record<DealLocale, DealText>>;
+};
+
+export const DEALS: Deal[] = [
+  {
+    id: "korea-grand-sale-2027",
+    start: "2026-12-23",
+    end: "2027-02-13",
+    region: "all",
+    weather: "seoul",
+    source: { name: "MCST / Korea Herald", url: "https://biz.heraldcorp.com/article/10890002", date: "2026-10-01" },
+    checked: "2026-12-07",
+    text: {
+      ja: {
+        title: "コリアグランドセール 2027",
+        save: "航空・ホテル・買い物・体験の割引がまとめて出る冬のセール",
+        points: [
+          "期間：2026/12/23〜2027/2/13（53日間）",
+          "対象：韓国を訪れる外国人旅行者",
+          "今回の割引内容は公式発表待ち。前回（2025/12〜2026/2）は韓国の航空会社10社の韓国行き路線セール（最大96%）、Olive Youngなどのブランド割引、UnionPay・WOWPASSの即時割引・キャッシュバック（最大15%）があった",
+          "公式サイト：en.koreagrandsale.co.kr",
+        ],
+      },
+      zh: {
+        title: "韓國購物觀光節（Korea Grand Sale）2027",
+        save: "機票、住宿、購物、體驗優惠一次推出的冬季活動",
+        points: [
+          "期間：2026/12/23～2027/2/13（共53天）",
+          "對象：訪韓外國旅客",
+          "本屆優惠內容尚待官方公布。上一屆（2025/12～2026/2）有韓國10家航空公司飛韓航線特價（最高96%折扣）、Olive Young等品牌折扣，以及UnionPay・WOWPASS即時折扣與回饋（最高15%）",
+          "官方網站：en.koreagrandsale.co.kr",
+        ],
+      },
+    },
+  },
+  {
+    id: "airbusan-grand-sale",
+    art: "plane",
+    start: "2026-12-03",
+    end: "2027-01-31",
+    region: "busan",
+    weather: "busan",
+    source: { name: "LCCjp（エアプサン発表）", url: "https://dsk.ne.jp/news/airbusan_sale_20261203.html" },
+    checked: "2026-12-08",
+    text: {
+      ja: {
+        title: "エアプサン コリアグランドセール",
+        og: { big: "福岡－釜山 片道2,000円〜", small: "日本－釜山・ソウル線（税・燃油別）　販売は1/31まで" },
+        save: "日本－釜山・ソウル線が片道2,000円から（税・燃油別）",
+        points: [
+          "販売：2026/12/3〜2027/1/31　搭乗：〜2027/3/26",
+          "福岡－釜山 2,000円〜、高松－釜山 2,500円〜",
+          "大阪(関西)・札幌・静岡・松山・長崎－釜山 3,000円〜、東京(成田)－釜山 4,000円〜、鹿児島－釜山 5,000円〜",
+          "東京(成田)・大阪(関西)・福岡－ソウル(仁川) 3,000円〜",
+          "価格は最安の目安。条件はエアプサン公式サイトで確認",
+        ],
+      },
+    },
+  },
+  {
+    id: "jinair-grand-sale",
+    art: "plane",
+    start: "2026-12-01",
+    end: "2027-02-13",
+    region: "all",
+    weather: "seoul",
+    source: { name: "LCCjp（ジンエアー発表）", url: "https://dsk.ne.jp/news/jinair_koreagrandsale_202612.html" },
+    checked: "2026-12-08",
+    text: {
+      ja: {
+        title: "ジンエアー コリアグランドセール",
+        og: { big: "事前手荷物5kg追加 50%オフ", small: "日本－ソウル・釜山の往復、12/23〜2/13搭乗（数量限定）" },
+        save: "事前手荷物5kg追加が50%オフ＋韓国で使えるクーポン",
+        points: [
+          "期間：2026/12/1〜2027/2/13",
+          "手荷物クーポン：日本－ソウル・釜山線を往復で、2026/12/23〜2027/2/13に搭乗する人が対象。片道1区間に1回、数量限定でなくなり次第終了",
+          "航空券を買った人に、交通・宿泊・グルメ・体験のショッピングクーポン",
+          "条件はジンエアー公式サイトで確認",
+        ],
+      },
+    },
+  },
+  {
+    id: "gwanghwamun-market-2026",
+    photoCredit: "写真：ソウル市",
+    art: "xmas",
+    start: "2026-12-11",
+    end: "2027-01-10",
+    region: "seoul",
+    weather: "seoul",
+    source: { name: "ソウル市", url: "https://news.seoul.go.kr/culture/?p=535603", date: "2026-12-08" },
+    checked: "2026-12-09",
+    text: {
+      ja: {
+        title: "光化門マーケット「時が止まったサンタ村」",
+        save: "光化門広場のクリスマスマーケット、入場無料",
+        og: { big: "光化門のサンタ村 入場無料", small: "12/11〜1/10　17:30〜22:00（金・土は22:30まで）　屋外" },
+        points: [
+          "期間：2026/12/11〜2027/1/10",
+          "時間：日〜木 17:30〜22:00、金・土 17:30〜22:30",
+          "場所：光化門広場南側〜世宗路公園一帯（地下鉄5号線 光化門駅すぐ）",
+          "クリスマス雑貨・屋台グルメの販売。入場無料（主催：ソウル観光財団）",
+          "すべて屋外。夜に行くなら気温と風を先にチェック",
+        ],
+      },
+      zh: {
+        title: "光化門市集「時間停止的聖誕老人村」",
+        save: "光化門廣場的聖誕市集，免費入場",
+        og: { big: "光化門聖誕老人村 免費入場", small: "12/11～1/10　17:30～22:00（週五・六到22:30）　戶外" },
+        points: [
+          "期間：2026/12/11～2027/1/10",
+          "時間：週日～週四 17:30～22:00，週五・六 17:30～22:30",
+          "地點：光化門廣場南側～世宗路公園一帶（地鐵5號線光化門站旁）",
+          "販售聖誕小物與小吃。免費入場（主辦：首爾觀光財團）",
+          "全部在戶外，晚上去之前先看氣溫和風",
+        ],
+      },
+    },
+  },
+  {
+    id: "climate-card-short-term",
+    start: "2024-07-01",
+    region: "seoul",
+    weather: "seoul",
+    source: { name: "VISITKOREA", url: "https://english.visitkorea.or.kr/svc/contents/infoBscView.do?vcontsId=140663" },
+    checked: "2026-12-07",
+    text: {
+      ja: {
+        title: "気候同行カード 旅行者用短期券（ソウル）",
+        save: "ソウルの地下鉄・バスが乗り放題、1日5,000ウォンから",
+        points: [
+          "1日 5,000／2日 8,000／3日 10,000／5日 15,000／7日 20,000ウォン（カード代 3,000ウォン別）",
+          "新盆唐線・GTXは対象外。ソウル市外の駅で降りると追加料金",
+          "チャージした瞬間から使用開始、期間の途中で変更・再チャージはできない",
+          "⚠ 購入・チャージは現金か韓国で発行されたカードのみ。観光案内所・駅の窓口・一部コンビニで購入",
+        ],
+      },
+      zh: {
+        title: "氣候同行卡 觀光客短期券（首爾）",
+        save: "首爾地鐵、公車無限搭乘，1天5,000韓元起",
+        points: [
+          "1天 5,000／2天 8,000／3天 10,000／5天 15,000／7天 20,000韓元（卡片另付3,000韓元）",
+          "新盆唐線、GTX不適用；在首爾市外車站下車需補票",
+          "儲值後立即開始計算，期間內不能更改或再次儲值",
+          "⚠ 購買與儲值只能用現金或韓國發行的卡片。可在觀光服務中心、車站窗口及部分便利商店購買",
+        ],
+      },
+    },
+  },
+  {
+    id: "k-tour-pass-busan",
+    start: "2026-10-01",
+    region: "busan",
+    weather: "busan",
+    source: { name: "Korea.net", url: "https://www.korea.net/NewsFocus/FoodTravel/view?articleId=300427", date: "2026-10-01" },
+    checked: "2026-12-07",
+    text: {
+      ja: {
+        title: "K-Tour Pass（釜山）",
+        save: "15,000ウォンで釜山行き長距離交通40%オフ＋観光地1か所無料",
+        points: [
+          "1日型：釜山へ行く都市間交通が40%オフ。KORAIL型（2〜5日）：KORAILパスの購入割引",
+          "どちらも釜山の有料観光地35か所から1か所無料、提携約50店で割引",
+          "Klook・HopnHopのアプリ・サイトで購入（外国人のみ）。交通カードは仁川・金浦・金海空港、ソウル駅・釜山駅のキオスクで無料発行",
+          "試行事業のため、終了日は公式発表を確認",
+        ],
+      },
+      zh: {
+        title: "K-Tour Pass（釜山）",
+        save: "15,000韓元：前往釜山的城際交通6折＋1處景點免費",
+        points: [
+          "一日型：前往釜山的城際交通6折。KORAIL型（2～5天）：購買KORAIL PASS享折扣",
+          "兩種都可在釜山35處收費景點中免費參觀1處，約50家合作店家享優惠",
+          "在Klook、HopnHop的App或網站購買（限外國旅客）。交通卡可在仁川、金浦、金海機場及首爾站、釜山站的自助機免費領取",
+          "目前為試辦，結束日期請以官方公告為準",
+        ],
+      },
+    },
+  },
+  {
+    id: "bus-discount-2026-summer",
+    start: "2026-06-15",
+    end: "2026-07-14",
+    region: "all",
+    source: { name: "MCST", url: "https://www.mcst.go.kr/english/policy/pressView.jsp?pSeq=644" },
+    checked: "2026-12-07",
+    text: {
+      ja: { title: "高速・市外バス 外国人割引", save: "予約時5,000ウォン割引（6/15〜7/14）", points: [] },
+      zh: { title: "高速・市外巴士 外國旅客折扣", save: "訂票時折抵5,000韓元（6/15～7/14）", points: [] },
+    },
+  },
+];
+
+export type DealStatus = "soon" | "live" | "ended";
+
+/** today: KST YYYY-MM-DD */
+export function dealStatus(d: Deal, today: string): DealStatus {
+  if (d.end && d.end < today) return "ended";
+  if (d.start > today) return "soon";
+  return "live";
+}
+
+/** 두 KST 날짜 사이 날 수 */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+}
+
+export function kstToday(now = Date.now()): string {
+  return new Date(now + 9 * 3_600_000).toISOString().slice(0, 10);
+}
+
+/** 곧 시작(30일 안)하거나 진행 중인 혜택 수와 가장 가까운 "곧 시작" 혜택 */
+export function dealsSummary(today: string, locale?: DealLocale): { active: number; next?: { deal: Deal; days: number } } {
+  let active = 0;
+  let next: { deal: Deal; days: number } | undefined;
+  for (const d of DEALS) {
+    if (locale && !d.text[locale]) continue;
+    const s = dealStatus(d, today);
+    if (s === "ended") continue;
+    if (s === "soon") {
+      const days = daysBetween(today, d.start);
+      if (days > 30) continue;
+      if (!next || days < next.days) next = { deal: d, days };
+    }
+    active++;
+  }
+  return { active, next };
+}

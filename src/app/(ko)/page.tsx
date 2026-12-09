@@ -36,7 +36,7 @@ const SITE_LD = {
       name: "트립날씨",
       alternateName: "tripnalc",
       url: "https://tripnalc.com/",
-      logo: "https://tripnalc.com/icon-v2-512.png",
+      logo: "https://tripnalc.com/icon-v4-512.png",
       email: "contact@tripnalc.com",
       description: "캠핑·등산·낚시·자전거·골프·여행을 위한 대한민국 레저 날씨. ECMWF·GFS·ICON 세 예보의 중간값으로 16일 뒤까지 3시간 간격 예보를 보여 준다.",
       areaServed: "KR",
@@ -104,7 +104,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="shell">
-      <SiteHeader topAd />
+      <SiteHeader />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD) }} />
       <WeatherApp initialPlace={place} initialLeisure={one(sp.act)} initialFrom={one(sp.from)} initialTo={one(sp.to)} initialInterval={one(sp.int)} />
       <section className="card seo-text" style={{ marginTop: 16 }}>
@@ -132,7 +132,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <Link href="/weather">장소별 날씨 전체 보기</Link>
         </p>
       </section>
-      <SiteFooter />
+      <SiteFooter install={false} />
     </div>
   );
 }

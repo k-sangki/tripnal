@@ -25,6 +25,17 @@ const nextConfig: NextConfig = {
         destination: "https://tripnalc.com/:path*",
         statusCode: 301,
       },
+      // 흔히 치는 나라 코드(/jp·/tw·/cn·/kr)를 실제 언어 경로로 (SK가 /jp가 안 열린다고 함, 2026-12-06)
+      ...[
+        ["jp", "ja"],
+        ["tw", "zh"],
+        ["cn", "zh"],
+      ].flatMap(([from, to]) => [
+        { source: `/${from}`, destination: `/${to}`, statusCode: 301 as const },
+        { source: `/${from}/:path*`, destination: `/${to}/:path*`, statusCode: 301 as const },
+      ]),
+      { source: "/kr", destination: "/", statusCode: 301 },
+      { source: "/kr/:path*", destination: "/:path*", statusCode: 301 },
     ];
   },
 };

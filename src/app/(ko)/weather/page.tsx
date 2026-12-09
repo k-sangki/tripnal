@@ -49,7 +49,7 @@ export default function PlacesIndex() {
           </section>
         );
       })}
-      <SiteFooter />
+      <SiteFooter pcAd />
     </div>
   );
 }

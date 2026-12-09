@@ -81,7 +81,7 @@ export default async function GolfRegionPage({ params }: PageProps<"/golf/[regio
         {forecast ? (
           placeSummary({ name: `${r.name} 골프장`, leisure: "golf" }, forecast).map((line) => <p key={line}>{line}</p>)
         ) : (
-          <p>예보를 불러오는 중입니다.</p>
+          <p data-forecast-missing="">예보를 불러오는 중입니다.</p>
         )}
         <p>
           {r.name} 골프장들의 가운데 지점 기준 요약이며, 산 쪽 골프장은 고도에 따라 기온이 더 낮을 수 있습니다. 정확한 라운딩 날씨는 골프장별 페이지에서
@@ -101,7 +101,7 @@ export default async function GolfRegionPage({ params }: PageProps<"/golf/[regio
           <Link href="/golf">전국 골프장 날씨</Link>
         </nav>
       </section>
-      <SiteFooter />
+      <SiteFooter pcAd />
     </div>
   );
 }

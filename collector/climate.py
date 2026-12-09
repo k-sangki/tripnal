@@ -223,6 +223,46 @@ def korea_monthly(rows):
     return out, [years[0], years[-1]] if years else None
 
 
+def week_of(day):
+    """달 안의 주: 1~7일 1주, 8~14일 2주, 15~21일 3주, 22일~말일 4주 → 0~47"""
+    m, d = int(day[5:7]), int(day[8:10])
+    return (m - 1) * 4 + min((d - 1) // 7, 3)
+
+
+def korea_weekly(rows):
+    """달마다 4주(1~7·8~14·15~21·22~말일) 평년값. rain은 그 주 강수량 합의 평균, rainPct는 1mm 이상 온 날 비율(%)"""
+    hi, lo, hum = defaultdict(list), defaultdict(list), defaultdict(list)
+    rain = defaultdict(float)
+    days, wet = defaultdict(int), defaultdict(int)
+    years = defaultdict(set)
+    for r in rows:
+        w = week_of(r["tm"])
+        years[w].add(r["tm"][:4])
+        if num(r.get("maxTa")) is not None:
+            hi[w].append(num(r["maxTa"]))
+        if num(r.get("minTa")) is not None:
+            lo[w].append(num(r["minTa"]))
+        rv = num(r.get("sumRn")) or 0.0
+        rain[w] += rv
+        days[w] += 1
+        wet[w] += rv >= 1.0
+        if num(r.get("avgRhm")) is not None:
+            hum[w].append(num(r["avgRhm"]))
+    out = []
+    for w in range(48):
+        n = len(years[w]) or 1
+        out.append(
+            {
+                "hi": round(sum(hi[w]) / len(hi[w]), 1),
+                "lo": round(sum(lo[w]) / len(lo[w]), 1),
+                "rain": round(rain[w] / n),
+                "rainPct": round(100 * wet[w] / (days[w] or 1)),
+                "hum": round(sum(hum[w]) / len(hum[w])),
+            }
+        )
+    return out
+
+
 def korea():
     key = os.environ["KHOA_API_KEY"]
     result = {}
@@ -233,7 +273,7 @@ def korea():
         days = list(ex.map(lambda x: asos_days(x[1], key), KOREA))
     for (slug, stn), rows in zip(KOREA, days):
         months, years = korea_monthly(rows)
-        result[slug] = {"months": months, "station": stn, "years": years}
+        result[slug] = {"months": months, "weeks": korea_weekly(rows), "station": stn, "years": years}
     text = json.dumps({"source": "기상청 ASOS 시간자료", "years": [KR_START, KR_END], "places": result}, ensure_ascii=False, separators=(",", ":"))
     with open(OUT_KR, "w", encoding="utf-8") as fp:
         fp.write(text)

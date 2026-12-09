@@ -27,10 +27,12 @@ export function cacheTtl(pathname: string): number | null {
   // 계절 페이지 (첫눈·스키장·단풍·김장): 자료가 하루 두 번 바뀐다
   if (["/first-snow", "/ski", "/autumn-foliage", "/kimjang", "/tide"].includes(pathname)) return HOUR;
   if (pathname === "/api/forecast") return 15 * MIN;
-  if (pathname === "/api/og") return 3 * HOUR;
+  if (pathname === "/api/og" || pathname === "/og") return 3 * HOUR;
   if (pathname === "/api/warnings") return 5 * MIN;
-  if (["/sitemap.xml", "/robots.txt", "/llms.txt", "/manifest.webmanifest", "/ads.txt"].includes(pathname)) return 6 * HOUR;
+  if (["/sitemap.xml", "/robots.txt", "/rss.xml", "/llms.txt", "/manifest.webmanifest", "/ads.txt"].includes(pathname)) return 6 * HOUR;
   if (/^(\/(en|ja|zh))?\/(about|privacy|contact)$/.test(pathname)) return 24 * HOUR;
+  // 한국 여행 혜택 (곧 시작·진행 중이 날짜로 바뀐다)
+  if (/^\/(ja|zh)\/deals$/.test(pathname)) return HOUR;
   return null;
 }
 
@@ -61,6 +63,17 @@ export async function cacheKey(request: Request, deployId: string): Promise<Requ
 /** 보관해도 되는 응답인지: 정상(200)이고 쿠키를 심지 않는 것만 */
 export function cacheable(res: Response): boolean {
   return res.status === 200 && !res.headers.has("set-cookie");
+}
+
+/**
+ * 예보 계산이 실패해 예보 표 없이 그려진 페이지 표시 (장소·골프 시·도 페이지가 넣는다).
+ * 이런 판을 15분~1시간 보관하면 그동안 오는 검색 로봇이 표 없는 페이지를 받으므로 보관하지 않는다 (2026-12-09).
+ */
+export const NO_FORECAST_MARK = "data-forecast-missing";
+
+/** 보관하기 전에 본문을 볼 응답인지 (HTML만) */
+export function isHtml(res: Response): boolean {
+  return (res.headers.get("content-type") ?? "").includes("text/html");
 }
 
 /** 원래 머리는 따로 적어 두고, 엣지 캐시에는 보관 시간만 알려 준다 */
@@ -130,7 +143,14 @@ export async function withEdgeCache(
   const res = await handler();
   if (!cacheable(res)) return res;
   const [forClient, forCache] = res.body ? res.body.tee() : [null, null];
-  ctx.waitUntil(cache.put(key, toStored(new Response(forCache, res), ttl)));
+  ctx.waitUntil(
+    (async () => {
+      if (!isHtml(res)) return cache.put(key, toStored(new Response(forCache, res), ttl));
+      const html = await new Response(forCache).text();
+      if (html.includes(NO_FORECAST_MARK)) return;
+      return cache.put(key, toStored(new Response(html, res), ttl));
+    })(),
+  );
   const headers = new Headers(res.headers);
   headers.set("x-edge-cache", "MISS");
   return new Response(forClient, { status: res.status, statusText: res.statusText, headers });

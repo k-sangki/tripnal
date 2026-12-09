@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { domToBlob } from "modern-screenshot";
 import { Logo } from "./Logo";
 import { useLocale, useT } from "./LocaleContext";
@@ -9,7 +9,10 @@ import { trackShare, type ShareMethod } from "@/lib/track";
 import { stripUtm, withUtm } from "@/lib/utm";
 
 interface Props {
-  target: () => HTMLElement | null;
+  /** 찍을 요소. 바뀌면 다시 찍는다 (카드 고르기). 비동기로 만들어도 된다 */
+  target: () => HTMLElement | null | Promise<HTMLElement | null>;
+  /** 미리보기 위에 넣을 것 (캡처할 카드 고르기 칩) */
+  top?: ReactNode;
   fileName: string;
   shareUrl: string;
   onClose: () => void;
@@ -245,7 +248,7 @@ export async function captureElement(el: HTMLElement): Promise<Blob> {
   }
 }
 
-export function CaptureSheet({ target, fileName, shareUrl: rawUrl, onClose }: Props) {
+export function CaptureSheet({ target, top, fileName, shareUrl: rawUrl, onClose }: Props) {
   const t = useT();
   const { locale } = useLocale();
   const [blob, setBlob] = useState<Blob | null>(null);
@@ -292,19 +295,37 @@ export function CaptureSheet({ target, fileName, shareUrl: rawUrl, onClose }: Pr
     };
   }, [shareUrl]);
 
+  const [busy, setBusy] = useState(true);
   useEffect(() => {
-    const el = target();
-    if (!el) return;
+    let off = false;
     let url: string | null = null;
-    captureElement(el)
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setBusy(true);
+    Promise.resolve(target())
+      .then((el) => {
+        if (!el) throw new Error("no target");
+        return captureElement(el);
+      })
       .then((b) => {
+        if (off) return;
         url = URL.createObjectURL(b);
         setBlob(b);
         setPreview(url);
+        setError(false);
+        setBusy(false);
       })
-      .catch(() => setError(true));
+      .catch(() => {
+        if (off) return;
+        setError(true);
+        setBusy(false);
+      });
     return () => {
-      if (url) URL.revokeObjectURL(url);
+      off = true;
+      // 다음 그림이 나올 때까지 지금 미리보기를 보여 준다 (주소는 조금 뒤에 푼다)
+      if (url) {
+        const u = url;
+        setTimeout(() => URL.revokeObjectURL(u), 3000);
+      }
     };
   }, [target]);
 
@@ -383,16 +404,17 @@ export function CaptureSheet({ target, fileName, shareUrl: rawUrl, onClose }: Pr
             ✕
           </button>
         </div>
+        {top}
         {error ? (
           <div className="error">{t("캡처하지 못했습니다. 다시 시도해 주세요.")}</div>
         ) : preview ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className="sheet-preview" src={preview} alt={t("날씨 캡처 미리보기")} />
+          <img className={`sheet-preview${busy ? " busy" : ""}`} src={preview} alt={t("날씨 캡처 미리보기")} />
         ) : (
           <div className="skeleton" />
         )}
         <div className="share-grid">
-          <button className="share-btn primary" onClick={save} disabled={!blob}>
+          <button className="share-btn primary" onClick={save} disabled={!blob || busy}>
             {t("이미지 저장")}
           </button>
           {kakao && (
@@ -401,7 +423,7 @@ export function CaptureSheet({ target, fileName, shareUrl: rawUrl, onClose }: Pr
             </button>
           )}
           {canCopyImage && (
-            <button className="share-btn" onClick={copyImage} disabled={!blob}>
+            <button className="share-btn" onClick={copyImage} disabled={!blob || busy}>
               {t("이미지 복사")}
             </button>
           )}

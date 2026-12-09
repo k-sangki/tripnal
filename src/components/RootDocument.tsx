@@ -2,6 +2,8 @@ import type { Viewport } from "next";
 import type { ReactNode } from "react";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { UpdateWatcher } from "@/components/UpdateWatcher";
+import { CaptureFab } from "@/components/CaptureFab";
+import type { Locale } from "@/lib/i18n";
 
 // 시크릿에 줄바꿈이 섞여 들어와도 ads.txt·스크립트 주소가 깨지지 않게 다듬는다
 export const ADSENSE = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim();
@@ -15,6 +17,10 @@ const GA_ID = "G-ETYG3HMZ2M";
 function beacon(token: string) {
   return `(function(){try{var q=new URLSearchParams(location.search).get("me");if(q==="1")localStorage.setItem("tripnal-me","1");if(q==="0")localStorage.removeItem("tripnal-me");if(localStorage.getItem("tripnal-me"))return}catch(e){}var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",${JSON.stringify(JSON.stringify({ token }))});document.body.appendChild(s)})()`;
 }
+
+/** 애드센스 "광고 차단 복구" 메시지 태그 (애드센스 개인 정보 보호 및 메시지 → 광고 차단 복구 → 태그 지정에서 받은 코드 그대로).
+ *  광고 차단 시 중앙 모달(닫기 가능)로 허용을 부탁한다 (SK 2026-12-06). */
+const FC_PRESENT = `(function() {function signalGooglefcPresent() {if (!window.frames['googlefcPresent']) {if (document.body) {const iframe = document.createElement('iframe'); iframe.style = 'width: 0; height: 0; border: none; z-index: -1000; left: -1000px; top: -1000px;'; iframe.style.display = 'none'; iframe.name = 'googlefcPresent'; document.body.appendChild(iframe);} else {setTimeout(signalGooglefcPresent, 0);}}}signalGooglefcPresent();})();`;
 
 /** GA4 기본 태그. 통계에서 뺀 운영자 브라우저(?me=1)는 GA4도 끈다 */
 function gtagInit(id: string) {
@@ -31,7 +37,7 @@ export const SITE_VIEWPORT: Viewport = {
 };
 
 /** 한국어·외국어 루트 레이아웃이 같이 쓰는 html 뼈대 (글꼴·광고·통계) */
-export function RootDocument({ lang, children }: { lang: string; children: ReactNode }) {
+export function RootDocument({ lang, locale = "ko", children }: { lang: string; locale?: Locale; children: ReactNode }) {
   return (
     <html lang={lang}>
       {/* 루트 레이아웃 두 곳이 같이 쓰는 뼈대라 <head>를 직접 쓴다 (App Router 루트 레이아웃과 같음) */}
@@ -50,6 +56,12 @@ export function RootDocument({ lang, children }: { lang: string; children: React
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}`}
           />
         )}
+        {ADSENSE && (
+          <>
+            <script async src={`https://fundingchoicesmessages.google.com/i/${ADSENSE.replace(/^ca-/, "")}?ers=1`} />
+            <script dangerouslySetInnerHTML={{ __html: FC_PRESENT }} />
+          </>
+        )}
         {/* Google tag (gtag.js) */}
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
         <script dangerouslySetInnerHTML={{ __html: gtagInit(GA_ID) }} />
@@ -58,6 +70,7 @@ export function RootDocument({ lang, children }: { lang: string; children: React
         <PullToRefresh />
         {children}
         <UpdateWatcher />
+        <CaptureFab locale={locale} />
         {CF_BEACON && (
           <script dangerouslySetInnerHTML={{ __html: beacon(CF_BEACON) }} />
         )}

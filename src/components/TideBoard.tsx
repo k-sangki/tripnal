@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
-import { CaptureSheet } from "@/components/CaptureSheet";
+import { CapturePicker } from "@/components/CapturePicker";
+import { useCaptureOwner } from "@/components/CaptureFab";
 import { withFlags } from "@/components/Flag";
 import { InstallButton } from "@/components/InstallButton";
 import { Logo } from "@/components/Logo";
@@ -44,6 +45,7 @@ export function TideBoard({ seas, week, dateText }: { seas: TideSea[]; week: Tid
   const [capturing, setCapturing] = useState(false);
   const captureRef = useRef<HTMLDivElement>(null);
   const getTarget = useCallback(() => captureRef.current, []);
+  useCaptureOwner();
   const shown = pick ? seas.filter((s) => s.id === pick) : seas;
   const label = pick ? seas.find((s) => s.id === pick)?.label : null;
 
@@ -107,8 +109,8 @@ export function TideBoard({ seas, week, dateText }: { seas: TideSea[]; week: Tid
       {capturing && (
         <>
           <TideCapture frameRef={captureRef} seas={shown} week={week} dateText={dateText} label={label ?? null} />
-          <CaptureSheet
-            target={getTarget}
+          <CapturePicker
+            special={{ label: "물때표", target: getTarget }}
             fileName={`tripnalc_물때표_${label ?? "전국"}_${week[0]?.date ?? ""}.png`}
             shareUrl={`${window.location.origin}/tide`}
             onClose={() => setCapturing(false)}

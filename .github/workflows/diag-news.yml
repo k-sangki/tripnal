@@ -1,0 +1,27 @@
+name: diag-news
+on:
+  push:
+    branches: [claude/project-thread-77wa77]
+    paths: [.github/workflows/diag-news.yml]
+permissions:
+  contents: write
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          K: ${{ secrets.KHOA_API_KEY }}
+        run: |
+          B=https://apis.data.go.kr/1360000/WthrWrnInfoService
+          F=$(date -u -d '-3 day' +%Y%m%d); T=$(date -u +%Y%m%d)
+          {
+          for op in getWthrBrkNewsList getWthrInfoList getWthrWrnList getPwnStatus getWthrPwnList; do
+            echo "===== $op"; curl -s -m 30 "$B/$op?serviceKey=$K&dataType=JSON&numOfRows=10&pageNo=1&fromTmFc=$F&toTmFc=$T" | head -c 6000; echo
+          done
+          echo "===== getWthrInfo (stn 108)"; curl -s -m 30 "$B/getWthrInfo?serviceKey=$K&dataType=JSON&numOfRows=3&pageNo=1&stnId=108&fromTmFc=$F&toTmFc=$T" | head -c 8000; echo
+          echo "===== getWthrBrkNews"; curl -s -m 30 "$B/getWthrBrkNews?serviceKey=$K&dataType=JSON&numOfRows=3&pageNo=1&fromTmFc=$F&toTmFc=$T" | head -c 8000; echo
+          for u in https://www.weather.go.kr/w/weather/warning/status.do https://www.weather.go.kr/w/weather/commentary.do https://www.weather.go.kr/w/repositary/xml/wrn/rss.do https://www.kma.go.kr/kma/news/press.jsp; do echo "===== $u"; curl -s -m 20 -o /tmp/p -w "%{http_code} %{url_effective}\n" -L "$u"; head -c 1500 /tmp/p | tr -d '\r'; echo; done
+          } > diag-out.txt 2>&1
+          git config user.name diag; git config user.email diag@users.noreply.github.com
+          git add diag-out.txt; git commit -m "diag out"; git push

@@ -1,0 +1,129 @@
+===== getWthrBrkNewsList
+{"response":{"header":{"resultCode":"03","resultMsg":"NO_DATA"}}}
+===== getWthrInfoList
+{"response":{"header":{"resultCode":"00","resultMsg":"NORMAL_SERVICE"},"body":{"dataType":"JSON","items":{"item":[{"stnId":"133","title":"[정보] 제12-34호 : 2026.12.06.00:10","tmFc":202612060010,"tmSeq":34},{"stnId":"143","title":"[정보] 제12-18호 : 2026.12.06.00:10","tmFc":202612060010,"tmSeq":18},{"stnId":"105","title":"[정보] 제12-28호 : 2026.12.06.00:20","tmFc":202612060020,"tmSeq":28},{"stnId":"159","title":"[정보] 제12-25호 : 2026.12.06.00:20","tmFc":202612060020,"tmSeq":25},{"stnId":"108","title":"[정보] 제12-13호 : 2026.12.06.00:30","tmFc":202612060030,"tmSeq":13},{"stnId":"184","title":"[정보] 제12-16호 : 2026.12.06.00:30","tmFc":202612060030,"tmSeq":16},{"stnId":"146","title":"[정보] 제12-24호 : 2026.12.06.01:10","tmFc":202612060110,"tmSeq":24},{"stnId":"146","title":"[정보] 제12-25호 : 2026.12.06.01:40","tmFc":202612060140,"tmSeq":25},{"stnId":"133","title":"[정보] 제12-35호 : 2026.12.06.02:10","tmFc":202612060210,"tmSeq":35},{"stnId":"146","title":"[정보] 제12-26호 : 2026.12.06.05:10","tmFc":202612060510,"tmSeq":26}]},"pageNo":1,"numOfRows":10,"totalCount":215}}}
+===== getWthrWrnList
+{"response":{"header":{"resultCode":"00","resultMsg":"NORMAL_SERVICE"},"body":{"dataType":"JSON","items":{"item":[{"stnId":"184","title":"[특보] 제12-22호 : 2026.12.09.22:00 / 풍랑주의보 해제·풍랑주의보 발표 (*)","tmFc":202612092200,"tmSeq":22},{"stnId":"159","title":"[특보] 제12-27호 : 2026.12.09.22:00 / 풍랑주의보 변경 (*)","tmFc":202612092200,"tmSeq":27},{"stnId":"108","title":"[특보] 제12-95호 : 2026.12.09.22:00 / 풍랑주의보 발표·풍랑주의보 해제·풍랑주의보 변경 (*)","tmFc":202612092200,"tmSeq":95},{"stnId":"108","title":"[특보] 제12-94호 : 2026.12.09.20:00 / 대설경보 변경 (*)","tmFc":202612092000,"tmSeq":94},{"stnId":"105","title":"[특보] 제12-21호 : 2026.12.09.20:00 / 대설경보 변경 (*)","tmFc":202612092000,"tmSeq":21},{"stnId":"184","title":"[특보] 제12-21호 : 2026.12.09.18:00 / 풍랑주의보 발표 (*)","tmFc":202612091800,"tmSeq":21},{"stnId":"108","title":"[특보] 제12-93호 : 2026.12.09.18:00 / 풍랑주의보 발표 (*)","tmFc":202612091800,"tmSeq":93},{"stnId":"159","title":"[특보] 제12-26호 : 2026.12.09.17:30 / 풍랑경보 변경 (*)","tmFc":202612091730,"tmSeq":26},{"stnId":"108","title":"[특보] 제12-92호 : 2026.12.09.17:30 / 풍랑경보 변경 (*)","tmFc":202612091730,"tmSeq":92},{"stnId":"156","title":"[특보] 제12-22호 : 2026.12.09.17:00 / 강풍주의보·풍랑주의보 발표 (*)","tmFc":202612091700,"tmSeq":22}]},"pageNo":1,"numOfRows":10,"totalCount":120}}}
+===== getPwnStatus
+{"response":{"header":{"resultCode":"00","resultMsg":"NORMAL_SERVICE"},"body":{"dataType":"JSON","items":{"item":[{"other":"o 없음\r\n\r\n","t6":"o 강풍주의보 : 전남광주통합시(거문도.초도), 울릉도.독도\r\no 풍랑주의보 : 동해전해상, 남해동부앞바다(부산앞바다, 거제시동부앞바다), 남해동부바깥먼바다, 남해동부안쪽먼바다, 남해동부중간먼바다, 남해서부동쪽먼바다, 제주도앞바다(제주도동부앞바다, 제주도남부앞바다), 제주도남동쪽안쪽먼바다, 제주도남동쪽바깥먼바다\r\no 대설경보 : 강원도(삼척산지, 고성산지, 평창산지, 홍천산지, 인제산지)\r\no 대설주의보 : 강원도(태백, 화천, 동해산지, 속초산지, 양양산지, 강릉산지, 정선산지, 홍천평지, 양구산지, 인제평지), 경상북도(봉화산지)","t7":"(1) 풍랑 예비특보\r\no 12월 10일 오전(06시~12시) : 서해중부북쪽바깥먼바다\r\no 12월 10일 오후(12시~18시) : 서해남부북쪽안쪽먼바다, 서해남부북쪽바깥먼바다, 서해중부남쪽바깥먼바다\r\n(2) 강풍 예비특보\r\no 12월 10일 오후(12시~18시) : 전남광주통합시(흑산도.홍도)","tmEf":"202612100500","tmFc":202612100500,"tmSeq":98}]},"pageNo":1,"numOfRows":10,"totalCount":1}}}
+===== getWthrPwnList
+{"response":{"header":{"resultCode":"00","resultMsg":"NORMAL_SERVICE"},"body":{"dataType":"JSON","items":{"item":[{"stnId":"184","title":"[예비] 제12-9호 : 2026.12.09.22:05","tmFc":202612092205,"tmSeq":9},{"stnId":"109","title":"[예비] 제12-4호 : 2026.12.09.16:00","tmFc":202612091600,"tmSeq":4},{"stnId":"133","title":"[예비] 제12-5호 : 2026.12.09.16:00","tmFc":202612091600,"tmSeq":5},{"stnId":"156","title":"[예비] 제12-8호 : 2026.12.09.16:00","tmFc":202612091600,"tmSeq":8},{"stnId":"108","title":"[예비] 제12-15호 : 2026.12.09.16:00","tmFc":202612091600,"tmSeq":15},{"stnId":"143","title":"[예비] 제12-4호 : 2026.12.09.12:00","tmFc":202612091200,"tmSeq":4},{"stnId":"108","title":"[예비] 제12-14호 : 2026.12.09.12:00","tmFc":202612091200,"tmSeq":14},{"stnId":"105","title":"[예비] 제12-6호 : 2026.12.09.10:00","tmFc":202612091000,"tmSeq":6},{"stnId":"108","title":"[예비] 제12-13호 : 2026.12.09.10:00","tmFc":202612091000,"tmSeq":13},{"stnId":"143","title":"[예비] 제12-3호 : 2026.12.08.16:00","tmFc":202612081600,"tmSeq":3}]},"pageNo":1,"numOfRows":10,"totalCount":32}}}
+===== getWthrInfo (stn 108)
+{"response":{"header":{"resultCode":"00","resultMsg":"NORMAL_SERVICE"},"body":{"dataType":"JSON","items":{"item":[{"stnId":"108","t1":"<강수 현황과 전망>\n○ (현황) 현재(20시), 강원산지에 대설특보가 발효된 가운데 시간당 1~2cm의 눈이 내리는 곳이 있으며, 강설이 지속됨에 따라 20시를 기해 삼척산지의 대설주의보를 대설경보로 변경 발표하였습니다.\n\n- 또한, 강원동해안에 시간당 5mm 안팎, 전라서해안과 경북북동산지.동해안, 제주도북부를 중심으로 시간당 1mm 안팎의 비가 내리는 곳이 있으며, 그 밖의 전국 대부분 지역에 시간당 1mm 미만의 비가 내리거나 빗방울이 떨어지는 곳이 있습니다.\n\n* 주요지점 적설 현황(09일 20시 현재, 단위: cm)\n- 강원도: 향로봉(고성) 63.6 미시령(인제) 47.7 설악산(인제) 47.0 구룡령(홍천) 33.3 진부령(고성) 26.1 미시령터널(고성) 24.1 대관령(평창) 22.5 조침령(인제) 22.1 평창용산 17.8 도계(삼척) 14.0\n\n○ (전망) 오늘(9일)과 내일(10일) 전국 대부분 지역에 비(일부 수도권과 강원내륙.산지, 충북중.북부, 남부지방 산지 비 또는 눈)가 내리겠습니다. 서울.인천.경기서부와 충남권, 전라권, 경남권, 경북권중.남부, 제주도는 내일 밤(18~24시)에 차차 그치겠으나, 경기동부와 충북, 경북북부는 모레(11일) 새벽(00~06시)까지, 강원도는 모레 아침(06~09시)까지 비(경기동부와 강원내륙.산지, 충북북부, 경북북부 비 또는 눈)가 내리겠습니다.\n\n○ (유의 사항) 오늘(9일)부터 모레(11일) 사이 비 또는 눈이 내리는 지역에는 가시거리가 짧아지고 도로가 미끄러운 곳이 있겠으니, 차량 운행 시 안전거리를 충분히 확보하고 감속 운행하는 등 교통안전에 각별히 유의하기 바랍니다.\n\n- 특히, 강원동해안.산지에는 최근 비 또는 눈이 많이 내려 지반이 약해진 가운데, 모레 아침까지 많은 비(강원내륙.산지 비 또는 눈)가 예상되니, 산사태 및 낙석, 토사유출, 시설물 붕괴 등 안전관리에 유의하기 바랍니다.\n\n○ (적설 변동성) 오늘(9일)부터 모레(11일) 사이 내리는 비 또는 눈은 미세한 기온 차이로 인해 같은 시.군 내에서도 고도별 강수 형태가 달라지면서 적설의 차이가 있겠으니, 최신 기상정보를 참고하기 바랍니다.\n\n○ (무거운 눈 유의 사항) 강원산지에 대설특보가 발효된 가운데, 강원산지를 중심으로 내일(10일) 오전까지 시간당 1~3cm의 습하고 무거운 눈이, 내일 오후부터 모레(11일) 아침 사이 시간당 1cm 안팎의 눈이 내리겠으니, 눈으로 인한 피해가 없도록 다음과 같은 사항에 각별히 유의하기 바랍니다.\n\no 눈이 내리는 지역에서는 가시거리가 급격히 짧아지겠고, 눈이 쌓이고 얼어 빙판길이 되는 곳이 많겠으니, 차량 운행 시 감속 운행\no 이면도로나 골목길, 경사진 도로, 그늘진 도로 등에도 눈이 쌓이거나 빙판길이 예상되니, 보행자 안전 유의\no 무거운 눈에 의한 축사 및 비닐하우스, 약한 구조물 붕괴 등 시설물 피해 유의\no 나뭇가지 등 낙하물과 쓰러지거나 부러진 나무에 의한 피해 유의\no 눈이 긴 시간 이어지고, 많은 눈으로 인해 고립될 가능성이 있겠으니, 사전에 교통 상황 확인, 차량 이용 시 월동장비 준비 철저, 등산객들은 산행 자제\n\n- 또한, 오늘(9일) 밤(20~24시)부터 경북북동산지를 중심으로 시간당 1cm 안팎의 눈이 내리면서 대설특보를 추가로 발표할 가능성이 있겠으니, 앞으로 발표하는 기상정보를 참고하기 바랍니다.\n\n○ (가시거리, 빙판길, 도로 살얼음) 오늘(9일)부터 모레(11일) 사이 비 또는 눈이 내리는 지역에서는 가시거리가 짧아지고 도로가 미끄러운 곳이 많겠으며, 빙판길과 도로 살얼음이 나타나는 곳이 있겠으니, 교통안전과 보행자 안전에 각별히 유의하기 바랍니다.\n\n※ (참고) rwis.kma.go.kr (도로기상정보시스템-도로 위험기상 정보-도로 살얼음 위험 정보)\n- 현재, 이 정보는 도로기상관측망이 구축된 13개 고속도로 노선에 대해 제공되며, 정보가 제공되지 않는 그 밖의 도로에서도 도로 살얼음이 발생할 수 있으니 기상정보를 참고하기 바랍니다.\\n\\n","tmFc":202612092020,"tmSeq":25},{"stnId":"108","t1":"<강수 현황과 전망>\n○ (현황) 현재(06시), 강원산지에 대설특보가 발효된 가운데 시간당 1~4cm의 눈이 내리는 곳이 있고, 강원동해안과 경북동해안을 중심으로 시간당 5mm 안팎, 그 밖의 전국 대부분 지역에 시간당 1mm 안팎의 비가 내리거나 빗방울이 떨어지는 곳이 있습니다.\n\n* 주요지점 적설 현황(09일 06시 현재, 단위: cm)\n- 강원도: 향로봉(고성) 47.3 설악산(인제) 32.3 미시령(인제) 24.4 구룡령(홍천) 16.2 진부령(고성) 8.5 평창용산 7.3 대관령(평창) 7.1 조침령(인제) 7.0 미시령터널(고성) 6.9 만항재(정선) 4.0\n\n○ (전망) 오늘(9일)과 내일(10일) 전국 대부분 지역에 비(일부 경기내륙과 강원내륙.산지, 충북북부, 남부지방 산지 비 또는 눈)가 내리겠습니다. 서울.인천.경기서부와 충청권, 전라권, 경남권, 경북권중.남부, 제주도는 내일(10일) 밤(18~24시)에 대부분 그치겠으나, 경기동부와 경북북부는 모레(11일) 새벽(00~06시)까지, 강원도는 아침(06~09시)까지 비(경기동부와 강원내륙.산지 비 또는 눈)가 내리겠습니다.\n\n- 한편, 오늘 오후(12~18시)에 서울.경기북부에는 비가 소강상태를 보이는 곳이 있겠습니다.\n\n○ (강수 유의 사항) 오늘(9일)부터 모레(11일) 사이 비 또는 눈이 내리는 지역에는 가시거리가 짧아지고 도로가 미끄러운 곳이 있겠으니, 차량 운행 시 안전거리를 충분히 확보하고 감속 운행하는 등 교통안전에 각별히 유의하기 바랍니다.\n\n- 특히, 강원동해안.산지에는 최근 많은 비가 내려 지반이 약해진 가운데, 오늘부터 모레 사이 많은 비(강원내륙.산지 비 또는 눈)가 예상되니, 산사태 및 낙석, 토사유출, 시설물 붕괴 등 안전관리에 유의하기 바랍니다.\n\n○ (적설 변동성) 오늘(9일)부터 모레(11일) 사이 내리는 비 또는 눈은 미세한 기온 차이로 인해 같은 시.군 내에서도 고도별 강수 형태가 달라지면서 적설의 차이가 있겠으니, 최신 기상정보를 참고하기 바랍니다.\n\n○ (무거운 눈 유의 사항) 강원산지에 대설특보가 발효된 가운데, 강원산지와 경북북동산지를 중심으로 습하고 무거운 눈이 시간당 1~3cm의 강도로 내리겠으니, 눈으로 인한 피해가 없도록 다음과 같은 사항에 각별히 유의하기 바랍니다.\n\no 눈이 내리는 지역에서는 가시거리가 급격히 짧아지겠고, 눈이 쌓이고 얼어 빙판길이 되는 곳이 많겠으니, 차량 운행 시 감속 운행\no 이면도로나 골목길, 경사진 도로, 그늘진 도로 등에도 눈이 쌓이거나 빙판길이 예상되니, 보행자 안전 유의\no 무거운 눈에 의한 축사 및 비닐하우스, 약한 구조물 붕괴 등 시설물 피해 유의\no 나뭇가지 등 낙하물과 쓰러지거나 부러진 나무에 의한 피해 유의\no 눈이 긴 시간 이어지고, 많은 눈으로 인해 고립될 가능성이 있겠으니, 사전에 교통 상황 확인, 차량 이용 시 월동장비 준비 철저, 등산객들은 산행 자제\n\n○ (가시거리, 빙판길, 도로 살얼음) 오늘(9일)부터 모레(11일) 사
+===== getWthrBrkNews
+{"response":{"header":{"resultCode":"11","resultMsg":"NO_MANDATORY_REQUEST_PARAMETERS_ERROR"}}}
+===== https://www.weather.go.kr/w/weather/warning/status.do
+200 https://www.weather.go.kr/w/special-report/overall.do
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <title>특보(종합) - 기상청 날씨누리</title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=yes">
+    <meta name="format-detection" content="telephone=no">
+    
+    <link rel="shortcut icon" href="/w/logo_mark.png" />
+    <link rel="apple-touch-icon-precomposed" href="/w/logo_mark.png" />
+    <meta property="og:title" content="기상청 날씨누리">
+    <meta property="og:description" content="기상청 날씨누리">
+    <meta property="og:image" content="https://www.weather.go.kr/w/iphone-shortcut.png">
+    <meta name="google-site-verification" content="_P1iox01__-mHQsuESbKKKQF3-fHMtks8nkf7But2KY" />
+
+    <link href="/w/resources/css/styles.css?ver=202612011900" rel="stylesheet" type="text/css">
+
+    <link href="/w/resources/css-2021/slick.css?ver=202612011900" rel="stylesheet" type="text/css">
+    <link href="/w/resources/css-2021/basic.css?ver=202612011900" rel="stylesheet" type="text/css">
+    <link href="/w/resources/css-2021/common-ui.css?ver=202612011900" rel="stylesheet" type="text/css">
+    <link href="/w/resources/css-2021/common-ui-mobile.css?ver=202612011900" rel="stylesheet" type="text/css">
+    <link href="/w/resources/css-2021/common-ui-new-mobile.css?ver=202612011900" rel="stylesheet" type="text/css">
+    <link href="/w/resources/css-2021/custom.css?ver=2026
+===== https://www.weather.go.kr/w/weather/commentary.do
+200 https://www.weather.go.kr/w/forecast/yeptv.do
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <title>날씨해설&middot;옙TV - 옙TV - 기상청 날씨누리</title>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=yes">
+    <meta name="format-detection" content="telephone=no">
+    
+    <link rel="shortcut icon" href="/w/logo_mark.png" />
+    <link rel="apple-touch-icon-precomposed" href="/w/logo_mark.png" />
+    <meta property="og:title" content="기상청 날씨누리">
+    <meta property="og:description" content="기상청 날씨누리">
+    <meta property="og:image" content="https://www.weather.go.kr/w/iphone-shortcut.png">
+    <meta name="google-site-verification" content="_P1iox01__-mHQsuESbKKKQF3-fHMtks8nkf7But2KY" />
+
+    <link href="/w/resources/css/styles.css?ver=202612011900" rel="stylesheet" type="text/css">
+
+    <link href="/w/resources/css-2021/slick.css?ver=202612011900" rel="stylesheet" type="text/css">
+    <link href="/w/resources/css-2021/basic.css?ver=202612011900" rel="stylesheet" type="text/css">
+    <link href="/w/resources/css-2021/common-ui.css?ver=202612011900" rel="stylesheet" type="text/css">
+    <link href="/w/resources/css-2021/common-ui-mobile.css?ver=202612011900" rel="stylesheet" type="text/css">
+    <link href="/w/resources/css-2021/common-ui-new-mobile.css?ver=202612011900" rel="stylesheet" type="text/css">
+    <link href="/w/resources/css-2021/
+===== https://www.weather.go.kr/w/repositary/xml/wrn/rss.do
+200 https://www.weather.go.kr/w/repositary/xml/wrn/rss.do
+<!DOCTYPE html>
+<html lang="ko">
+	<head>
+		<meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=yes">
+		<meta name="format-detection" content="telephone=no">
+		<link rel="shortcut icon" href="/w/iphone-shortcut.png;jsessionid=vV9yVMFV9HiVUrtIA7R9YSltGJimlkLhhpukYoge.standalone" />
+    	<link rel="apple-touch-icon-precomposed" href="/w/iphone-shortcut.png;jsessionid=vV9yVMFV9HiVUrtIA7R9YSltGJimlkLhhpukYoge.standalone" /> 
+		<title>기상청 날씨누리</title>
+		<link href="/w/resources/css-2021/basic.css;jsessionid=vV9yVMFV9HiVUrtIA7R9YSltGJimlkLhhpukYoge.standalone?ver=2022122001" rel="stylesheet" type="text/css">
+		<style>
+			.error { position:relative; max-width:1200px; margin:auto; min-height:400px; background:url(/w/resources/image/error/gisangi-rain.png;jsessionid=vV9yVMFV9HiVUrtIA7R9YSltGJimlkLhhpukYoge.standalone) 120px 120px no-repeat; background-size:260px auto;}
+			.error:before { content:''; position:absolute; z-index:-1; top:155px; left:100px; right:100px; bottom:20px; background-color:#eff9ff;}
+			.error div { padding:210px 10px 10px 420px; font-weight:500; color:#003959;}
+			.error div p { padding-left:10px; font-size:16px; line-height:1.5; }
+			.error div p.heading { padding-left:0px; font-size:26px; font-weight:600;}
+			.error div p.heading em { font-weight:900; font-size:30px; }
+			.error div p.email {paddi
+===== https://www.kma.go.kr/kma/news/press.jsp
+200 https://www.kma.go.kr/kma/news/press.jsp
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="format-detection" content="telephone=no, address=no, email=no">
+<meta name="viewport" content="width=device-width, user-scalable=yes">
+<meta name="robots" content="all">
+<meta name="keywords" content="기상청-주요업무, 정보공개, 국민참여, 디지털간행물, 기상청뉴스, 기관소개 안내">
+<meta name="description" content="기상청-주요업무, 정보공개, 국민참여, 디지털간행물, 기상청뉴스, 기관소개 안내">
+<meta name="author" content="기상청">
+<meta name="classification" content="기상청">
+
+
+
+
+
+<title>기상청</title>
+
+<link rel="apple-touch-icon-precomposed" href="/kma/resources/images/common/favicon.ico">
+<link rel="shortcut icon" href="/kma/resources/images/common/favicon.ico">
+
+<link rel="stylesheet" type="text/css" href="/kma/resources/css/jquery-ui.css">
+<link rel="stylesheet" type="text/css" href="/kma/resources/css/common.css">
+<link rel="stylesheet" type="text/css" href="/kma/resources/css/media.css">
+<link rel="stylesheet" type="text/css" href="/kma/resources/css/component.css?ver=20261019">
+<!--[if IE 7]><link rel="stylesheet" type="text/css" href="/kma/resources/css/ie7.css" /><![endif]-->
+<!--[if IE 8]><link rel="stylesheet" type="text/css" href="/kma/resources/css/ie8.css" /><![endif]-->
+<!--[if IE 9]><link rel="stylesheet" type="text

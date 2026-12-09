@@ -11,9 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          {
-          for u in https://www.kma.go.kr/neng/index.do https://www.kma.go.kr/neng/weather/warning.do https://www.kma.go.kr/neng/forecast/warning.do https://www.weather.go.kr/w/eng/index.do https://www.weather.go.kr/weather/warning/status_eng.jsp; do echo "== $u"; curl -s -m 20 -o /tmp/p -w "%{http_code} %{url_effective}\n" -L "$u"; grep -o "<title>[^<]*" /tmp/p; done
-          echo "== neng links"; curl -s -m 20 -L https://www.kma.go.kr/neng/index.do | grep -o 'href="[^"]*neng[^"]*"' | sort -u | head -60
+          set +e; {
+          for u in https://www.kma.go.kr/neng/index.do https://www.kma.go.kr/neng/weather/warning.do https://www.kma.go.kr/neng/forecast/warning.do https://www.weather.go.kr/w/eng/index.do https://www.weather.go.kr/weather/warning/status_eng.jsp; do echo "== $u"; curl -s -m 20 -o /tmp/p -w "%{http_code} %{url_effective}\n" -L "$u"; grep -o "<title>[^<]*" /tmp/p || true; done
+          echo "== neng links"; curl -s -m 20 -L https://www.kma.go.kr/neng/index.do | grep -o 'href="[^"]*neng[^"]*"' | sort -u | head -60 || true
           } > diag-out.txt 2>&1
           git config user.name diag; git config user.email diag@users.noreply.github.com
           git add diag-out.txt; git commit -m "diag out"; git push

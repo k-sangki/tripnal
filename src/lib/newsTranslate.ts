@@ -12,7 +12,8 @@ const EN_LINKS = {
 };
 
 export type NewsLang = "en" | "ja" | "zh";
-const MODEL = "@cf/google/gemma-3-12b-it";
+/** 앞에서부터 시도 (gemma는 계정 사용 동의가 필요해 5018로 막힘, 12/10 확인) */
+const MODELS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast", "@cf/mistralai/mistral-small-3.1-24b-instruct", "@cf/meta/llama-3.1-8b-instruct-fast"];
 const TARGET: Record<NewsLang, string> = {
   en: "English",
   ja: "Japanese",
@@ -67,19 +68,27 @@ export async function translateNews(items: NewsItem[], lang: NewsLang): Promise<
         "Keep every number, unit (cm, mm), date and time exactly. Romanize or translate Korean place names naturally for travelers " +
         "(e.g. 강원 → Gangwon, 울릉도 → Ulleungdo). Keep each line short like a news ticker. " +
         "Reply with only a JSON array of strings, the same length and order as the input.";
-      const res = await run.run(MODEL, {
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: JSON.stringify(texts) },
-        ],
-        max_tokens: 1500,
-        temperature: 0.1,
-      });
-      const text = typeof res.response === "string" ? res.response : JSON.stringify(res.response ?? "");
-      const arr = parseArray(text, texts.length);
+      const errors: string[] = [];
+      for (const model of MODELS) {
+        try {
+          const res = await run.run(model, {
+            messages: [
+              { role: "system", content: system },
+              { role: "user", content: JSON.stringify(texts) },
+            ],
+            max_tokens: 1500,
+            temperature: 0.1,
+          });
+          const text = typeof res.response === "string" ? res.response : JSON.stringify(res.response ?? "");
+          const arr = parseArray(text, texts.length);
+          if (arr) return arr;
+          errors.push(`${model}: 모양 이상 ${text.slice(0, 120)}`);
+        } catch (e) {
+          errors.push(`${model}: ${String(e).slice(0, 150)}`);
+        }
+      }
       // 실패를 캐시에 남기지 않도록 던진다
-      if (!arr) throw new Error(`번역 모양 이상: ${text.slice(0, 200)}`);
-      return arr;
+      throw new Error(errors.join(" | "));
     });
     return items.map((it, i) => ({ ...it, text: out[i], href: it.href === NEWS_LINKS.warning ? EN_LINKS.warning : EN_LINKS.forecast }));
   } catch (e) {

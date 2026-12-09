@@ -54,6 +54,25 @@ const POPULAR: [string, string[]][] = [
   ["자전거·스키장 날씨", ["bike-ipobo", "bike-ihwaryeong", "bike-nakdong-estuary", "yongpyong", "high1", "vivaldi-park"]],
 ];
 
+/**
+ * 바로가기 묶음 아래 한 줄 설명과 대표 페이지 링크 (2026-12-09 SK: 색인된 홈에서 개편 끝난 표본으로 본문 링크).
+ * 화면 글 속 일반 <a href>라 구글봇이 서버 HTML에서 바로 따라간다.
+ */
+const POPULAR_NOTE: Record<string, React.ReactNode> = {
+  "등산 날씨": (
+    <>
+      겨울 산은 산 아래보다 정상 날씨를 먼저 보세요. 코스 고르기, 달마다 정상 기온·일출 시각, 아이젠이 필요한 달은{" "}
+      <Link href="/weather/odaesan-birobong">오대산 비로봉 산행 길잡이와 정상 날씨</Link>처럼 산 페이지마다 정리해 두었어요.
+    </>
+  ),
+  "바다 물때표·낚시 날씨": (
+    <>
+      겨울 바다낚시는 물때보다 바람 방향이 먼저예요. 북서풍 부는 날 포인트 고르기와 너울·방파제 결빙은{" "}
+      <Link href="/guide/winter-fishing">겨울 바다낚시 날씨 보는 법</Link>에서 확인하세요.
+    </>
+  ),
+};
+
 /** 공유 링크(장소·기간이 붙은 주소)는 카카오톡 등에서 그 장소·기간 날씨가 미리보기로 보이게 한다 */
 export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
   const sp = await searchParams;
@@ -126,8 +145,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 ) : null;
               })}
             </nav>
+            {POPULAR_NOTE[title] && <p className="seo-note">{POPULAR_NOTE[title]}</p>}
           </div>
         ))}
+        <h3 className="card-title">예보 읽는 법</h3>
+        <p className="seo-note">
+          트립날씨는 세 나라 예보 모델의 중간값을 보여 줘요. 같은 날 같은 곳인데 앱마다 비 소식이 다른 까닭과 어느 예보를 믿을지는{" "}
+          <Link href="/guide/forecast-models">날씨 앱마다 예보가 다른 이유</Link>에 정리했어요.
+        </p>
         <p>
           <Link href="/weather">장소별 날씨 전체 보기</Link>
         </p>

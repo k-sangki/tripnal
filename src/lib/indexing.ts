@@ -1,4 +1,5 @@
 import { MOUNTAIN_GUIDE } from "@/data/mountain-intro";
+import { getOverseasGuide } from "@/data/overseas-guide";
 
 /**
  * 검색 색인에서 뺄 페이지.
@@ -37,4 +38,17 @@ export const GOOGLE_ONLY_NOINDEX = { index: true, follow: true, googleBot: { ind
 /** 개편을 마쳐 구글에 보여줄 장소. 새 개편 틀(낚시터·해변 등)이 생기면 여기에 더한다. */
 export function googleGraduated(slug: string): boolean {
   return slug in MOUNTAIN_GUIDE;
+}
+
+/** 구글에 보여줄 해외 도시: 직접 쓴 날씨 해설(OVERSEAS_GUIDE)이 있는 곳. 페이지 robots와 사이트맵이 같이 쓴다. */
+export function overseasGoogleIndexed(slug: string): boolean {
+  return Boolean(getOverseasGuide(slug));
+}
+
+/** 구글에 보여줄 골프장 시·도 목록(/golf/{region}). 2026-12-06부터 없음. 개편을 마친 시·도는 여기에 더한다. */
+const GOOGLE_GOLF_REGIONS: ReadonlySet<string> = new Set();
+
+/** 페이지 robots와 사이트맵이 같이 쓴다. */
+export function golfRegionGoogleIndexed(region: string): boolean {
+  return GOOGLE_GOLF_REGIONS.has(region);
 }

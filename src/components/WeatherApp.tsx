@@ -64,6 +64,11 @@ interface Props {
 /** 외국어 화면에서 고를 수 있는 활동 (화면 글자가 번역된 것만) */
 const FOREIGN_ACTS: LeisureId[] = ["travel", "hiking", "ski"];
 
+const FORECAST_FAIL = "날씨 정보를 가져오지 못했습니다.";
+const FORECAST_STALE = "새 예보를 잠시 가져오지 못해 먼저 받은 예보를 보여 드려요.";
+class ForecastFail extends Error {}
+const placeKey = (p: { lat: number; lon: number }) => `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`;
+
 const DEFAULT_PLACE: AppPlace = { name: "서울", lat: 37.5665, lon: 126.978, address: "서울특별시" };
 const STORE_KEY = "tripnal:last";
 /** 외국어 화면은 장소 이름이 그 언어라 따로 기억한다 */
@@ -111,6 +116,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   const farOn = far != null && farPlace != null;
   const farWeeks = useFarWeeks(farPlace?.slug, farOn);
   const skipFirstFetch = useRef(!!initialForecast);
+  // 지금 화면의 예보가 어느 곳 것인지 (불러오기가 실패했을 때 같은 곳이면 그대로 둔다)
+  const forecastFor = useRef<string | null>(initialForecast && initialPlace ? placeKey(initialPlace) : null);
 
   const leisure = getLeisure(leisureId);
 
@@ -217,18 +224,33 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
     // v: 응답 모양이 바뀔 때 올려서 브라우저·엣지에 남은 예전 응답을 쓰지 않게 한다
     const q = new URLSearchParams({ lat: String(place.lat), lon: String(place.lon), v: FORECAST_VERSION });
     if (place.elevation != null) q.set("elev", String(place.elevation));
+    const key = placeKey(place);
     fetch(`/api/forecast?${q}`, { signal: ctrl.signal })
       .then(async (res) => {
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error ?? "날씨 정보를 가져오지 못했습니다.");
-        const f = json as Forecast;
-        setForecast({ ...f, days: f.days.map((d) => ({ ...d, tides: d.tides ?? [] })) });
+        // 빈 응답·HTML 오류 화면이 오면 JSON 읽기가 실패한다. 그 오류 글("Unexpected end of JSON input")은 사람에게 보이지 않는다
+        const json = (await res.json().catch(() => null)) as (Forecast & { error?: unknown }) | null;
+        if (!res.ok || !json || !Array.isArray(json.days)) {
+          throw new ForecastFail(typeof json?.error === "string" ? json.error : FORECAST_FAIL);
+        }
+        setForecast({ ...json, days: json.days.map((d) => ({ ...d, tides: d.tides ?? [] })) });
+        forecastFor.current = key;
         setError(null);
       })
-      .catch((e) => {
-        if (e.name !== "AbortError") setError(e.message);
+      .catch((e: Error) => {
+        if (ctrl.signal.aborted) return;
+        // 같은 곳 예보가 이미 화면에 있으면 그대로 두고 짧게 알린다. 다른 곳 예보는 이름과 어긋나니 지운다
+        if (forecastFor.current === key) {
+          setError(FORECAST_STALE);
+        } else {
+          setForecast(null);
+          forecastFor.current = null;
+          // 서버가 준 안내 글만 그대로 쓰고, 연결 끊김("Failed to fetch") 같은 브라우저 오류 글은 쉬운 말로 바꾼다
+          setError(e instanceof ForecastFail ? e.message : FORECAST_FAIL);
+        }
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!ctrl.signal.aborted) setLoading(false);
+      });
     return () => ctrl.abort();
   }, [place]);
 

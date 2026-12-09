@@ -52,3 +52,12 @@ describe("날씨 속보", () => {
     expect(buildNews({ t6: "o 없음", t7: "" }, null)[0].text).toBe("지금 발효 중인 기상특보 없음");
   });
 });
+
+import { parseArray } from "./newsTranslate";
+describe("속보 번역 답 읽기", () => {
+  it("JSON 배열만 꺼내고 개수가 다르면 버린다", () => {
+    expect(parseArray('```json\n["a", "b"]\n```', 2)).toEqual(["a", "b"]);
+    expect(parseArray('["a"]', 2)).toBeNull();
+    expect(parseArray("no", 1)).toBeNull();
+  });
+});

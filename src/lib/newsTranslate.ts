@@ -21,11 +21,11 @@ const TARGET: Record<NewsLang, string> = {
 };
 /** 언어별 용어·지명 규칙 (12/10 첫 번역에서 일·중에 "Gangwon"이 영어로 남고, 중국어가 주의보를 警報로 옮김) */
 const RULES: Record<NewsLang, string> = {
-  en: "주의보 = advisory, 경보 = warning, 예비특보 = preliminary alert. Romanize place names (강원 → Gangwon, 울릉도 → Ulleungdo, 인제 → Inje).",
+  en: "주의보 = advisory, 경보 = warning, 예비특보 = preliminary alert, 풍랑 = high seas, 대설 = heavy snow, 강풍 = strong wind. Romanize place names (강원 → Gangwon, 울릉도 → Ulleungdo, 인제 → Inje).",
   ja: "주의보 = 注意報, 경보 = 警報, 예비특보 = 予備特報. Write place names in Japanese (Kanji or Katakana), never in Latin letters (강원 → 江原, 인제 → 麟蹄, 울릉도 → 鬱陵島).",
   zh: "주의보 = 特報 (never 警報), 경보 = 警報, 예비특보 = 預備特報. Write place names in Traditional Chinese characters, never in Latin letters (강원 → 江原, 인제 → 麟蹄, 울릉도 → 鬱陵島).",
 };
-const PROMPT_VERSION = 2;
+const PROMPT_VERSION = 3;
 
 function hash(s: string) {
   let h = 0x811c9dc5;

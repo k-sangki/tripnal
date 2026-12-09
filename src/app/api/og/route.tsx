@@ -14,6 +14,7 @@ import { placeText } from "@/data/places-i18n";
 import { isForeignLocale, type Locale } from "@/lib/i18n";
 import { shortName } from "@/lib/seo-foreign";
 import { DEALS, type DealLocale } from "@/data/korea-deals";
+import { dealArtUrl } from "./dealArt";
 import { dayVerdict, pickVerdictDate, signalWindow, stripEmoji, verdictDay, verdictShareTitle, type VerdictLevel } from "@/lib/verdict";
 
 /**
@@ -177,7 +178,9 @@ export async function GET(request: Request) {
   const slogan = l === "ko" ? SLOGAN : SLOGAN_FOREIGN[l];
   const family = l === "ja" ? "Noto Sans JP" : l === "zh" ? "Noto Sans TC" : "Noto Sans KR";
   // 혜택 그림(?deal=id, 일본어·번체): 위에 혜택 이름·핵심, 아래에 그 도시 날씨 (X·Threads 링크 카드용, SK 요청 12/8)
-  const dealText = l === "ja" || l === "zh" ? DEALS.find((x) => x.id === sp.get("deal"))?.text[l as DealLocale] : undefined;
+  const deal = l === "ja" || l === "zh" ? DEALS.find((x) => x.id === sp.get("deal")) : undefined;
+  const dealText = deal?.text[l as DealLocale];
+  const art = dealArtUrl(deal?.art);
   const dealLabel = l === "ja" ? "韓国旅行のお得情報" : "韓國旅遊優惠";
   const narrow = days.length > 5;
 
@@ -185,15 +188,19 @@ export async function GET(request: Request) {
 
   // 혜택이 주인공(크게), 날씨는 아래 작은 띠 (SK 12/8: "혜택을 크게 날씨는 비교적 작게")
   const dealElement = dealText ? (
-    <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: DARK, color: "#fff", fontFamily: family }}>
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "36px 56px 0" }}>
+    <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: DARK, color: "#fff", fontFamily: family, position: "relative" }}>
+      {art && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={art} width={270} height={270} style={{ position: "absolute", right: 40, top: 110 }} alt="" />
+      )}
+      <div style={{ position: "absolute", right: 56, top: 44, fontSize: 28, fontWeight: 700, opacity: 0.9 }}>tripnalc.com</div>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "36px 56px 0", maxWidth: art ? 900 : W }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", fontSize: 28, fontWeight: 700, color: DARK, background: "#ffd43b", borderRadius: 14, padding: "6px 18px" }}>{dealLabel}</div>
-          <div style={{ fontSize: 28, fontWeight: 700, opacity: 0.9 }}>tripnalc.com</div>
         </div>
-        <div style={{ fontSize: 52, fontWeight: 700, marginTop: 28 }}>{dealText.title}</div>
-        <div style={{ fontSize: 76, fontWeight: 700, color: "#ffd43b", marginTop: 8 }}>{dealText.og?.big ?? dealText.save}</div>
-        {dealText.og && <div style={{ fontSize: 30, opacity: 0.92, marginTop: 10 }}>{dealText.og.small}</div>}
+        <div style={{ fontSize: art ? 46 : 52, fontWeight: 700, marginTop: 28 }}>{dealText.title}</div>
+        <div style={{ fontSize: art ? 64 : 76, fontWeight: 700, color: "#ffd43b", marginTop: 8 }}>{dealText.og?.big ?? dealText.save}</div>
+        {dealText.og && <div style={{ fontSize: art ? 28 : 30, opacity: 0.92, marginTop: 10 }}>{dealText.og.small}</div>}
       </div>
       <div style={{ display: "flex", flexDirection: "column", background: "#eef2f1", padding: "14px 36px 18px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "#334", padding: "0 6px 8px" }}>

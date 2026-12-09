@@ -19,6 +19,8 @@ export type Deal = {
   region: "all" | "seoul" | "busan";
   /** 기간 날씨로 이어 줄 장소 (외국어 장소 페이지 slug) */
   weather?: string;
+  /** 공유 그림 오른쪽 그림 (src/app/api/og/dealArt.ts) */
+  art?: "xmas" | "plane";
   source: { name: string; url: string; date?: string };
   checked: string;
   /** 언어별 글. 없는 언어 페이지엔 안 보임(예: 일본 출발 노선 세일은 ja만) */
@@ -59,6 +61,7 @@ export const DEALS: Deal[] = [
   },
   {
     id: "airbusan-grand-sale",
+    art: "plane",
     start: "2026-12-03",
     end: "2027-01-31",
     region: "busan",
@@ -82,6 +85,7 @@ export const DEALS: Deal[] = [
   },
   {
     id: "jinair-grand-sale",
+    art: "plane",
     start: "2026-12-01",
     end: "2027-02-13",
     region: "all",
@@ -104,6 +108,7 @@ export const DEALS: Deal[] = [
   },
   {
     id: "gwanghwamun-market-2026",
+    art: "xmas",
     start: "2026-12-11",
     end: "2027-01-10",
     region: "seoul",

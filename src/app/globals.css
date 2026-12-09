@@ -2148,6 +2148,99 @@ ins.ad-slot[data-ad-status="unfilled"] {
   overflow: visible;
 }
 
+/* ---------- 메인 날씨 속보 띠 (NewsTicker) ---------- */
+.news-ticker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  margin-bottom: 12px;
+  padding: 0 6px 0 8px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.news-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #e5484d;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.news-badge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  animation: news-blink 1.4s ease-in-out infinite;
+}
+@keyframes news-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.news-track {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent);
+}
+.news-run {
+  display: inline-flex;
+  animation: news-scroll linear infinite;
+}
+.news-track:hover .news-run,
+.news-track:focus-within .news-run,
+.news-track:active .news-run {
+  animation-play-state: paused;
+}
+.news-list {
+  display: inline-flex;
+  flex: none;
+}
+.news-item {
+  padding-right: 28px;
+  color: var(--ink, #1b1f24);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.news-item:hover {
+  text-decoration: underline;
+}
+.news-wait {
+  color: #8b95a1;
+  font-size: 13.5px;
+}
+@keyframes news-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .news-track {
+    overflow-x: auto;
+  }
+  .news-run {
+    animation: none;
+  }
+  .news-list[aria-hidden] {
+    display: none;
+  }
+}
+
 /* ---------- 기상특보 띠 ---------- */
 .warn-ticker {
   display: flex;

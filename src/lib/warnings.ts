@@ -23,6 +23,7 @@ const PROVINCES: [RegExp, string][] = [
   [/^(충북|충청북)/, "충북"],
   [/^(충남|충청남)/, "충남"],
   [/^(전북|전라북)/, "전북"],
+  // 2026년 전남·광주 통합(기상청 표기 "전남광주통합시")
   [/^(전남|전라남)/, "전남"],
   [/^(경북|경상북)/, "경북"],
   [/^(경남|경상남)/, "경남"],
@@ -61,7 +62,10 @@ export function covers(areas: ReturnType<typeof parseAreas>, region: { province:
   return areas.some((a) => {
     // 울릉도.독도처럼 시·도 없이 섬 이름만 오는 구역
     if (region.city && a.name.startsWith(region.city)) return true;
-    if (provinceKey(a.name) !== region.province) return false;
+    const key = provinceKey(a.name);
+    // "전남광주통합시"는 옛 광주광역시 주소도 덮는다
+    const same = key === region.province || (/^전남광주/.test(a.name) && region.province === "광주");
+    if (!same) return false;
     // 제주는 시가 아니라 산지·북부·남부 같은 권역으로 나눠서, 일부라도 걸리면 보여 준다
     if (!a.subs.length || region.province === "제주") return true;
     if (!region.city) return false;
@@ -76,6 +80,33 @@ export interface Warning {
   kind: "now" | "pre";
 }
 
+/**
+ * 예비특보 t7을 [{ kind: "강풍 예비특보", when: "12월 10일 오후(12시~18시)", areas: "..." }]로.
+ * 두 가지 모양이 온다:
+ *  한 줄 "(1) 강풍 예비특보 : 10월 21일 새벽(00시~06시) : 제주도(제주도산지)"
+ *  여러 줄 "(1) 풍랑 예비특보\r\no 12월 10일 오전(06시~12시) : 서해중부북쪽바깥먼바다"
+ */
+export function parsePre(t7: string) {
+  const out: { kind: string; when: string; areas: string }[] = [];
+  let kind = "";
+  for (const line of t7.split(/\r?\n/)) {
+    if (!line.trim() || /없음/.test(line)) continue;
+    const one = line.match(/^\s*(?:\(\d+\))?\s*([^:o][^:]*?예비특보)\s*:\s*(.+?)\s*:\s*(.+)$/);
+    if (one) {
+      out.push({ kind: one[1].trim(), when: one[2].trim(), areas: one[3].trim() });
+      continue;
+    }
+    const head = line.match(/^\s*(?:\(\d+\))?\s*(.+?예비특보)\s*$/);
+    if (head) {
+      kind = head[1].trim();
+      continue;
+    }
+    const item = line.match(/^\s*o\s*(.+?)\s*:\s*(.+)$/);
+    if (item && kind) out.push({ kind, when: item[1].trim(), areas: item[2].trim() });
+  }
+  return out;
+}
+
 /** t6·t7 글에서 이 장소에 해당하는 줄만 뽑는다 */
 export function matchWarnings(t6: string, t7: string, address: string): Warning[] {
   const region = placeRegion(address);
@@ -85,10 +116,8 @@ export function matchWarnings(t6: string, t7: string, address: string): Warning[
     const m = line.match(/^\s*o\s*([^:]+?)\s*:\s*(.+)$/);
     if (m && covers(parseAreas(m[2]), region)) out.push({ kind: "now", text: `${m[1].trim()} 발효 중` });
   }
-  for (const line of t7.split(/\r?\n/)) {
-    const m = line.match(/^\s*(?:\(\d+\))?\s*([^:]+?)\s*:\s*(.+?)\s*:\s*(.+)$/);
-    if (!m || /없음/.test(line)) continue;
-    if (covers(parseAreas(m[3]), region)) out.push({ kind: "pre", text: `${m[1].trim()} (${m[2].trim()})` });
+  for (const p of parsePre(t7)) {
+    if (covers(parseAreas(p.areas), region)) out.push({ kind: "pre", text: `${p.kind} (${p.when})` });
   }
   return out;
 }

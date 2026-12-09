@@ -49,11 +49,17 @@ async function ai(): Promise<Ai | null> {
   }
 }
 
+/** 마지막 번역 실패 이유 (/api/news?lang=..&debug=1 로 확인) */
+export let lastError = "";
+
 export async function translateNews(items: NewsItem[], lang: NewsLang): Promise<NewsItem[] | null> {
   if (!items.length) return items;
   const texts = items.map((i) => i.text);
   const run = await ai();
-  if (!run) return null;
+  if (!run) {
+    lastError = "AI 바인딩 없음";
+    return null;
+  }
   try {
     const out = await cachedJson(`news-tr-${lang}-${hash(texts.join("\n"))}`, 24 * 3600, async () => {
       const system =
@@ -78,6 +84,7 @@ export async function translateNews(items: NewsItem[], lang: NewsLang): Promise<
     return items.map((it, i) => ({ ...it, text: out[i], href: it.href === NEWS_LINKS.warning ? EN_LINKS.warning : EN_LINKS.forecast }));
   } catch (e) {
     console.error(e);
+    lastError = String(e).slice(0, 500);
     return null;
   }
 }

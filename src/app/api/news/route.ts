@@ -1,6 +1,6 @@
 import { fetchStatus } from "@/lib/warnings";
 import { buildNews, fetchLatestInfo, NEWS_LINKS, type NewsItem } from "@/lib/weatherNews";
-import { translateNews, type NewsLang } from "@/lib/newsTranslate";
+import { lastError, translateNews, type NewsLang } from "@/lib/newsTranslate";
 
 /** 메인 "날씨 속보" 띠. 모든 방문자가 같은 내용이라 Worker 메모리에 10분 둔다 */
 let memo: { at: number; items: Promise<NewsItem[]> } | null = null;
@@ -26,6 +26,7 @@ export async function GET(request: Request) {
     }
     const ko = await memo.items;
     const items = lang ? ((await translateNews(ko, lang)) ?? []) : ko;
+    if (lang && new URL(request.url).searchParams.get("debug") === "1") return Response.json({ items, error: lastError });
     return Response.json({ items }, { headers: { "Cache-Control": `public, max-age=${lang && !items.length ? 60 : 300}` } });
   } catch (e) {
     console.error(e);

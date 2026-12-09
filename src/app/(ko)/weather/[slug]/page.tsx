@@ -143,6 +143,8 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
     <div className="shell">
       <SiteHeader />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {/* 예보를 못 그린 판은 엣지 캐시에 넣지 않는다 (src/lib/edgePageCache.ts NO_FORECAST_MARK) */}
+      {!forecast && <div hidden data-forecast-missing="" />}
       <WeatherApp
         initialPlace={{ name: place.name, lat: place.lat, lon: place.lon, address: place.region, elevation: place.elevation, slug: place.slug }}
         initialForecast={forecast}

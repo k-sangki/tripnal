@@ -1117,6 +1117,14 @@ ins.ad-slot[data-ad-status="unfilled"] {
   font-size: 13px;
   color: var(--muted);
 }
+.seo-note {
+  margin: 10px 0 16px;
+}
+.seo-note a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .place-links {
   display: flex;
   flex-wrap: wrap;

@@ -15,6 +15,7 @@ import { isForeignLocale, type Locale } from "@/lib/i18n";
 import { shortName } from "@/lib/seo-foreign";
 import { DEALS, type DealLocale } from "@/data/korea-deals";
 import { dealArtUrl } from "./dealArt";
+import { DEAL_PHOTOS } from "./dealPhotos";
 import { dayVerdict, pickVerdictDate, signalWindow, stripEmoji, verdictDay, verdictShareTitle, type VerdictLevel } from "@/lib/verdict";
 
 /**
@@ -180,7 +181,8 @@ export async function GET(request: Request) {
   // 혜택 그림(?deal=id, 일본어·번체): 위에 혜택 이름·핵심, 아래에 그 도시 날씨 (X·Threads 링크 카드용, SK 요청 12/8)
   const deal = l === "ja" || l === "zh" ? DEALS.find((x) => x.id === sp.get("deal")) : undefined;
   const dealText = deal?.text[l as DealLocale];
-  const art = dealArtUrl(deal?.art);
+  const photo = deal && DEAL_PHOTOS[deal.id] ? { url: DEAL_PHOTOS[deal.id], credit: deal.photoCredit ?? "" } : undefined;
+  const art = photo ? undefined : dealArtUrl(deal?.art);
   const dealLabel = l === "ja" ? "韓国旅行のお得情報" : "韓國旅遊優惠";
   const narrow = days.length > 5;
 
@@ -193,14 +195,24 @@ export async function GET(request: Request) {
         // eslint-disable-next-line @next/next/no-img-element
         <img src={art} width={270} height={270} style={{ position: "absolute", right: 40, top: 110 }} alt="" />
       )}
-      <div style={{ position: "absolute", right: 56, top: 44, fontSize: 28, fontWeight: 700, opacity: 0.9 }}>tripnalc.com</div>
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "36px 56px 0", maxWidth: art ? 900 : W }}>
+      {photo && (
+        <div style={{ position: "absolute", right: 0, top: 0, width: 440, height: 416, display: "flex" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo.url} width={440} height={416} style={{ objectFit: "cover" }} alt="" />
+          <div style={{ position: "absolute", right: 10, bottom: 8, fontSize: 16, color: "#fff", background: "rgba(0,0,0,0.45)", padding: "2px 8px", borderRadius: 6 }}>
+            {photo.credit}
+          </div>
+        </div>
+      )}
+      {!photo && <div style={{ position: "absolute", right: 56, top: 44, fontSize: 28, fontWeight: 700, opacity: 0.9 }}>tripnalc.com</div>}
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "36px 56px 0", maxWidth: photo ? 760 : art ? 900 : W }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", fontSize: 28, fontWeight: 700, color: DARK, background: "#ffd43b", borderRadius: 14, padding: "6px 18px" }}>{dealLabel}</div>
+          {photo && <div style={{ fontSize: 24, fontWeight: 700, opacity: 0.9 }}>tripnalc.com</div>}
         </div>
-        <div style={{ fontSize: art ? 46 : 52, fontWeight: 700, marginTop: 28 }}>{dealText.title}</div>
-        <div style={{ fontSize: art ? 64 : 76, fontWeight: 700, color: "#ffd43b", marginTop: 8 }}>{dealText.og?.big ?? dealText.save}</div>
-        {dealText.og && <div style={{ fontSize: art ? 28 : 30, opacity: 0.92, marginTop: 10 }}>{dealText.og.small}</div>}
+        <div style={{ fontSize: photo ? 36 : art ? 46 : 52, fontWeight: 700, marginTop: photo ? 22 : 28, lineHeight: 1.25 }}>{dealText.title}</div>
+        <div style={{ fontSize: photo ? 48 : art ? 64 : 76, fontWeight: 700, color: "#ffd43b", marginTop: 8 }}>{dealText.og?.big ?? dealText.save}</div>
+        {dealText.og && <div style={{ fontSize: photo ? 24 : art ? 28 : 30, opacity: 0.92, marginTop: 10, lineHeight: 1.35 }}>{dealText.og.small}</div>}
       </div>
       <div style={{ display: "flex", flexDirection: "column", background: "#eef2f1", padding: "14px 36px 18px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24, color: "#334", padding: "0 6px 8px" }}>
@@ -244,7 +256,7 @@ export async function GET(request: Request) {
   // 그림에 들어가는 글자만 담아 폰트를 받는다 (숫자·기호는 미리 넣어 둔다)
   const t = TEXT[l];
   const weekdays = l === "ko" ? "일월화수목금토요" : l === "ja" ? "日月火水木金土" : l === "zh" ? "週日一二三四五六" : "SunMonTueWedThuFriSat";
-  const glyphs = [title, sub, slogan, dealText ? dealLabel + dealText.title + (dealText.og ? dealText.og.big + dealText.og.small : dealText.save) : "", t.empty, t.source, t.wind(10), "tripnalc.com", "0123456789/°-%mms", weekdays].join("");
+  const glyphs = [title, sub, slogan, dealText ? dealLabel + dealText.title + (photo?.credit ?? "") + (dealText.og ? dealText.og.big + dealText.og.small : dealText.save) : "", t.empty, t.source, t.wind(10), "tripnalc.com", "0123456789/°-%mms", weekdays].join("");
   try {
     const [regular, bold] = await Promise.all([loadFont(glyphs, 400, family), loadFont(glyphs, 700, family)]);
     return new ImageResponse(element, {

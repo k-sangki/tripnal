@@ -21,6 +21,8 @@ export type Deal = {
   weather?: string;
   /** 공유 그림 오른쪽 그림 (src/app/api/og/dealArt.ts) */
   art?: "xmas" | "plane";
+  /** 공유 그림 오른쪽 사진의 출처 (사진은 src/app/api/og/dealPhotos.ts, 있으면 art 대신) */
+  photoCredit?: string;
   source: { name: string; url: string; date?: string };
   checked: string;
   /** 언어별 글. 없는 언어 페이지엔 안 보임(예: 일본 출발 노선 세일은 ja만) */
@@ -108,6 +110,7 @@ export const DEALS: Deal[] = [
   },
   {
     id: "gwanghwamun-market-2026",
+    photoCredit: "写真：ソウル市",
     art: "xmas",
     start: "2026-12-11",
     end: "2027-01-10",

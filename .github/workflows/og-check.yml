@@ -1,22 +1,17 @@
 name: og-check
 on: push
-permissions: { contents: write }
 jobs:
   c:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - run: |
-          set +e; mkdir -p fetched
-          for u in "https://www.busan.go.kr/eng/ai-translated-press-releases/1766549" "https://www.busan.go.kr/eng/bsevents/1706453" "https://www.specialtimes.co.kr/news/articleView.html?idxno=492837"; do
-            a=$(echo "$u" | md5sum | cut -c1-6)
-            curl -sL -A "Mozilla/5.0" "$u" -o p.html || curl -sL --ciphers "DEFAULT@SECLEVEL=1" -A "Mozilla/5.0" "$u" -o p.html; echo "rc=$?"
-            echo "== $a $u $(wc -c < p.html)"; grep -o '<meta property="og:image"[^>]*>' p.html | head -2
-            grep -oiE '(https?:)?//?[^"'"'"' )]+\.(jpg|jpeg|png)|/comm/getImage[^"'"'"' ]+|/upload[^"'"'"' ]+\.(jpg|jpeg|png)' p.html | grep -v -i "logo\|icon\|banner\|sns\|btn\|common" | sort -u | head -8 | while read -r v; do
-              case "$v" in http*) w="$v";; //*) w="https:$v";; /*) w="$(echo "$u" | cut -d/ -f1-3)$v";; *) w="$v";; esac
-              f="fetched/${a}_$(basename "$w" | cut -c1-40 | tr -c 'A-Za-z0-9._-' _)"; curl -sL -A "Mozilla/5.0" "$w" -o "$f"; echo "$f | $w | $(wc -c < "$f")" >> fetched/list.txt
-            done
-          done
-          cat fetched/list.txt
-          git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add fetched && git commit -qm "temp: fetched images [skip ci]" && git push -q
+          set +e
+          u="https://tripnalc.com/ja/deals?d=gwangbok-tree-2026&v=1"
+          curl -s -A "Twitterbot/1.0" "$u" | grep -o '<meta[^>]*\(twitter:image\|og:title\|og:description\)[^>]*>'
+          img=$(curl -s -A "Twitterbot/1.0" "$u" | grep -o '<meta name="twitter:image" content="[^"]*"' | sed 's/.*content="//;s/"$//;s/&amp;/\&/g')
+          echo "IMG $img"; curl -s -o o.png -w "%{http_code} %{content_type} %{size_download}\n" "$img"; file o.png
+          curl -s -A "Twitterbot/1.0" -o /dev/null -w "zh %{http_code}\n" "https://tripnalc.com/zh/deals?d=gwangbok-tree-2026"
+          curl -s "https://tripnalc.com/api/forecast?lat=35.18&lon=129.075" | python3 -c "
+          import json,sys; d=json.load(sys.stdin)
+          print(d.get('generatedAt'))
+          for x in d['days'][:9]: print(x['date'], x.get('code'), x.get('tMax'), x.get('tMin'), x.get('precipSum'), x.get('precipProbMax'), x.get('windMax'))"

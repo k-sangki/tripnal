@@ -29,7 +29,7 @@ export function cacheTtl(pathname: string): number | null {
   if (pathname === "/api/forecast") return 15 * MIN;
   if (pathname === "/api/og" || pathname === "/og") return 3 * HOUR;
   if (pathname === "/api/warnings") return 5 * MIN;
-  if (["/sitemap.xml", "/sitemap-all.xml", "/robots.txt", "/rss.xml", "/llms.txt", "/manifest.webmanifest", "/ads.txt"].includes(pathname)) return 6 * HOUR;
+  if (["/sitemap.xml", "/sitemap-google.xml", "/robots.txt", "/rss.xml", "/llms.txt", "/manifest.webmanifest", "/ads.txt"].includes(pathname)) return 6 * HOUR;
   if (/^(\/(en|ja|zh))?\/(about|privacy|contact)$/.test(pathname)) return 24 * HOUR;
   // 한국 여행 혜택 (곧 시작·진행 중이 날짜로 바뀐다)
   if (/^\/(ja|zh)\/deals$/.test(pathname)) return HOUR;

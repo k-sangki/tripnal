@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
+import { GET as googleSitemap } from "@/app/sitemap-google.xml/route";
 import { MOUNTAIN_GUIDE } from "@/data/mountain-intro";
 import { OVERSEAS_GUIDE } from "@/data/overseas-guide";
 import { activeGolfRegions } from "@/lib/golf";
@@ -7,8 +8,8 @@ import { DESTINATIONS } from "@/lib/overseas";
 import { PLACES } from "@/lib/places";
 import { SITE_BASE, renderSitemapXml, sitemapPages, toSitemap } from "@/lib/sitemap";
 
-const all = toSitemap(sitemapPages());
-const google = sitemap();
+const all = sitemap();
+const google = toSitemap(sitemapPages().filter((p) => p.google));
 const googlePaths = new Set(google.map((e) => e.url.slice(SITE_BASE.length)));
 const allPaths = new Set(all.map((e) => e.url.slice(SITE_BASE.length)));
 
@@ -60,13 +61,19 @@ describe("구글용 사이트맵은 구글 색인 정책과 같다", () => {
   });
 });
 
-describe("전체 사이트맵(/sitemap-all.xml, 네이버·빙용)", () => {
+describe("전체 사이트맵(/sitemap.xml, 네이버·빙용)", () => {
   it("장소·해외 도시·골프 시·도를 모두 담는다", () => {
     expect(allPaths.has("/weather/unaksan")).toBe(true);
     expect(allPaths.has("/weather/jeoksangsan")).toBe(true);
     expect(PLACES.every((p) => allPaths.has(`/weather/${p.slug}`))).toBe(true);
     expect(DESTINATIONS.every((d) => allPaths.has(`/overseas/${d.slug}`))).toBe(true);
     expect(activeGolfRegions().every((r) => allPaths.has(`/golf/${r.slug}`))).toBe(true);
+  });
+
+  it("/sitemap-google.xml은 구글용 목록을 그대로 그린다", async () => {
+    const xml = await googleSitemap().text();
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(locs).toEqual(google.map((e) => e.url));
   });
 
   it("XML 모양", () => {

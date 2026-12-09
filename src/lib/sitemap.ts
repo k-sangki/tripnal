@@ -1,10 +1,9 @@
 /**
- * 사이트맵에 적을 주소 목록. 두 사이트맵이 같은 목록을 쓴다.
- * - /sitemap.xml (src/app/sitemap.ts): 구글용. 구글봇이 실제로 색인할 수 있는 주소만 (google: true).
- *   GSC·robots.txt에 등록된 주소라 구글이 이 파일을 읽는다.
- * - /sitemap-all.xml (src/app/sitemap-all.xml/route.ts): 네이버·빙·다음용 전체 목록.
- *   구글 전용 noindex 페이지(<meta name="googlebot" content="noindex">)도 다른 검색엔진에는 색인 대상이라 여기에 둔다.
- *   robots.txt에는 적지 않는다(구글이 robots.txt의 Sitemap 줄도 읽기 때문).
+ * 사이트맵에 적을 주소 목록. 두 사이트맵이 같은 목록을 쓴다 (2026-12-09 SK 결정).
+ * - /sitemap.xml (src/app/sitemap.ts): 전체 목록. 네이버·빙·다음에 등록된 주소라 그대로 둔다.
+ *   구글 전용 noindex 페이지(<meta name="googlebot" content="noindex">)도 다른 검색엔진에는 색인 대상이다.
+ * - /sitemap-google.xml (src/app/sitemap-google.xml/route.ts): 구글용. 구글봇이 실제로 색인할 수 있는 주소만 (google: true).
+ *   GSC에는 이것만 제출하고 robots.txt의 Sitemap 줄도 이것만 적는다(구글이 robots.txt의 Sitemap 줄도 읽기 때문).
  *
  * 구글 포함 여부는 각 페이지의 robots 메타와 같은 함수로 정한다 (src/lib/indexing.ts):
  * 장소 googleGraduated, 해외 도시 overseasGoogleIndexed, 골프 시·도 golfRegionGoogleIndexed.

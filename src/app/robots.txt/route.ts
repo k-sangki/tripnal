@@ -41,7 +41,8 @@ export function GET() {
     "Allow: /api/og",
     "Disallow: /api/",
     "",
-    `Sitemap: ${BASE}/sitemap.xml`,
+    // 구글은 robots.txt의 Sitemap 줄도 읽으므로 구글용만 적는다. 전체 /sitemap.xml은 네이버·빙 웹마스터 도구에 등록돼 있다
+    `Sitemap: ${BASE}/sitemap-google.xml`,
     "",
     DAUM,
     "",

@@ -1,0 +1,56 @@
+== https://www.kma.go.kr/neng/index.do
+200 https://www.kma.go.kr/neng/index.do
+<title>Home - Korea Meteorological Administration
+== https://www.kma.go.kr/neng/weather/warning.do
+200 https://www.kma.go.kr/neng/weather/warning.do
+<title>기상청 날씨누리 - Korea Meteorological Administration
+== https://www.kma.go.kr/neng/forecast/warning.do
+200 https://www.kma.go.kr/neng/forecast/warning.do
+<title>Current Severe Weather Status - Korea Meteorological Administration
+== https://www.weather.go.kr/w/eng/index.do
+200 https://www.weather.go.kr/w/eng/index.do
+<title>기상청 날씨누리
+== https://www.weather.go.kr/weather/warning/status_eng.jsp
+200 https://www.weather.go.kr/w/index.do
+<title>홈 - 기상청 날씨누리
+== neng links
+href="/neng/"
+href="/neng/earthquake/earthquake-information.do"
+href="/neng/earthquake/earthquake-korea.do"
+href="/neng/earthquake/earthquake-trends.do"
+href="/neng/earthquake/earthquake-worldwide.do"
+href="/neng/forecast/current-weather.do"
+href="/neng/forecast/el-la.do"
+href="/neng/forecast/el-la/el-la-forecast.do"
+href="/neng/forecast/el-la/el-la-monitoring.do"
+href="/neng/forecast/impact.do"
+href="/neng/forecast/long-range-forecast.do"
+href="/neng/forecast/long-range-forecast/1-month-outlook.do"
+href="/neng/forecast/long-range-forecast/3-month-outlook.do"
+href="/neng/forecast/mid-term-forecast.do"
+href="/neng/forecast/short-term.do"
+href="/neng/forecast/warning.do"
+href="/neng/image/chart.do"
+href="/neng/image/chart/analysis-chart.do"
+href="/neng/image/chart/forecast-chart.do"
+href="/neng/image/lgt-images.do"
+href="/neng/image/radar-images.do"
+href="/neng/image/sat-images.do"
+href="/neng/kma-introduction/brief-history.do"
+href="/neng/kma-introduction/greeting.do"
+href="/neng/kma-introduction/link.do"
+href="/neng/kma-introduction/location.do"
+href="/neng/kma-introduction/mission-vision.do"
+href="/neng/kma-introduction/organization.do"
+href="/neng/resources/css-2021/agc_style.css?ver=202607130900"
+href="/neng/resources/css-2021/basic.css?ver=202607130900"
+href="/neng/resources/css-2021/common-ui-mobile.css?ver=202607130900"
+href="/neng/resources/css-2021/common-ui-new-mobile.css?ver=202607130900"
+href="/neng/resources/css-2021/common-ui.css?ver=202607130900"
+href="/neng/resources/css-2021/ie.css?ver=202607130900"
+href="/neng/resources/css-2021/slick.css?ver=202607130900"
+href="/neng/resources/image/kma_icon_eng.jpg"
+href="/neng/resources/lib/kmap/legend.css?ver=202607130900"
+href="/neng/typhoon/typhoon-images.do"
+href="/neng/typhoon/typhoon-information.do"
+href="/neng/typhoon/typhoon-prediction.do"

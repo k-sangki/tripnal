@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
@@ -37,6 +38,15 @@ export function OverseasFinder({ month: m, sp }: { month: number; sp: URLSearchP
           시기가 겹치면 ⚠️로 표시했으니 항공편 결항 가능성을 꼭 확인하세요.
         </p>
         <p>도시를 누르면 그달 평년 기온·강수량과 옷차림, 날씨 주의할 점, 여행 준비 안내, 현지 시간 기준 실시간 16일 날씨를 볼 수 있어요.</p>
+        {/* 월별 페이지(/overseas/month/{m})로 가는 실제 링크. 위 달 칩은 거르기 버튼이라 검색 로봇이 따라갈 링크가 없었다 (2026-12-09) */}
+        <h2>월별 해외여행지</h2>
+        <nav className="place-links" aria-label="월별 해외여행지">
+          {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+            <Link key={n} href={`/overseas/month/${n}`} aria-current={n === m ? "page" : undefined}>
+              {n}월
+            </Link>
+          ))}
+        </nav>
       </section>
       <SiteFooter />
     </div>

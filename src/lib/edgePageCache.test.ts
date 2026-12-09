@@ -79,6 +79,16 @@ describe("엣지 캐시", () => {
       await withEdgeCache(new Request("https://tripnalc.com/api/og?slug=x"), ctx, "d1", async () => new Response("err", { status: 500 }));
       await Promise.all(pending);
       expect([...store.keys()].some((k) => k.includes("/api/og"))).toBe(false);
+      // 예보 없이 그린 HTML은 보관하지 않는다
+      const html = { headers: { "content-type": "text/html; charset=utf-8" } };
+      const miss = () => new Request("https://tripnalc.com/weather/busan", { headers: { "user-agent": CHROME } });
+      await withEdgeCache(miss(), ctx, "d1", async () => new Response('<div hidden data-forecast-missing=""></div>', html));
+      await Promise.all(pending);
+      expect([...store.keys()].some((k) => k.includes("/weather/busan"))).toBe(false);
+      // 예보가 있는 HTML은 보관한다
+      await withEdgeCache(miss(), ctx, "d1", async () => new Response("<table></table>", html));
+      await Promise.all(pending);
+      expect([...store.keys()].some((k) => k.includes("/weather/busan"))).toBe(true);
     } finally {
       delete (globalThis as { caches?: unknown }).caches;
     }

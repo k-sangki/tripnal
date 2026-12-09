@@ -7,10 +7,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir -p fetched
+          set +e; mkdir -p fetched
           for u in "https://www.busan.go.kr/eng/ai-translated-press-releases/1766549" "https://www.busan.go.kr/eng/bsevents/1706453" "https://www.specialtimes.co.kr/news/articleView.html?idxno=492837"; do
             a=$(echo "$u" | md5sum | cut -c1-6)
-            curl -sL -A "Mozilla/5.0" "$u" -o p.html
+            curl -sL -A "Mozilla/5.0" "$u" -o p.html || curl -sL --ciphers "DEFAULT@SECLEVEL=1" -A "Mozilla/5.0" "$u" -o p.html; echo "rc=$?"
             echo "== $a $u $(wc -c < p.html)"; grep -o '<meta property="og:image"[^>]*>' p.html | head -2
             grep -oiE '(https?:)?//?[^"'"'"' )]+\.(jpg|jpeg|png)|/comm/getImage[^"'"'"' ]+|/upload[^"'"'"' ]+\.(jpg|jpeg|png)' p.html | grep -v -i "logo\|icon\|banner\|sns\|btn\|common" | sort -u | head -8 | while read -r v; do
               case "$v" in http*) w="$v";; //*) w="https:$v";; /*) w="$(echo "$u" | cut -d/ -f1-3)$v";; *) w="$v";; esac

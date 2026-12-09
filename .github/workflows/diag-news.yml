@@ -14,12 +14,12 @@ jobs:
           K: ${{ secrets.KHOA_API_KEY }}
         run: |
           B=https://apis.data.go.kr/1360000/WthrWrnInfoService
-          F=$(date -u -d '-6 day' +%Y%m%d); T=$(date -u -d '+1 day' +%Y%m%d)
+          F=$(date -u -d '-4 day' +%Y%m%d); T=$(date -u -d '+1 day' +%Y%m%d)
           {
           echo "===== info 108 all"; curl -s -m 30 "$B/getWthrInfo?serviceKey=$K&dataType=JSON&numOfRows=60&pageNo=1&stnId=108&fromTmFc=$F&toTmFc=$T" > info.json; jq -r '.response.body.items.item[] | "#### \(.tmFc) \(.t1[0:1500])"' info.json | head -c 20000
-          echo "===== info no stn"; curl -s -m 30 "$B/getWthrInfo?serviceKey=$K&dataType=JSON&numOfRows=3&pageNo=1&fromTmFc=$F&toTmFc=$T" | head -c 500; echo
-          echo "===== brk list 30d"; curl -s -m 30 "$B/getWthrBrkNewsList?serviceKey=$K&dataType=JSON&numOfRows=10&pageNo=1&fromTmFc=$(date -u -d '-60 day' +%Y%m%d)&toTmFc=$T" | head -c 1500; echo
-          echo "===== links"; curl -s -m 20 -L https://www.weather.go.kr/w/special-report/overall.do | grep -o 'href="/w/[^"]*"' | sort -u | head -80
+          
+          
+          for p in special-report/list.do forecast/commentary.do forecast/notice.do hazard/heavysnow.do weather/warning/list.do; do echo "== $p"; curl -s -m 20 -L https://www.weather.go.kr/w/$p | grep -o "<title>[^<]*"; done
           } > diag-out.txt 2>&1
           git config user.name diag; git config user.email diag@users.noreply.github.com
           git add diag-out.txt; git commit -m "diag out"; git push

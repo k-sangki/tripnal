@@ -1,0 +1,15 @@
+# 임시 확인용 (병합 금지)
+name: verify-tmp
+on:
+  push:
+    branches: [claude/verify-rss-1796786759]
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sS -D - https://tripnalc.com/rss.xml -o rss.xml | grep -iE "^HTTP|content-type"
+          head -c 1500 rss.xml; echo; grep -c "<item>" rss.xml || true; grep -o "<item>" rss.xml | wc -l
+          python3 -c "import xml.dom.minidom as m;d=m.parse('rss.xml');print('items',len(d.getElementsByTagName('item')))"
+          curl -sS https://tripnalc.com/overseas | grep -o 'href="/overseas/month/[0-9]*"' | sort -u | wc -l
+          curl -sS -A "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)" -o /dev/null -w "philos %{http_code} %{time_total}\n" https://tripnalc.com/weather/philos-cc

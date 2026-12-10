@@ -4425,3 +4425,28 @@ button.cc-col.on {
 .capx-body .verdict-mark {
   display: none;
 }
+
+/* 예보를 못 받았을 때 안내 (빨간 오류 대신, 2026-12-10) */
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--amber-soft);
+  color: #7a5a00;
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 14px;
+}
+.notice button {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: #fff;
+  color: var(--pine);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}

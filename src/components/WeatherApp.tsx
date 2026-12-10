@@ -59,12 +59,19 @@ interface Props {
   nearby?: NearbyPlace[];
   /** false면 광고 자리를 두지 않는다 (검색에서 뺀 틀 페이지) */
   ads?: boolean;
+  /**
+   * 홈: 위치를 모를 때 보여 줄 서울 예보를 서버에서 미리 받아 HTML에 넣는다 (SK 2026-12-10, 구글 렌더링 대비).
+   * 브라우저에서는 지금처럼 마지막 장소 → 현재 위치 순으로 바꾼다.
+   */
+  defaultForecast?: Forecast | null;
 }
 
 /** 외국어 화면에서 고를 수 있는 활동 (화면 글자가 번역된 것만) */
 const FOREIGN_ACTS: LeisureId[] = ["travel", "hiking", "ski"];
 
 const FORECAST_FAIL = "날씨 정보를 가져오지 못했습니다.";
+/** 화면 안내 (오류 대신): 잠깐의 문제라 다시 시도하면 된다는 걸 알린다 */
+const FORECAST_FAIL_NOTE = "지금 예보를 잠시 불러오지 못했어요. 잠시 뒤 다시 불러와 주세요.";
 const FORECAST_STALE = "새 예보를 잠시 가져오지 못해 먼저 받은 예보를 보여 드려요.";
 class ForecastFail extends Error {}
 const placeKey = (p: { lat: number; lon: number }) => `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`;
@@ -82,7 +89,7 @@ function store(): Storage | null {
   }
 }
 
-export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, overseasOffset, nearby, ads = true }: Props) {
+export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, overseasOffset, nearby, ads = true, defaultForecast }: Props) {
   const router = useRouter();
   const { locale, units, setUnits } = useLocale();
   const t = useT();
@@ -99,12 +106,17 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   const [verdictDate, setVerdictDate] = useState(sharedDate);
   const [today] = useState(() => kstDate(new Date(), overseasOffset));
   const [nowHour] = useState(() => Number(kstHourKey(new Date(), overseasOffset).slice(11, 13)));
-  const [place, setPlace] = useState<AppPlace | null>(initialPlace);
+  // 서버에서 그린 기본(서울) 장소: 브라우저가 마지막 장소·현재 위치로 바꾸기 전까지는 주소창·저장소에 쓰지 않는다
+  const [serverDefault] = useState<AppPlace | null>(() => (!initialPlace && defaultForecast ? DEFAULT_PLACE : null));
+  const firstForecast = initialForecast ?? (serverDefault ? defaultForecast : null) ?? null;
+  const [place, setPlace] = useState<AppPlace | null>(initialPlace ?? serverDefault);
   const [leisureId, setLeisureId] = useState<LeisureId>(getLeisure(initialLeisure).id);
   const [period, setPeriod] = useState<Period>(() => clampPeriod(initialFrom, initialTo, today));
   const [interval, setIntervalChoice] = useState<Interval>(parseInterval(initialInterval));
-  const [forecast, setForecast] = useState<Forecast | null>(initialForecast ?? null);
-  const [loading, setLoading] = useState(!initialForecast);
+  const [forecast, setForecast] = useState<Forecast | null>(firstForecast);
+  const [loading, setLoading] = useState(!firstForecast);
+  // 예보를 못 받았을 때 "다시 불러오기"
+  const [retry, setRetry] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [capturing, setCapturing] = useState(false);
@@ -115,9 +127,9 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   const farPlace = useMemo(() => (initialPlace?.slug || overseas ? null : farCity(place?.lat, place?.lon)), [initialPlace?.slug, overseas, place?.lat, place?.lon]);
   const farOn = far != null && farPlace != null;
   const farWeeks = useFarWeeks(farPlace?.slug, farOn);
-  const skipFirstFetch = useRef(!!initialForecast);
+  const skipFirstFetch = useRef(!!firstForecast);
   // 지금 화면의 예보가 어느 곳 것인지 (불러오기가 실패했을 때 같은 곳이면 그대로 둔다)
-  const forecastFor = useRef<string | null>(initialForecast && initialPlace ? placeKey(initialPlace) : null);
+  const forecastFor = useRef<string | null>(firstForecast && (initialPlace ?? serverDefault) ? placeKey((initialPlace ?? serverDefault)!) : null);
 
   const leisure = getLeisure(leisureId);
 
@@ -179,9 +191,9 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 처음 진입: 위치가 없으면 마지막 장소 → 현재 위치 → 서울 순으로 정한다
+  // 처음 진입: 위치가 없으면(서버가 그린 기본 서울 포함) 마지막 장소 → 현재 위치 → 서울 순으로 정한다
   useEffect(() => {
-    if (place) return;
+    if (place && place !== serverDefault) return;
     // 외국어 메인은 정적 페이지라 공유 링크(?lat=&lon=&name=)를 브라우저에서 읽는다
     const sp = new URLSearchParams(window.location.search);
     const lat = Number(sp.get("lat"));
@@ -252,11 +264,11 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
         if (!ctrl.signal.aborted) setLoading(false);
       });
     return () => ctrl.abort();
-  }, [place]);
+  }, [place, retry]);
 
   // 주소창·저장소 동기화 (공유 링크가 같은 화면을 보여주도록)
   useEffect(() => {
-    if (!place) return;
+    if (!place || place === serverDefault) return;
     const q = new URLSearchParams();
     if (!place.slug) {
       q.set("lat", place.lat.toFixed(4));
@@ -270,7 +282,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
     if (verdictDate && /^\d{4}-\d{2}-\d{2}$/.test(verdictDate) && verdictDate >= today) q.set("vd", verdictDate);
     window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q}`);
     if (!place.slug) store()?.setItem(storeKey(locale), JSON.stringify({ place, leisure: leisureId }));
-  }, [place, leisureId, interval, period, verdictDate, today, locale]);
+  }, [place, serverDefault, leisureId, interval, period, verdictDate, today, locale]);
 
   const days = useMemo(() => (forecast ? forecast.days.filter((d) => inPeriod(d.date, period)) : []), [forecast, period]);
 
@@ -362,7 +374,17 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
             />
           )}
           {/* 서버 오류 글은 한국어라 외국어 화면에서는 같은 뜻의 번역으로 */}
-          {error && !farOn && <div className="error">{foreign ? t("날씨 정보를 가져오지 못했습니다.") : error}</div>}
+          {/* 예보를 못 받으면 빨간 오류 대신 안내 문구 + 다시 불러오기 (SK 2026-12-10). 아래 소개·링크는 그대로 */}
+          {error && !farOn && (
+            <div className="notice" role="status">
+              <span>{foreign ? t("날씨 정보를 가져오지 못했습니다.") : error === FORECAST_FAIL ? FORECAST_FAIL_NOTE : error}</span>
+              {place && (
+                <button type="button" onClick={() => setRetry((n) => n + 1)}>
+                  {t("다시 불러오기")}
+                </button>
+              )}
+            </div>
+          )}
           <section className="hero">
             <div className="hero-top">
               <span>

@@ -7,9 +7,12 @@ import { getLeisure } from "@/lib/leisure";
 import { getPlace } from "@/lib/places";
 import { clampPeriod, periodLabel } from "@/lib/period";
 import { kstDate } from "@/lib/time";
-import { isInKorea } from "@/lib/weather";
+import { getForecast, isInKorea } from "@/lib/weather";
 import { verdictShareTitle } from "@/lib/verdict";
 import { loadWeekend, weekendBest } from "@/lib/weekend";
+
+/** WeatherApp의 기본 장소(서울)와 같은 좌표 */
+const SEOUL = { lat: 37.5665, lon: 126.978 };
 
 function one(v: string | string[] | undefined) {
   return Array.isArray(v) ? v[0] : v;
@@ -120,12 +123,20 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     Number.isFinite(lat) && Number.isFinite(lon) && isInKorea(lat, lon) && one(sp.lat)
       ? { name: one(sp.name)?.slice(0, 40) || "선택한 위치", lat, lon }
       : null;
+  // 위치를 모를 때 보여 줄 서울 예보를 HTML에 미리 넣는다 (SK 2026-12-10: 구글 렌더링에서 빈 예보·JSON 오류 방지).
+  // 느리거나 실패하면 지금처럼 브라우저가 불러온다 (HTML 응답을 붙잡지 않게 3초까지만 기다림)
+  const defaultForecast = place
+    ? null
+    : await Promise.race([
+        getForecast(SEOUL.lat, SEOUL.lon).catch(() => null),
+        new Promise<null>((r) => setTimeout(() => r(null), 3000)),
+      ]);
 
   return (
     <div className="shell">
       <SiteHeader news />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD) }} />
-      <WeatherApp initialPlace={place} initialLeisure={one(sp.act)} initialFrom={one(sp.from)} initialTo={one(sp.to)} initialInterval={one(sp.int)} />
+      <WeatherApp initialPlace={place} defaultForecast={defaultForecast} initialLeisure={one(sp.act)} initialFrom={one(sp.from)} initialTo={one(sp.to)} initialInterval={one(sp.int)} />
       <section className="card seo-text" style={{ marginTop: 16 }}>
         <h2>놀러 갈 땐, 트립날씨: 캠핑날씨·여행날씨·이번주 날씨를 16일까지</h2>
         <p>

@@ -1,0 +1,32 @@
+# 임시 점검 (병합하지 않음): 배포 뒤 홈·robots.txt를 Googlebot UA로 받아 결과를 브랜치에 커밋
+name: diag-home
+on:
+  push:
+    branches: [claude/project-thread-k688jn]
+    paths: [.github/workflows/diag-home.yml]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          UA="Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+          {
+            echo "== robots.txt"; curl -s https://tripnalc.com/robots.txt | head -8
+            for i in 1 2 3; do
+              echo "== home try $i"
+              curl -s -A "$UA" -D /tmp/h -o /tmp/b -w "status=%{http_code} time=%{time_total}\n" "https://tripnalc.com/?_d=$RANDOM$i"
+              grep -i "x-robots\|cache\|content-type" /tmp/h
+              grep -o 'hero-name">[^<]*' /tmp/b | head -1
+              echo "ftab=$(grep -c 'class="ftab' /tmp/b) notice=$(grep -c 'class="notice' /tmp/b) error=$(grep -c 'class="error' /tmp/b)"
+              grep -o '<link rel="canonical"[^>]*>' /tmp/b | head -1
+              grep -o '<meta name="robots"[^>]*>\|<meta name="googlebot"[^>]*>' /tmp/b | head -2
+              grep -o 'href="/weather/odaesan-birobong"\|href="/guide/winter-fishing"\|href="/guide/forecast-models"' /tmp/b | sort -u
+            done
+            echo "== plain home"; curl -s -A "$UA" -o /tmp/b -w "status=%{http_code} time=%{time_total}\n" "https://tripnalc.com/"; grep -o 'hero-name">[^<]*' /tmp/b | head -1; echo "ftab=$(grep -c 'class="ftab' /tmp/b)"
+            echo "== api/forecast"; curl -s -A "$UA" -o /dev/null -w "status=%{http_code}\n" "https://tripnalc.com/api/forecast?lat=37.5665&lon=126.978"
+          } > diag-home.txt 2>&1
+          git config user.name "github-actions[bot]"; git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add diag-home.txt; git commit -m "diag" && git push

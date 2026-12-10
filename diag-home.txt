@@ -1,0 +1,48 @@
+== robots.txt
+User-Agent: *
+Allow: /
+Allow: /api/og
+Allow: /api/forecast
+Allow: /api/warnings
+Disallow: /api/
+
+User-Agent: OAI-SearchBot
+== home try 1
+status=200 time=1.577001
+content-type: text/html; charset=utf-8
+cache-control: private, no-cache, no-store, max-age=0, must-revalidate
+x-edge-cache: MISS
+hero-name">서울
+ftab=1 notice=0 error=0
+<link rel="canonical" href="https://tripnalc.com"/>
+href="/guide/forecast-models"
+href="/guide/winter-fishing"
+href="/weather/odaesan-birobong"
+== home try 2
+status=200 time=1.098737
+content-type: text/html; charset=utf-8
+cache-control: private, no-cache, no-store, max-age=0, must-revalidate
+x-edge-cache: MISS
+hero-name">서울
+ftab=1 notice=0 error=0
+<link rel="canonical" href="https://tripnalc.com"/>
+href="/guide/forecast-models"
+href="/guide/winter-fishing"
+href="/weather/odaesan-birobong"
+== home try 3
+status=200 time=0.772100
+content-type: text/html; charset=utf-8
+cache-control: private, no-cache, no-store, max-age=0, must-revalidate
+x-edge-cache: MISS
+hero-name">서울
+ftab=1 notice=0 error=0
+<link rel="canonical" href="https://tripnalc.com"/>
+href="/guide/forecast-models"
+href="/guide/winter-fishing"
+href="/weather/odaesan-birobong"
+== plain home
+status=200 time=0.383248
+hero-name">서울
+ftab=1
+== api/forecast
+status=200

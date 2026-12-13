@@ -1,21 +1,14 @@
 name: og-check
 on: push
-permissions: { contents: write }
 jobs:
   c:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - run: |
-          set +e; mkdir -p fetched
-          for u in "https://supple.kr/news/cmxfeviljcheqdgw09e59ql6l" "https://supple.kr/news/cmxfhdnrufwhjdgw02v6ox3ij" "https://zdnet.co.kr/view?no=20261209085157" "https://mediahub.seoul.go.kr/archives/2017343"; do
-            a=$(echo "$u" | md5sum | cut -c1-6)
-            curl -sL -A "Mozilla/5.0" "$u" -o p.html; echo "== $a $u $(wc -c < p.html)"
-            grep -o '<meta property="og:image"[^>]*>' p.html | head -2
-            grep -oiE 'https?://[^"'"'"' )]+\.(jpg|jpeg|png|webp)' p.html | grep -v -i "logo\|icon\|banner\|sns\|btn\|common\|thumb" | sort -u | head -6 | while read -r w; do
-              f="fetched/${a}_$(basename "$w" | cut -c1-40 | tr -c 'A-Za-z0-9._-' _)"; curl -sL -A "Mozilla/5.0" "$w" -o "$f"; echo "$f | $w | $(wc -c < "$f")" >> fetched/list.txt
-            done
-          done
-          cat fetched/list.txt
-          git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add fetched && git commit -qm "temp: fetched images [skip ci]" && git push -q
+          set +e
+          for id in subway-tag-off-penalty seven-eleven-kitty-xmas-2026; do for l in ja zh; do
+            u="https://tripnalc.com/$l/deals?d=$id"
+            h=$(curl -s -A "Twitterbot/1.0" "$u"); echo "$h" | grep -o '<meta property="og:title"[^>]*>'
+            img=$(echo "$h" | grep -o '<meta name="twitter:image" content="[^"]*"' | sed 's/.*content="//;s/"$//;s/&amp;/\&/g')
+            echo "IMG $img"; curl -s -o o.png -w "%{http_code} %{content_type} %{size_download}\n" "$img"
+          done; done

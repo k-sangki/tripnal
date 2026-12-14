@@ -8,7 +8,9 @@ import { WeatherApp } from "@/components/WeatherApp";
 import { localMonth } from "@/lib/climate";
 import { golfRegionOf } from "@/lib/golf";
 import { GOOGLE_ONLY_NOINDEX, googleGraduated } from "@/lib/indexing";
+import { buildGolfDetailReport, isEnhancedGolf, type NearbyForecastInput } from "@/lib/golfAnalysis";
 import { golfIntroRows } from "@/lib/golfIntro";
+import { GolfDetailAnalysis } from "@/components/GolfDetailAnalysis";
 import { MOUNTAIN_GUIDE, MOUNTAIN_INTRO } from "@/data/mountain-intro";
 import { PLACE_INTRO } from "@/data/place-intro";
 import { mountainClimateLine } from "@/lib/mountainClimate";
@@ -110,6 +112,25 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
   const golfRegion = golf ? golfRegionOf(place) : undefined;
   // 골프장 소개: 자료로 계산한 코스·날씨 특징 (src/lib/golfIntro.ts)
   const golfRows = golf ? golfIntroRows(place, kstDate()) : [];
+  // 대표 골프장 4곳(P1 PR 4): 시간대별 라운드 기상 분석 + 인근 골프장 실제 예보 비교 (1.5초 상한, 실패 시 본문만 표시)
+  let golfReport = null;
+  if (golf && forecast && isEnhancedGolf(place.slug)) {
+    const nearbyTargets = related.filter((r) => r.km <= 40).slice(0, 3);
+    const nearbyFetched = await Promise.all(
+      nearbyTargets.map(async ({ place: q, km }): Promise<NearbyForecastInput | null> => {
+        const nbFc = await Promise.race([
+          getForecast(q.lat, q.lon, q.elevation).catch(() => null),
+          new Promise<null>((r) => setTimeout(() => r(null), 1500)),
+        ]);
+        return nbFc ? { place: q, km, forecast: nbFc } : null;
+      }),
+    );
+    golfReport = buildGolfDetailReport(
+      place,
+      forecast,
+      nearbyFetched.filter((x): x is NearbyForecastInput => x != null),
+    );
+  }
   const crumbs = golf
     ? [
         { name: "전국 골프장 날씨", item: "https://tripnalc.com/golf" },
@@ -217,6 +238,8 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
           <p className="sum-note">자료: OpenStreetMap 지도, Copernicus 지형 고도, NASA POWER 평년값으로 계산한 값이에요.</p>
         </section>
       )}
+
+      {golfReport && <GolfDetailAnalysis name={place.name} report={golfReport} />}
 
       <section className="card seo-text" style={{ marginTop: intro || golfRows.length ? 12 : 16 }}>
         <h2>

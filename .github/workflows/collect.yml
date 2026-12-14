@@ -268,3 +268,6 @@ jobs:
       - name: 기온 보정값 (최근 14일 모델별 치우침)
         if: always()
         run: python collector/verify.py calib
+      - name: 예보 정확도 검증 집계 (최근 30일 발표 스냅샷 vs 관측)
+        if: always()
+        run: python collector/verify.py accuracy

@@ -26,9 +26,16 @@ import time
 import urllib.parse
 import urllib.request
 
-from botocore.exceptions import ClientError
+try:
+    from botocore.exceptions import ClientError
+except ImportError:  # pragma: no cover - 단위 테스트 환경에서 boto3 없이 계산 함수만 불러올 때
+    ClientError = Exception
 
-from upload import client
+
+def _r2_client():
+    from upload import client
+
+    return client()
 
 SITE = os.environ.get("SITE_URL", "https://tripnalc.com")
 BUCKET = os.environ.get("R2_BUCKET", "tripnal-data")
@@ -336,20 +343,246 @@ def archive_calib(s3, dry):
     )
 
 
+# 예보 정확도 검증 설정 (실제 발표 당시 스냅샷 verify/site vs 기상청 ASOS 관측 verify/obs)
+ACCURACY_DAYS = 30
+MIN_STATION_SAMPLES = 24
+MIN_BUCKET_SAMPLES = 15
+# 리드타임 구간(발표 시각 대비 목표 시각 경과 시간, 시)
+LEAD_BUCKETS = {
+    "d1": (12, 36),
+    "d3": (60, 84),
+    "d7": (156, 180),
+}
+PROB_BUCKETS = [
+    ("0-19", 0, 19),
+    ("20-39", 20, 39),
+    ("40-59", 40, 59),
+    ("60-79", 60, 79),
+    ("80-100", 80, 100),
+]
+
+
+def _prob_bucket_label(prob):
+    if prob is None:
+        return None
+    p = max(0.0, min(100.0, float(prob)))
+    for label, lo, hi in PROB_BUCKETS:
+        if lo <= p <= hi:
+            return label
+    return "80-100"
+
+
+def compute_accuracy_report(site_snapshots, obs_days, stations=None, now_kst=None, days=ACCURACY_DAYS):
+    """
+    발표 당시 예보 스냅샷(verify/site/*.json)과 실제 관측(verify/obs/*.json)을 대조해
+    1일·3일·7일 전 기온·풍속 오차와 강수확률 구간별 실제 강수 발생 비율을 집계한다.
+
+    - 발표 이후 갱신된 예보는 과거 예측값으로 사용하지 않는다 (각 스냅샷의 generated 시각 기준 리드타임으로 분류).
+    - 관측·예보 결측 칸은 집계에서 제외하며, 최소 표본 수(MIN_STATION_SAMPLES / MIN_BUCKET_SAMPLES) 미만이면 수치를 생략한다.
+    """
+    stations = stations if stations is not None else STATIONS
+    now_kst = now_kst or dt.datetime.now(KST).replace(tzinfo=None)
+    end_date = (now_kst.date() - dt.timedelta(days=1))
+    start_date = end_date - dt.timedelta(days=days - 1)
+    start_dt = dt.datetime.combine(start_date, dt.time(0, 0))
+    end_dt = dt.datetime.combine(end_date, dt.time(23, 59))
+
+    # obs[(sid, KST datetime)] = {temp, wind, precip}
+    obs = {}
+    for d in obs_days:
+        day_str = d.get("date")
+        if not day_str:
+            continue
+        for sid, hours in (d.get("stations") or {}).items():
+            for hh, v in hours.items():
+                try:
+                    t = dt.datetime.strptime(day_str + hh, "%Y%m%d%H")
+                except ValueError:
+                    continue
+                if start_dt <= t <= end_dt:
+                    obs[(str(sid), t)] = v
+
+    # 누적기: [abs_sum, signed_sum, n]
+    def empty_lead():
+        return {k: {"temp": [0.0, 0.0, 0], "wind": [0.0, 0.0, 0]} for k in LEAD_BUCKETS}
+
+    nat_lead = empty_lead()
+    st_lead = {}
+    nat_prob = {label: [0, 0] for label, _, _ in PROB_BUCKETS}  # [rain_hits, total]
+    st_prob = {}
+
+    for snap in site_snapshots:
+        gen_raw = snap.get("generated")
+        if not gen_raw:
+            continue
+        try:
+            gen_utc = dt.datetime.fromisoformat(gen_raw.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        gen_kst = (gen_utc.astimezone(KST) if gen_utc.tzinfo else gen_utc + dt.timedelta(hours=9)).replace(tzinfo=None)
+
+        for sid, sdata in (snap.get("stations") or {}).items():
+            sid = str(sid)
+            t0_raw = sdata.get("t0")
+            if not t0_raw:
+                continue
+            try:
+                t0 = dt.datetime.strptime(t0_raw[:13], "%Y-%m-%dT%H")
+            except ValueError:
+                continue
+            temps = sdata.get("temp") or []
+            winds = sdata.get("wind") or []
+            probs = sdata.get("prob") or []
+            n_slots = max(len(temps), len(winds), len(probs))
+            for idx in range(n_slots):
+                slot_t = t0 + dt.timedelta(hours=idx * 3)
+                if not (start_dt <= slot_t <= end_dt):
+                    continue
+                lead_h = (slot_t - gen_kst).total_seconds() / 3600.0
+                if lead_h < 0:
+                    continue
+                matched_lead = None
+                for lk, (lo_h, hi_h) in LEAD_BUCKETS.items():
+                    if lo_h <= lead_h < hi_h:
+                        matched_lead = lk
+                        break
+
+                o0 = obs.get((sid, slot_t))
+                if matched_lead and o0:
+                    ft = temps[idx] if idx < len(temps) else None
+                    ot = o0.get("temp")
+                    if ft is not None and ot is not None:
+                        diff = ft - ot
+                        for target in (nat_lead[matched_lead]["temp"], st_lead.setdefault(sid, empty_lead())[matched_lead]["temp"]):
+                            target[0] += abs(diff)
+                            target[1] += diff
+                            target[2] += 1
+                    fw = winds[idx] if idx < len(winds) else None
+                    ow = o0.get("wind")
+                    if fw is not None and ow is not None:
+                        diff = fw - ow
+                        for target in (nat_lead[matched_lead]["wind"], st_lead.setdefault(sid, empty_lead())[matched_lead]["wind"]):
+                            target[0] += abs(diff)
+                            target[1] += diff
+                            target[2] += 1
+
+                # 강수확률 검증: 1일 전(d1) 구간에서 3시간 관측이 모두 존재하는 경우만 실제 강수(>=0.1mm) 여부 집계
+                if matched_lead == "d1" and idx < len(probs) and probs[idx] is not None:
+                    h_obs = [obs.get((sid, slot_t + dt.timedelta(hours=dh))) for dh in range(3)]
+                    if all(x is not None and x.get("precip") is not None for x in h_obs):
+                        rained = sum(x["precip"] for x in h_obs) >= 0.1
+                        bl = _prob_bucket_label(probs[idx])
+                        if bl:
+                            nat_prob[bl][1] += 1
+                            if rained:
+                                nat_prob[bl][0] += 1
+                            sp = st_prob.setdefault(sid, {label: [0, 0] for label, _, _ in PROB_BUCKETS})
+                            sp[bl][1] += 1
+                            if rained:
+                                sp[bl][0] += 1
+
+    def finalize_lead(acc, min_n):
+        out = {}
+        for lk, metrics in acc.items():
+            t_abs, t_bias, t_n = metrics["temp"]
+            w_abs, w_bias, w_n = metrics["wind"]
+            entry = {}
+            if t_n >= min_n:
+                entry["tempMaeC"] = round(t_abs / t_n, 2)
+                entry["tempBiasC"] = round(t_bias / t_n, 2)
+                entry["tempSamples"] = t_n
+            if w_n >= min_n:
+                entry["windMaeMs"] = round(w_abs / w_n, 2)
+                entry["windBiasMs"] = round(w_bias / w_n, 2)
+                entry["windSamples"] = w_n
+            if entry:
+                out[lk] = entry
+        return out
+
+    def finalize_prob(acc, min_n):
+        out = []
+        for label, _, _ in PROB_BUCKETS:
+            hits, n = acc[label]
+            if n >= min_n:
+                out.append({"bucket": label, "rainRatePct": round((hits / n) * 100, 1), "samples": n})
+        return out
+
+    st_by_id = {str(s["id"]): s for s in stations}
+    station_reports = {}
+    for sid, lead_acc in st_lead.items():
+        leads = finalize_lead(lead_acc, MIN_STATION_SAMPLES)
+        if not leads:
+            continue
+        meta = st_by_id.get(sid)
+        if not meta:
+            continue
+        probs_out = finalize_prob(st_prob.get(sid, {label: [0, 0] for label, _, _ in PROB_BUCKETS}), MIN_BUCKET_SAMPLES)
+        station_reports[sid] = {
+            "id": meta["id"],
+            "name": meta["name"],
+            "lat": meta["lat"],
+            "lon": meta["lon"],
+            "elevation": meta["elevation"],
+            "leads": leads,
+            **({"precipCalibration": probs_out} if probs_out else {}),
+        }
+
+    return {
+        "generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
+        "periodStart": start_date.isoformat(),
+        "periodEnd": end_date.isoformat(),
+        "days": days,
+        "minStationSamples": MIN_STATION_SAMPLES,
+        "minBucketSamples": MIN_BUCKET_SAMPLES,
+        "source": "기상청 종관기상관측(ASOS) 시간자료 vs 트립날씨 발표 당시 예보 스냅샷(verify/site)",
+        "missingPolicy": "관측 또는 예보 결측 슬롯 제외, 3시간 강수 판정은 구간 내 3시간 관측이 모두 있을 때만 0.1mm 이상 기준으로 집계",
+        "overall": {
+            "leads": finalize_lead(nat_lead, MIN_STATION_SAMPLES),
+            "precipCalibration": finalize_prob(nat_prob, MIN_BUCKET_SAMPLES),
+        },
+        "stations": station_reports,
+    }
+
+
+def archive_accuracy(s3, dry, days=ACCURACY_DAYS):
+    now_kst = dt.datetime.now(KST).replace(tzinfo=None)
+    start_day = (now_kst.date() - dt.timedelta(days=days)).strftime("%Y%m%d")
+    oldest_snap = (now_kst - dt.timedelta(days=days + 8)).strftime("%Y%m%d%H")
+
+    obs_keys = [k for k in list_keys(s3, "verify/obs/") if k.rsplit("/", 1)[1][:8] >= start_day]
+    site_keys = [k for k in list_keys(s3, "verify/site/") if k.rsplit("/", 1)[1][:10] >= oldest_snap]
+    with cf.ThreadPoolExecutor(8) as ex:
+        obs_days = [d for d in ex.map(lambda k: get_json(s3, k), obs_keys) if d]
+        site_snaps = [d for d in ex.map(lambda k: get_json(s3, k), site_keys) if d]
+
+    report = compute_accuracy_report(site_snaps, obs_days, STATIONS, now_kst=now_kst, days=days)
+    print(
+        f"accuracy: snaps={len(site_snaps)} obs_days={len(obs_days)} stations={len(report['stations'])}",
+        flush=True,
+    )
+    if not report["overall"]["leads"]:
+        print("accuracy: 유효 표본 부족으로 저장하지 않음", flush=True)
+        return
+    put_json(s3, "verify/accuracy/latest.json", report, dry)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["forecast", "obs", "calib"])
+    ap.add_argument("what", choices=["forecast", "obs", "calib", "accuracy"])
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--days", type=int, default=ACCURACY_DAYS)
     a = ap.parse_args()
-    s3 = client()
+    s3 = _r2_client()
     if a.what == "forecast":
         for m in MODELS:
             archive_model(s3, m, a.dry_run)
         archive_site(s3, a.dry_run)
     elif a.what == "obs":
         archive_obs(s3, a.dry_run)
-    else:
+    elif a.what == "calib":
         archive_calib(s3, a.dry_run)
+    else:
+        archive_accuracy(s3, a.dry_run, days=a.days)
 
 
 if __name__ == "__main__":

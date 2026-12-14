@@ -13,6 +13,8 @@ import { golfIntroRows } from "@/lib/golfIntro";
 import { GolfDetailAnalysis } from "@/components/GolfDetailAnalysis";
 import { buildMountainDetailReport, isEnhancedMountain, type NearbyMountainForecastInput } from "@/lib/mountainAnalysis";
 import { MountainDetailAnalysis } from "@/components/MountainDetailAnalysis";
+import { AccuracySummaryCard } from "@/components/AccuracySummaryCard";
+import { accuracyForPlace, loadAccuracyArchive } from "@/lib/weather/accuracy";
 import { MOUNTAIN_GUIDE, MOUNTAIN_INTRO } from "@/data/mountain-intro";
 import { PLACE_INTRO } from "@/data/place-intro";
 import { mountainClimateLine } from "@/lib/mountainClimate";
@@ -152,6 +154,11 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
       nearbyFetched.filter((x): x is NearbyMountainForecastInput => x != null),
     );
   }
+  // 실측 검증 정확도(verify/accuracy/latest.json): 충분한 표본이 있는 관측소만 표시 (임의 수치 생성 없음)
+  const accuracyView =
+    golfReport || mountainReport
+      ? accuracyForPlace(await loadAccuracyArchive(), place.lat, place.lon, forecast?.elevation ?? place.elevation)
+      : null;
   const crumbs = golf
     ? [
         { name: "전국 골프장 날씨", item: "https://tripnalc.com/golf" },
@@ -263,6 +270,7 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
       )}
 
       {golfReport && <GolfDetailAnalysis name={place.name} report={golfReport} />}
+      {accuracyView && <AccuracySummaryCard view={accuracyView} />}
 
       <section className="card seo-text" style={{ marginTop: intro || golfRows.length ? 12 : 16 }}>
         <h2>

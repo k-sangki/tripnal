@@ -6,6 +6,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { TextPage } from "@/components/TextPage";
 import { GUIDES, getGuide, type GuideBlock } from "@/data/guides";
+import { hubLinksForGuide, relatedGuidesFor } from "@/lib/internalLinks";
 import { getPlace } from "@/lib/places";
 import { withFlags } from "@/components/Flag";
 
@@ -92,7 +93,10 @@ export default async function GuidePage({
       g.blocks.slice(0, i).filter((x) => "h" in x).length === 1,
   );
   const places = g.places.map((s) => getPlace(s)).filter((p) => p != null);
-  const others = GUIDES.filter((x) => x.slug !== g.slug);
+  const relatedGuides = relatedGuidesFor(g, 5);
+  const relatedSlugs = new Set([g.slug, ...relatedGuides.map((x) => x.slug)]);
+  const moreGuides = GUIDES.filter((x) => !relatedSlugs.has(x.slug));
+  const hubLinks = hubLinksForGuide(g);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -171,6 +175,21 @@ export default async function GuidePage({
           </ul>
         </>
       )}
+      {hubLinks.length > 0 && (
+        <>
+          <h2>바로 확인하기</h2>
+          <ul>
+            {hubLinks.map((h) => (
+              <li key={h.href}>
+                <Link href={h.href}>
+                  <b>{h.label}</b>
+                </Link>
+                {h.note ? ` — ${h.note}` : ""}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {places.length > 0 && (
         <>
           <h2>이 글에 나온 곳 날씨</h2>
@@ -183,15 +202,30 @@ export default async function GuidePage({
           </nav>
         </>
       )}
-      <AdSlot slot={AD_SLOTS.bottom} />
-      <h2>다른 가이드</h2>
+      <h2>함께 읽으면 좋은 가이드</h2>
       <ul>
-        {others.map((x) => (
+        {relatedGuides.map((x) => (
           <li key={x.slug}>
             <Link href={`/guide/${x.slug}`}>{x.h1}</Link>
           </li>
         ))}
       </ul>
+      <AdSlot slot={AD_SLOTS.bottom} />
+      <p>
+        <Link href="/guide">날씨 가이드 전체 목록 보기 ({GUIDES.length}편) →</Link>
+      </p>
+      {moreGuides.length > 0 && (
+        <details className="mg-more">
+          <summary>다른 날씨 가이드 모두 보기 ({moreGuides.length}편)</summary>
+          <ul>
+            {moreGuides.map((x) => (
+              <li key={x.slug}>
+                <Link href={`/guide/${x.slug}`}>{x.h1}</Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </TextPage>
   );
 }

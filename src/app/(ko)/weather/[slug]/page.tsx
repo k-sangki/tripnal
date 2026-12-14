@@ -20,7 +20,7 @@ import { mountainMonths } from "@/lib/mountainMonths";
 import MountainGuideCard from "@/components/MountainGuideCard";
 
 const kstMonth = () => new Date(Date.now() + 9 * 3600_000).getUTCMonth() + 1;
-import { guidesFor } from "@/data/guides";
+import { placeContextGuides } from "@/lib/internalLinks";
 import { hasForeignPage } from "@/data/places-i18n";
 import { languageAlternates } from "@/lib/i18n";
 import { krNormals, krYears, monthCityFor } from "@/lib/korea-month";
@@ -286,17 +286,15 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
           {place.name}({place.region})의 날씨를 오늘부터 최대 16일까지 3시간 간격으로 보여드립니다. 기간을 직접 고르면 1박 2일, 2박 3일처럼 원하는
           날짜만 볼 수 있고, 캡처 버튼으로 이미지를 저장해 일행과 공유할 수 있습니다.
         </p>
-        {!golf && (
-          <p className="guide-link">
-            📖{" "}
-            {guidesFor(place.leisure).map((g, i) => (
-              <span key={g.slug}>
-                {i > 0 && " · "}
-                <Link href={`/guide/${g.slug}`}>{g.h1} →</Link>
-              </span>
-            ))}
-          </p>
-        )}
+        <p className="guide-link">
+          📖{" "}
+          {placeContextGuides(place).map((g, i) => (
+            <span key={g.slug}>
+              {i > 0 && " · "}
+              <Link href={`/guide/${g.slug}`}>{g.h1} →</Link>
+            </span>
+          ))}
+        </p>
       </section>
 
       {monthCity && (
@@ -326,8 +324,13 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
               </Link>
             ))}
             {golf && (
-              <Link href={golfRegion ? `/golf/${golfRegion.slug}` : "/golf"}>{golfRegion ? `${golfRegion.name} 골프장 날씨 전체` : "전국 골프장 날씨"}</Link>
+              <>
+                {golfRegion && <Link href={`/golf/${golfRegion.slug}`}>{golfRegion.name} 골프장 날씨 전체</Link>}
+                <Link href="/golf">전국 골프장 날씨</Link>
+              </>
             )}
+            {place.leisure === "hiking" && <Link href="/weather">전국 등산·장소별 날씨</Link>}
+            {place.leisure === "fishing" && <Link href="/tide">전국 물때표·바다날씨</Link>}
           </nav>
         </section>
       )}

@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { ADSENSE, RootDocument, SITE_VIEWPORT } from "@/components/RootDocument";
+import { HOME_TITLE } from "@/lib/brand";
 import "../globals.css";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tripnalc.com";
-const DESCRIPTION = "놀러 갈 땐, 트립날씨. 캠핑날씨·여행날씨·등산·낚시 물때표까지, 이번주 날씨와 주말 날씨를 3시간 간격으로. 비·바람·돌풍을 한눈에 보고 캡처해 공유하세요.";
+const DESCRIPTION = "놀러 갈 땐, 트립날씨. 여행지 날씨와 옷차림, 월별 날씨, 3시간 간격 최대 16일 예보까지. 캠핑·등산·낚시 물때표도 비·바람을 한눈에 보고 캡처해 공유하세요.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    // 사이트 이름(트립날씨)은 구글이 제목 위에 따로 보여 주므로 제목 앞에 반복하지 않는다 (SK 2026-11-02)
-    default: "캠핑·등산·낚시·여행 이번주 날씨, 놀러 가도 되는 날 3초 컷",
+    // 홈 제목은 SK가 2026-12-14 직접 정함 (브랜드를 앞에 두고 "16일"도 씀, 다른 페이지 규칙은 그대로)
+    default: HOME_TITLE,
     // 검색 결과 위에 사이트 이름(트립날씨)이 따로 나오니 제목 뒤에 붙이지 않는다
     template: "%s",
   },
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   applicationName: "트립날씨",
   keywords: ["트립날씨", "tripnalc", "캠핑날씨", "캠핑 날씨", "여행날씨", "이번주 날씨", "주말 날씨", "등산 날씨", "낚시 날씨", "물때표", "바다 날씨"],
-  openGraph: { type: "website", siteName: "트립날씨", locale: "ko_KR", description: DESCRIPTION },
+  openGraph: { type: "website", siteName: "트립날씨", locale: "ko_KR", title: HOME_TITLE, description: DESCRIPTION },
   formatDetection: { telephone: false },
   // 사이트 소유 확인용 (애드센스, 네이버 서치어드바이저)
   other: {

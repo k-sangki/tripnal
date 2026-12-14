@@ -50,6 +50,25 @@ function blocks(file, text) {
     else for (const [k, v] of Object.entries(data ?? {})) add(k, JSON.stringify(v));
     return out;
   }
+  // 대표 골프장·산 상세 분석 모듈: 실험 대상 슬러그만 추출해 대조군 날짜는 건드리지 않는다
+  if (file === "src/lib/golfAnalysis.ts") {
+    const m = text.match(/ENHANCED_GOLF_SLUGS[^=]*=\s*new Set\(\[([\s\S]*?)\]\)/);
+    if (m) {
+      for (const s of m[1].matchAll(/"([a-z0-9-]+)"/g)) {
+        if (known.has(s[1])) add(s[1], text);
+      }
+    }
+    return out;
+  }
+  if (file === "src/lib/mountainAnalysis.ts") {
+    const m = text.match(/ENHANCED_MOUNTAIN_SPECS[^=]*=\s*\{([\s\S]*?)\n\};/);
+    if (m) {
+      for (const s of m[1].matchAll(/^\s{2}"([a-z0-9-]+)"\s*:\s*\{/gm)) {
+        if (known.has(s[1])) add(s[1], text);
+      }
+    }
+    return out;
+  }
   // TS 자료: `  "slug": {` · `  slug: {` · `slug: "slug"`가 나오는 줄부터 다음 항목 전까지
   let cur = null;
   for (const line of text.split("\n")) {
@@ -97,6 +116,8 @@ const placeFiles = [
   "src/data/mountain-climate.json",
   "src/data/golf-facts.json",
   "src/data/climate-kr.json",
+  "src/lib/golfAnalysis.ts",
+  "src/lib/mountainAnalysis.ts",
 ];
 const overseasFiles = ["src/data/overseas.json", "src/data/overseas-intro.json", "src/data/climate.json", "src/data/overseas-guide.ts"];
 const perKey = (files) => {

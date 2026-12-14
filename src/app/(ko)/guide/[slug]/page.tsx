@@ -101,6 +101,7 @@ export default async function GuidePage({
         headline: g.h1,
         description: g.description,
         datePublished: g.date,
+        ...(g.updated ? { dateModified: g.updated } : {}),
         inLanguage: "ko",
         author: {
           "@type": "Organization",
@@ -146,8 +147,8 @@ export default async function GuidePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <p className="muted">
-        <Link href="/guide">날씨 가이드</Link> · {g.date.replaceAll("-", ".")} ·
-        트립날씨
+        <Link href="/guide">날씨 가이드</Link> · 작성 {g.date.replaceAll("-", ".")}
+        {g.updated ? ` · 수정 ${g.updated.replaceAll("-", ".")}` : ""} · 트립날씨
       </p>
       {g.blocks.map((b, i) => (
         <Fragment key={i}>
@@ -155,6 +156,21 @@ export default async function GuidePage({
           <Block b={b} />
         </Fragment>
       ))}
+      {g.sources && g.sources.length > 0 && (
+        <>
+          <h2>참고 자료 및 공식 출처</h2>
+          <ul>
+            {g.sources.map((s) => (
+              <li key={s.url}>
+                <a href={s.url} target="_blank" rel="noopener noreferrer">
+                  {s.name}
+                </a>
+                {s.note ? ` — ${s.note}` : ""}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {places.length > 0 && (
         <>
           <h2>이 글에 나온 곳 날씨</h2>

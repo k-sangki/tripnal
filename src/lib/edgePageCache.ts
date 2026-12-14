@@ -50,7 +50,9 @@ export async function cacheKey(request: Request, deployId: string): Promise<Requ
   const url = new URL(request.url);
   const params = [...url.searchParams].filter(([k]) => !IGNORED_PARAMS.test(k)).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   const q = new URLSearchParams(params);
-  const bot = getBotType(request.headers.get("user-agent") ?? "");
+  const ua = request.headers.get("user-agent") ?? "";
+  // next.config.ts htmlLimitedBots에 포함된 Daum·NaverBot도 HTML 봇 캐시 키로 분리한다
+  const bot = getBotType(ua) ?? (/Daum|NaverBot/i.test(ua) ? "html" : undefined);
   if (bot) q.set("__bot", bot);
   const vary = VARY_HEADERS.map((h) => request.headers.get(h) ?? "").join("\n");
   if (vary.trim()) {
@@ -66,10 +68,16 @@ export function cacheable(res: Response): boolean {
 }
 
 /**
- * 예보 계산이 실패해 예보 표 없이 그려진 페이지 표시 (장소·골프 시·도 페이지가 넣는다).
+ * 예보 계산이 실패해 예보 표 없이 그려진 페이지 표시 (장소·골프 시·도·홈 페이지가 넣는다).
  * 이런 판을 15분~1시간 보관하면 그동안 오는 검색 로봇이 표 없는 페이지를 받으므로 보관하지 않는다 (2026-12-09).
  */
 export const NO_FORECAST_MARK = "data-forecast-missing";
+
+/**
+ * 최신 예보 대신 최근 정상 예보(폴백)로 그린 페이지 표시.
+ * 최신 자료가 복구되는 즉시 새 예보를 서빙할 수 있도록 정상 HTML 엣지 캐시에 저장하지 않는다.
+ */
+export const STALE_FORECAST_MARK = "data-forecast-stale";
 
 /** 보관하기 전에 본문을 볼 응답인지 (HTML만) */
 export function isHtml(res: Response): boolean {
@@ -147,7 +155,7 @@ export async function withEdgeCache(
     (async () => {
       if (!isHtml(res)) return cache.put(key, toStored(new Response(forCache, res), ttl));
       const html = await new Response(forCache).text();
-      if (html.includes(NO_FORECAST_MARK)) return;
+      if (html.includes(NO_FORECAST_MARK) || html.includes(STALE_FORECAST_MARK)) return;
       return cache.put(key, toStored(new Response(html, res), ttl));
     })(),
   );

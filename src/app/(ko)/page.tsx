@@ -7,7 +7,7 @@ import { getLeisure } from "@/lib/leisure";
 import { getPlace } from "@/lib/places";
 import { clampPeriod, periodLabel } from "@/lib/period";
 import { kstDate } from "@/lib/time";
-import { getForecast, isInKorea } from "@/lib/weather";
+import { getForecast, isInKorea, logForecastStatus } from "@/lib/weather";
 import { verdictShareTitle } from "@/lib/verdict";
 import { loadWeekend, weekendBest } from "@/lib/weekend";
 
@@ -125,17 +125,32 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       : null;
   // 위치를 모를 때 보여 줄 서울 예보를 HTML에 미리 넣는다 (SK 2026-12-10: 구글 렌더링에서 빈 예보·JSON 오류 방지).
   // 느리거나 실패하면 지금처럼 브라우저가 불러온다 (HTML 응답을 붙잡지 않게 3초까지만 기다림)
+  let defaultForecastError: unknown;
   const defaultForecast = place
     ? null
     : await Promise.race([
-        getForecast(SEOUL.lat, SEOUL.lon).catch(() => null),
-        new Promise<null>((r) => setTimeout(() => r(null), 3000)),
+        getForecast(SEOUL.lat, SEOUL.lon).catch((e) => {
+          defaultForecastError = e;
+          return null;
+        }),
+        new Promise<null>((r) =>
+          setTimeout(() => {
+            defaultForecastError = new Error("home defaultForecast timeout(3s)");
+            r(null);
+          }, 3000),
+        ),
       ]);
+  if (!place) {
+    logForecastStatus({ route: "/", slug: "seoul-default", forecast: defaultForecast, error: defaultForecastError });
+  }
 
   return (
     <div className="shell">
       <SiteHeader news />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD) }} />
+      {/* 홈 기본 서울 예보가 누락·지연 폴백이면 엣지 캐시에 장기 보관하지 않는다 (edgePageCache.ts) */}
+      {!place && !defaultForecast && <div hidden data-forecast-missing="" />}
+      {!place && defaultForecast?.stale && <div hidden data-forecast-stale="" />}
       <WeatherApp initialPlace={place} defaultForecast={defaultForecast} initialLeisure={one(sp.act)} initialFrom={one(sp.from)} initialTo={one(sp.to)} initialInterval={one(sp.int)} />
       <section className="card seo-text" style={{ marginTop: 16 }}>
         <h2>놀러 갈 땐, 트립날씨: 캠핑날씨·여행날씨·이번주 날씨를 16일까지</h2>

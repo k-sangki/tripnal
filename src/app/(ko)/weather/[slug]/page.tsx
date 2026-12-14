@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { MonthCards } from "@/components/CityClimate";
 import { WeatherApp } from "@/components/WeatherApp";
@@ -24,11 +25,22 @@ import { getPlace, nearbyPlaces } from "@/lib/places";
 import { placeLiveDescription, placeSchemaType, placeSummaryRows, placeTitle, topic } from "@/lib/seo";
 import { KST_OFFSET_MIN, kstDate } from "@/lib/time";
 import { verdictShareTitle } from "@/lib/verdict";
-import { getForecast } from "@/lib/weather";
+import { getForecast, logForecastStatus } from "@/lib/weather";
 import type { Forecast } from "@/lib/weather/types";
 
 /** 요청마다 그린다. 그린 페이지는 worker.ts가 엣지 캐시에 15분, 계산한 예보는 원자료 판이 바뀔 때까지 보관한다. */
 export const dynamic = "force-dynamic";
+
+/** 같은 요청의 generateMetadata와 본문이 예보를 두 번 계산하지 않도록 요청 단위로 묶는다 */
+const loadPlaceForecast = cache(
+  async (lat: number, lon: number, elevation?: number): Promise<{ forecast: Forecast | null; error?: unknown }> => {
+    try {
+      return { forecast: await getForecast(lat, lon, elevation) };
+    } catch (error) {
+      return { forecast: null, error };
+    }
+  },
+);
 
 /** 미리보기 이미지 주소. 공유 링크에 붙은 레저·기간을 그대로 넘긴다 */
 function ogImage(slug: string, sp: Record<string, string | string[] | undefined>) {
@@ -44,8 +56,8 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/wea
   const place = getPlace((await params).slug);
   if (!place) return {};
   const title = placeTitle(place);
-  // 본문과 같은 예보 (getForecast가 캐시하므로 두 번 계산하지 않는다)
-  const forecast = await getForecast(place.lat, place.lon, place.elevation).catch(() => null);
+  // 본문과 같은 예보 (요청 단위 cache로 한 번만 계산)
+  const { forecast } = await loadPlaceForecast(place.lat, place.lon, place.elevation);
   const description = placeLiveDescription(place, forecast);
   const url = `/weather/${place.slug}`;
   const sp = await searchParams;
@@ -78,12 +90,8 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
   const place = getPlace((await params).slug);
   if (!place) notFound();
 
-  let forecast: Forecast | null = null;
-  try {
-    forecast = await getForecast(place.lat, place.lon, place.elevation);
-  } catch (e) {
-    console.error(e);
-  }
+  const { forecast, error: forecastError } = await loadPlaceForecast(place.lat, place.lon, place.elevation);
+  logForecastStatus({ route: "/weather/[slug]", slug: place.slug, forecast, error: forecastError });
 
   const leisure = getLeisure(place.leisure);
   // 장소마다 다른 소개 (같은 틀 페이지로 보이지 않게)
@@ -143,8 +151,9 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
     <div className="shell">
       <SiteHeader />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      {/* 예보를 못 그린 판은 엣지 캐시에 넣지 않는다 (src/lib/edgePageCache.ts NO_FORECAST_MARK) */}
+      {/* 예보를 못 그린 판이나 최근 정상 폴백 판은 정상 엣지 캐시에 넣지 않는다 (src/lib/edgePageCache.ts) */}
       {!forecast && <div hidden data-forecast-missing="" />}
+      {forecast?.stale && <div hidden data-forecast-stale="" />}
       <WeatherApp
         initialPlace={{ name: place.name, lat: place.lat, lon: place.lon, address: place.region, elevation: place.elevation, slug: place.slug }}
         initialForecast={forecast}

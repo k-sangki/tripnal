@@ -1,21 +1,10 @@
 name: og-check
 on: push
-permissions: { contents: write }
 jobs:
   c:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - run: |
-          set +e; mkdir -p fetched
-          for u in "https://mediahub.seoul.go.kr/archives/2017175" "https://www.specialtimes.co.kr/news/articleView.html?idxno=494352"; do
-            a=$(echo "$u" | md5sum | cut -c1-6)
-            curl -sL -A "Mozilla/5.0" "$u" -o p.html; echo "== $a $u $(wc -c < p.html)"
-            grep -oE '(figcaption|class="caption)[^<]*<?[^<]{0,120}' p.html | head -5
-            grep -oiE 'https?://[^"'"'"' )]+\.(jpg|jpeg|png)' p.html | grep -v -i "logo\|icon\|banner\|sns\|btn\|common\|thumbnail\|opentype" | sort -u | head -8 | while read -r w; do
-              f="fetched/${a}_$(basename "$w" | cut -c1-40 | tr -c 'A-Za-z0-9._-' _)"; curl -sL -A "Mozilla/5.0" "$w" -o "$f"; echo "$f | $w | $(wc -c < "$f")" >> fetched/list.txt
-            done
+          for u in https://japanese.visitseoul.net/walking-tour https://chinese.visitseoul.net/walking-tour https://english.visitseoul.net/walking-tour https://korean.visitseoul.net/walking-tour https://japanese.visitseoul.net https://www.khan.co.kr/en/article/202612101132027; do
+            curl -s -L -A "Mozilla/5.0" -o p.html -w "$u %{http_code} %{url_effective} %{size_download}\n" "$u"; grep -o '<title>[^<]*' p.html | head -1
           done
-          cat fetched/list.txt
-          git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add fetched && git commit -qm "temp: fetched images [skip ci]" && git push -q

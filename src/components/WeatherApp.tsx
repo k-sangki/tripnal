@@ -545,21 +545,17 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
         </div>
       </main>
 
-      {(forecast || (farOn && farWeeks)) && !capturing && (
-        // 오른손으로 누르기 쉽게 캡처를 오른쪽에 둔다
+      {!capturing && (
+        // 오른손으로 누르기 쉽게 캡처를 오른쪽에, 앱 설치를 왼쪽에 둔다 (한·영·일·중 공통)
         <div className="fab-bar fab-corner">
-          {!foreign && <InstallButton variant="fab" />}
-          <button className="fab" onClick={() => setCapturing(true)} aria-label={t("캡처해서 공유")}>
-            <i className="logo-dot" aria-hidden />
-            {foreign ? (
-              t("캡처해서 공유")
-            ) : (
-              <>
-                <span className="fab-short">캡처</span>
-                <span className="fab-long">캡처해서 공유</span>
-              </>
-            )}
-          </button>
+          <InstallButton variant="fab" />
+          {(forecast || (farOn && farWeeks)) && (
+            <button className="fab" onClick={() => setCapturing(true)} aria-label={t("캡처해서 공유")}>
+              <i className="logo-dot" aria-hidden />
+              <span className="fab-short">{t("캡처")}</span>
+              <span className="fab-long">{t("캡처해서 공유")}</span>
+            </button>
+          )}
         </div>
       )}
       {capturing && farOn && place && (

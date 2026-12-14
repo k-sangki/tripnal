@@ -3,11 +3,12 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { CapturePicker, scanCapItems } from "./CapturePicker";
+import { InstallButton } from "./InstallButton";
 import { LocaleProvider, useT } from "./LocaleContext";
 import type { Locale } from "@/lib/i18n";
 
 /**
- * 모든 페이지의 "캡처해서 공유" 버튼 (SK 2026-12-08).
+ * 모든 페이지의 "앱 설치" + "캡처해서 공유" 버튼 (SK 2026-12-08 / 설치 버튼 전체 페이지 확대 2026-12-14).
  * 예보·물때·월별 날씨처럼 전용 캡처 틀이 있는 화면은 그 화면이 버튼을 직접 띄우므로(useCaptureOwner) 여기서는 숨긴다.
  */
 let owners = 0;
@@ -42,22 +43,26 @@ function Fab() {
   const [has, setHas] = useState(false);
   const [open, setOpen] = useState(false);
 
-  // 찍을 카드가 있는 페이지에서만 보인다 (페이지를 옮기면 다시 센다)
+  // 찍을 카드가 있는 페이지에서만 캡처 버튼을 보인다 (페이지를 옮기면 다시 센다)
   useEffect(() => {
     const id = setTimeout(() => setHas(scanCapItems().length > 0), 400);
     return () => clearTimeout(id);
   }, [pathname]);
 
-  if (owned || !has || TEXT_ONLY.test(pathname ?? "")) return null;
+  if (owned) return null;
+  const canCapture = has && !TEXT_ONLY.test(pathname ?? "");
   return (
     <>
       {!open && (
         <div className="fab-bar fab-corner">
-          <button className="fab" onClick={() => setOpen(true)} aria-label={t("캡처해서 공유")}>
-            <i className="logo-dot" aria-hidden />
-            <span className="fab-short">{t("캡처")}</span>
-            <span className="fab-long">{t("캡처해서 공유")}</span>
-          </button>
+          <InstallButton variant="fab" />
+          {canCapture && (
+            <button className="fab" onClick={() => setOpen(true)} aria-label={t("캡처해서 공유")}>
+              <i className="logo-dot" aria-hidden />
+              <span className="fab-short">{t("캡처")}</span>
+              <span className="fab-long">{t("캡처해서 공유")}</span>
+            </button>
+          )}
         </div>
       )}
       {open && <CapturePicker onClose={() => setOpen(false)} />}

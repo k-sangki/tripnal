@@ -234,4 +234,9 @@ export const WORDS: Record<string, { en: string; ja: string; zh: string }> = {
   "활동 선택": { en: "Activity", ja: "目的", zh: "活動" },
   "서울": { en: "Seoul", ja: "ソウル", zh: "首爾" },
   "서울특별시": { en: "Seoul, South Korea", ja: "韓国・ソウル特別市", zh: "韓國・首爾特別市" },
+  "최신 예보를 잠시 불러오지 못해 최근 정상 예보를 보여드리고 있어요.": {
+    en: "Couldn't load the latest forecast; showing the most recent valid forecast.",
+    ja: "最新の予報を取得できなかったため、直近の正常な予報を表示しています。",
+    zh: "暫時無法載入最新預報，目前顯示最近一次正常的預報資料。",
+  },
 };

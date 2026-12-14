@@ -6,7 +6,7 @@ import { GolfCards } from "@/components/GolfFinder";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { activeGolfRegions, centerOf, coursesIn, getGolfRegion } from "@/lib/golf";
 import { placeSummary } from "@/lib/seo";
-import { getForecast } from "@/lib/weather";
+import { getForecast, logForecastStatus } from "@/lib/weather";
 import type { Forecast } from "@/lib/weather/types";
 
 /** 시·도 가운데 지점의 예보로 요약 문장을 쓴다. 그린 페이지는 worker.ts가 엣지 캐시에 보관한다 */
@@ -39,12 +39,14 @@ export default async function GolfRegionPage({ params }: PageProps<"/golf/[regio
   if (!r || !list.length) notFound();
 
   let forecast: Forecast | null = null;
+  let forecastError: unknown;
   try {
     const c = centerOf(list);
     forecast = await getForecast(c.lat, c.lon);
   } catch (e) {
-    console.error(e);
+    forecastError = e;
   }
+  logForecastStatus({ route: "/golf/[region]", slug: r.slug, forecast, error: forecastError });
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -69,6 +71,7 @@ export default async function GolfRegionPage({ params }: PageProps<"/golf/[regio
     <div className="shell">
       <SiteHeader />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {forecast?.stale && <div hidden data-forecast-stale="" />}
       <h1 style={{ fontSize: 24, letterSpacing: "-0.03em" }}>⛳ {r.name} 골프장 날씨</h1>
       <p className="sub" style={{ margin: "4px 0 12px" }}>
         {list.length}곳 · 골프장을 누르면 이번주·주말 날씨를 3시간 간격으로 볼 수 있어요

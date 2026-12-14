@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { GolfFinder } from "@/components/GolfFinder";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { GOLF_COURSES, activeGolfRegions, coursesIn } from "@/lib/golf";
@@ -45,6 +46,10 @@ export default function GolfIndex() {
         <p>
           예보는 <Flag c="eu" />ECMWF(유럽)·<Flag c="us" />GFS(미국)·<Flag c="de" />ICON(독일) 세 모델의 가운데 값이며, 골프장 위치의 고도로 기온을 보정합니다. 골프장 위치는 OpenStreetMap(©
           OpenStreetMap contributors) 자료입니다.
+        </p>
+        <p className="guide-link">
+          📖 <Link href="/guide/golf-weather">골프 날씨 보는 법: 바람·기온·비가 스코어에 주는 영향 →</Link> ·{" "}
+          <Link href="/guide/rain-probability">강수확률과 강수량 해석 →</Link>
         </p>
       </section>
       <SiteFooter pcAd />

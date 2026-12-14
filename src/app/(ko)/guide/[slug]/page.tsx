@@ -6,6 +6,7 @@ import { AdSlot } from "@/components/AdSlot";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { TextPage } from "@/components/TextPage";
 import { GUIDES, getGuide, type GuideBlock } from "@/data/guides";
+import { hubLinksForGuide, relatedGuidesFor } from "@/lib/internalLinks";
 import { getPlace } from "@/lib/places";
 import { withFlags } from "@/components/Flag";
 
@@ -92,7 +93,10 @@ export default async function GuidePage({
       g.blocks.slice(0, i).filter((x) => "h" in x).length === 1,
   );
   const places = g.places.map((s) => getPlace(s)).filter((p) => p != null);
-  const others = GUIDES.filter((x) => x.slug !== g.slug);
+  const relatedGuides = relatedGuidesFor(g, 5);
+  const relatedSlugs = new Set([g.slug, ...relatedGuides.map((x) => x.slug)]);
+  const moreGuides = GUIDES.filter((x) => !relatedSlugs.has(x.slug));
+  const hubLinks = hubLinksForGuide(g);
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -101,6 +105,7 @@ export default async function GuidePage({
         headline: g.h1,
         description: g.description,
         datePublished: g.date,
+        ...(g.updated ? { dateModified: g.updated } : {}),
         inLanguage: "ko",
         author: {
           "@type": "Organization",
@@ -146,8 +151,8 @@ export default async function GuidePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <p className="muted">
-        <Link href="/guide">날씨 가이드</Link> · {g.date.replaceAll("-", ".")} ·
-        트립날씨
+        <Link href="/guide">날씨 가이드</Link> · 작성 {g.date.replaceAll("-", ".")}
+        {g.updated ? ` · 수정 ${g.updated.replaceAll("-", ".")}` : ""} · 트립날씨
       </p>
       {g.blocks.map((b, i) => (
         <Fragment key={i}>
@@ -155,6 +160,36 @@ export default async function GuidePage({
           <Block b={b} />
         </Fragment>
       ))}
+      {g.sources && g.sources.length > 0 && (
+        <>
+          <h2>참고 자료 및 공식 출처</h2>
+          <ul>
+            {g.sources.map((s) => (
+              <li key={s.url}>
+                <a href={s.url} target="_blank" rel="noopener noreferrer">
+                  {s.name}
+                </a>
+                {s.note ? ` — ${s.note}` : ""}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {hubLinks.length > 0 && (
+        <>
+          <h2>바로 확인하기</h2>
+          <ul>
+            {hubLinks.map((h) => (
+              <li key={h.href}>
+                <Link href={h.href}>
+                  <b>{h.label}</b>
+                </Link>
+                {h.note ? ` — ${h.note}` : ""}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {places.length > 0 && (
         <>
           <h2>이 글에 나온 곳 날씨</h2>
@@ -167,15 +202,30 @@ export default async function GuidePage({
           </nav>
         </>
       )}
-      <AdSlot slot={AD_SLOTS.bottom} />
-      <h2>다른 가이드</h2>
+      <h2>함께 읽으면 좋은 가이드</h2>
       <ul>
-        {others.map((x) => (
+        {relatedGuides.map((x) => (
           <li key={x.slug}>
             <Link href={`/guide/${x.slug}`}>{x.h1}</Link>
           </li>
         ))}
       </ul>
+      <AdSlot slot={AD_SLOTS.bottom} />
+      <p>
+        <Link href="/guide">날씨 가이드 전체 목록 보기 ({GUIDES.length}편) →</Link>
+      </p>
+      {moreGuides.length > 0 && (
+        <details className="mg-more">
+          <summary>다른 날씨 가이드 모두 보기 ({moreGuides.length}편)</summary>
+          <ul>
+            {moreGuides.map((x) => (
+              <li key={x.slug}>
+                <Link href={`/guide/${x.slug}`}>{x.h1}</Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </TextPage>
   );
 }

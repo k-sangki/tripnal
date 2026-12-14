@@ -35,9 +35,24 @@ export function localeIndexed(lang: string): boolean {
  */
 export const GOOGLE_ONLY_NOINDEX = { index: true, follow: true, googleBot: { index: false, follow: true } } as const;
 
-/** 개편을 마쳐 구글에 보여줄 장소. 새 개편 틀(낚시터·해변 등)이 생기면 여기에 더한다. */
+/**
+ * 향후 운영자 승인 후 구글 선별 색인에 편입할 비-산악 장소(골프장·해변·낚시터 등).
+ * 별도 승인 전까지는 비워 두어 현재 색인 대상 집합을 그대로 유지한다.
+ */
+export const GOOGLE_GRADUATED_EXTRA: ReadonlySet<string> = new Set();
+
+export type GraduationReason = "mountain-guide" | "approved-extra" | null;
+
+/** 장소가 구글 선별 색인 기준을 충족하는 사유 */
+export function googleGraduationReason(slug: string): GraduationReason {
+  if (slug in MOUNTAIN_GUIDE) return "mountain-guide";
+  if (GOOGLE_GRADUATED_EXTRA.has(slug)) return "approved-extra";
+  return null;
+}
+
+/** 개편을 마쳐 구글에 보여줄 장소. 새 개편 틀(골프장·낚시터·해변 등)은 승인 후 GOOGLE_GRADUATED_EXTRA에 추가한다. */
 export function googleGraduated(slug: string): boolean {
-  return slug in MOUNTAIN_GUIDE;
+  return googleGraduationReason(slug) != null;
 }
 
 /** 구글에 보여줄 해외 도시: 직접 쓴 날씨 해설(OVERSEAS_GUIDE)이 있는 곳. 페이지 robots와 사이트맵이 같이 쓴다. */

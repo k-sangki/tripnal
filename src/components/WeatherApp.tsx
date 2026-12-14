@@ -447,6 +447,12 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
           ) : (
             forecast && (
               <div style={{ opacity: loading ? 0.5 : 1 }}>
+                {forecast.stale && (
+                  <p className="guide-tip" role="status" style={{ marginTop: 0, marginBottom: 10 }}>
+                    {t("최신 예보를 잠시 불러오지 못해 최근 정상 예보를 보여드리고 있어요.")}{" "}
+                    {formatKstStamp(forecast.generatedAt)} 기준 자료입니다.
+                  </p>
+                )}
                 <ForecastTable days={days} leisure={leisure} interval={interval} today={today} nowHour={nowHour} />
                 {/* 판정 카드: 예보표 아래 (날씨 검색이 먼저, SK 2026-11-10) */}
                 {!simple && !foreign && place && (
@@ -514,6 +520,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                       ? t("ELEVATION_NOTE").replace("{m}", Math.round(forecast.elevation).toLocaleString())
                       : `기온은 해발 ${Math.round(forecast.elevation)}m 기준으로 보정된 값입니다. 바람은 고도 보정이 되지 않아 높은 산에서는 실제보다 약할 수 있습니다. `)}
                   {t("예보 제공")}: {withFlags(forecast.source)}
+                  {forecast.generatedAt ? ` · 기준 시각 ${formatKstStamp(forecast.generatedAt)}` : ""}
+                  {forecast.stale ? " (최근 정상 예보)" : ""}
                 </p>
                 {ads && (
                   <>
@@ -588,6 +596,19 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
 
 /** 캡처 칩 이름: 더 먼 날짜(평년) 결과 */
 const FAR_CHIP = { ko: "더 먼 날짜(평년)", en: "Further out (normals)", ja: "もっと先（平年）", zh: "更遠日期（平年）" } as const;
+
+/** ISO 시각을 한국 시간("MM/DD HH:MM KST")으로 읽기 쉽게 바꾼다 */
+function formatKstStamp(iso?: string): string {
+  if (!iso) return "";
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return iso;
+  const d = new Date(ms + 9 * 3600_000);
+  const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(d.getUTCDate()).padStart(2, "0");
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mi = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${mm}/${dd} ${hh}:${mi} KST`;
+}
 
 /** 좌표의 주소. 찾지 못하면 좌표를 그대로 보여준다. */
 async function lookupAddress(lat: number, lon: number): Promise<string> {

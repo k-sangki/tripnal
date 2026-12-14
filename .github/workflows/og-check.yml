@@ -5,6 +5,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          for u in https://japanese.visitseoul.net/walking-tour https://chinese.visitseoul.net/walking-tour https://english.visitseoul.net/walking-tour https://korean.visitseoul.net/walking-tour https://japanese.visitseoul.net https://www.khan.co.kr/en/article/202612101132027; do
-            curl -s -L -A "Mozilla/5.0" -o p.html -w "$u %{http_code} %{url_effective} %{size_download}\n" "$u"; grep -o '<title>[^<]*' p.html | head -1
-          done
+          set +e
+          for id in seoul-walking-tour cheonggyecheon-light-2026; do for l in ja zh; do
+            h=$(curl -s -A "Twitterbot/1.0" "https://tripnalc.com/$l/deals?d=$id"); echo "$h" | grep -o '<meta property="og:title"[^>]*>'
+            img=$(echo "$h" | grep -o '<meta name="twitter:image" content="[^"]*"' | sed 's/.*content="//;s/"$//;s/&amp;/\&/g')
+            echo "IMG $img"; curl -s -o o.png -w "%{http_code} %{content_type} %{size_download}\n" "$img"
+          done; curl -s -o /dev/null -w "card $id %{http_code} %{content_type}\n" "https://tripnalc.com/deals/$id.jpg"; done

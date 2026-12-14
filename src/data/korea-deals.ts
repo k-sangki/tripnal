@@ -1,9 +1,35 @@
 /**
- * 외국인 여행자용 "한국 여행 혜택" (일본어·번체, SK 승인 2026-12-07).
- * 공식 발표를 직접 확인한 것만 적는다. 숫자는 출처에 있는 것만, 불확실한 기한·요금은 쓰지 않는다.
- * start/end: KST 날짜(YYYY-MM-DD). end 없음 = 상시(종료 발표 전). checked: 마지막 확인일.
+ * 외국인 여행자용 "한국 여행 혜택" (일본어·번체, SK 승인 2026-12-07 / 카드 그리드 개편 2026-12-14).
+ *
+ * [새 딜 추가 필수 규칙 — 상세: docs/deals-rules.md]
+ * 1. 공식 발표를 직접 확인한 것만 적는다. 숫자는 출처에 있는 것만, 불확실한 기한·요금은 쓰지 않는다.
+ * 2. 카드 이미지(`image`, `public/deals/{id}.jpg`, 720×480 / 3:2):
+ *    - 반드시 실제 행사 공식 페이지·공식 보도자료의 이미지를 최우선으로 가져와 저장한다 (`imageSourceType: "official"`).
+ *    - 공식 페이지에 쓸 수 있는 이미지가 전혀 없을 때만 AI 생성형 이미지를 대체로 사용하고,
+ *      `imageSourceType: "ai-fallback"`과 `imageCredit`에 AI 예시 이미지임을 투명하게 표기한다.
+ * 3. 클릭 가능한 실제 공식 행사 페이지 주소(`officialUrl`)를 반드시 채운다(단순 텍스트 주소 금지).
+ * 4. 카드 파스텔톤(`tone`)은 인접 카드와 겹치지 않게 10종 팔레트에서 고른다.
+ * 5. start/end: KST 날짜(YYYY-MM-DD). end 없음 = 상시(종료 발표 전). checked: 마지막 확인일.
  */
 export type DealLocale = "ja" | "zh";
+
+export type DealImageSourceType = "official" | "ai-fallback";
+
+export const DEAL_TONES = [
+  "apricot",
+  "sky",
+  "sage",
+  "rose",
+  "periwinkle",
+  "butter",
+  "lavender",
+  "mint",
+  "peach",
+  "slate",
+] as const;
+
+export type DealTone = (typeof DEAL_TONES)[number];
+
 export type DealText = {
   title: string;
   save: string;
@@ -17,6 +43,16 @@ export type Deal = {
   start: string;
   end?: string;
   region: "all" | "seoul" | "busan";
+  /** 카드 배경 파스텔 톤 (인접 카드와 겹치지 않게 배정) */
+  tone: DealTone;
+  /** 카드 상단 대표 이미지 경로 (`/deals/{id}.jpg`, 3:2 비율 720×480 권장) */
+  image: string;
+  /** 실제 공식 이미지 여부. 공식 페이지에 이미지가 없을 때만 "ai-fallback" 허용 */
+  imageSourceType: DealImageSourceType;
+  /** 카드 이미지 우하단 출처 표기 (공식 사진/배너 출처 또는 AI 대체 표기) */
+  imageCredit: Partial<Record<DealLocale, string>>;
+  /** 실제 행사 내용이 있는 공식 페이지 링크 (언어별 공식 페이지 우선) */
+  officialUrl: string | Partial<Record<DealLocale, string>>;
   /** 기간 날씨로 이어 줄 장소 (외국어 장소 페이지 slug) */
   weather?: string;
   /** 공유 그림 오른쪽 그림 (src/app/api/og/dealArt.ts) */
@@ -29,12 +65,25 @@ export type Deal = {
   text: Partial<Record<DealLocale, DealText>>;
 };
 
+export function resolveOfficialUrl(d: Deal, locale: DealLocale): string {
+  if (typeof d.officialUrl === "string") return d.officialUrl;
+  return d.officialUrl[locale] ?? d.officialUrl.ja ?? d.officialUrl.zh ?? d.source.url;
+}
+
 export const DEALS: Deal[] = [
   {
     id: "korea-grand-sale-2027",
     start: "2026-12-23",
     end: "2027-02-13",
     region: "all",
+    tone: "apricot",
+    image: "/deals/korea-grand-sale-2027.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "公式写真：韓国訪問委員会", zh: "官方照片：韓國訪問委員會" },
+    officialUrl: {
+      ja: "https://jp.koreagrandsale.co.kr/",
+      zh: "https://tw.koreagrandsale.co.kr/",
+    },
     weather: "seoul",
     source: { name: "MCST / Korea Herald", url: "https://biz.heraldcorp.com/article/10890002", date: "2026-10-01" },
     checked: "2026-12-07",
@@ -46,7 +95,6 @@ export const DEALS: Deal[] = [
           "期間：2026/12/23〜2027/2/13（53日間）",
           "対象：韓国を訪れる外国人旅行者",
           "今回の割引内容は公式発表待ち。前回（2025/12〜2026/2）は韓国の航空会社10社の韓国行き路線セール（最大96%）、Olive Youngなどのブランド割引、UnionPay・WOWPASSの即時割引・キャッシュバック（最大15%）があった",
-          "公式サイト：en.koreagrandsale.co.kr",
         ],
       },
       zh: {
@@ -56,7 +104,6 @@ export const DEALS: Deal[] = [
           "期間：2026/12/23～2027/2/13（共53天）",
           "對象：訪韓外國旅客",
           "本屆優惠內容尚待官方公布。上一屆（2025/12～2026/2）有韓國10家航空公司飛韓航線特價（最高96%折扣）、Olive Young等品牌折扣，以及UnionPay・WOWPASS即時折扣與回饋（最高15%）",
-          "官方網站：en.koreagrandsale.co.kr",
         ],
       },
     },
@@ -67,6 +114,13 @@ export const DEALS: Deal[] = [
     start: "2026-12-03",
     end: "2027-01-31",
     region: "busan",
+    tone: "sky",
+    image: "/deals/airbusan-grand-sale.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "公式バナー：エアプサン" },
+    officialUrl: {
+      ja: "https://jp.airbusan.com/content/common/flynjoy/event/event/20261203_jp",
+    },
     weather: "busan",
     source: { name: "LCCjp（エアプサン発表）", url: "https://dsk.ne.jp/news/airbusan_sale_20261203.html" },
     checked: "2026-12-08",
@@ -91,6 +145,13 @@ export const DEALS: Deal[] = [
     start: "2026-12-01",
     end: "2027-02-13",
     region: "all",
+    tone: "sage",
+    image: "/deals/jinair-grand-sale.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "公式バナー：ジンエアー" },
+    officialUrl: {
+      ja: "https://www.jinair.com/promotion/eventView?evntSeq=15714",
+    },
     weather: "seoul",
     source: { name: "LCCjp（ジンエアー発表）", url: "https://dsk.ne.jp/news/jinair_koreagrandsale_202612.html" },
     checked: "2026-12-08",
@@ -115,6 +176,11 @@ export const DEALS: Deal[] = [
     start: "2026-12-09",
     end: "2026-12-25",
     region: "all",
+    tone: "rose",
+    image: "/deals/seven-eleven-kitty-xmas-2026.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "写真：セブンイレブン", zh: "照片：7-ELEVEN" },
+    officialUrl: "https://www.7-eleven.co.kr/",
     weather: "seoul",
     source: { name: "セブンイレブン（聯合ニュース）", url: "https://supple.kr/news/cmxfeviljcheqdgw09e59ql6l", date: "2026-12-09" },
     checked: "2026-12-14",
@@ -148,6 +214,11 @@ export const DEALS: Deal[] = [
     photoCredit: "写真：ニューシス",
     start: "2026-03-07",
     region: "seoul",
+    tone: "periwinkle",
+    image: "/deals/subway-tag-off-penalty.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "写真：ニューシス", zh: "照片：Newsis" },
+    officialUrl: "https://mediahub.seoul.go.kr/archives/2017343",
     weather: "seoul",
     source: { name: "ソウル市", url: "https://mediahub.seoul.go.kr/archives/2017343", date: "2026-03-05" },
     checked: "2026-12-14",
@@ -183,6 +254,14 @@ export const DEALS: Deal[] = [
     start: "2026-12-11",
     end: "2027-01-10",
     region: "seoul",
+    tone: "butter",
+    image: "/deals/gwanghwamun-market-2026.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "写真：ソウル市", zh: "照片：首爾市" },
+    officialUrl: {
+      ja: "https://japanese.visitseoul.net/events/2026GwanghwamunMarket/JPP0rc1ic",
+      zh: "https://tchinese.visitseoul.net/events/2026GwanghwamunMarket/TCP0rc1ic",
+    },
     weather: "seoul",
     source: { name: "ソウル市", url: "https://news.seoul.go.kr/culture/?p=535603", date: "2026-12-08" },
     checked: "2026-12-09",
@@ -220,6 +299,14 @@ export const DEALS: Deal[] = [
     start: "2026-12-04",
     end: "2027-01-31",
     region: "busan",
+    tone: "lavender",
+    image: "/deals/gwangbok-tree-2026.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "写真：韓国観光公社", zh: "照片：韓國觀光公社" },
+    officialUrl: {
+      ja: "https://www.visitbusan.net/index.do?menuCd=DOM_000000401005001000&uc_seq=449&lang_cd=ja",
+      zh: "https://www.visitbusan.net/index.do?menuCd=DOM_000000601005001000&uc_seq=449&lang_cd=cnb",
+    },
     weather: "busan",
     source: { name: "釜山広域市", url: "https://www.busan.go.kr/eng/ai-translated-press-releases/1766549", date: "2026-12-08" },
     checked: "2026-12-10",
@@ -254,6 +341,14 @@ export const DEALS: Deal[] = [
     id: "climate-card-short-term",
     start: "2024-07-01",
     region: "seoul",
+    tone: "mint",
+    image: "/deals/climate-card-short-term.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "公式写真：ソウル市", zh: "官方照片：首爾市" },
+    officialUrl: {
+      ja: "https://japanese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=140663",
+      zh: "https://big5chinese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=140663",
+    },
     weather: "seoul",
     source: { name: "VISITKOREA", url: "https://english.visitkorea.or.kr/svc/contents/infoBscView.do?vcontsId=140663" },
     checked: "2026-12-07",
@@ -284,6 +379,14 @@ export const DEALS: Deal[] = [
     id: "k-tour-pass-busan",
     start: "2026-10-01",
     region: "busan",
+    tone: "peach",
+    image: "/deals/k-tour-pass-busan.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "公式バナー：韓国観光公社", zh: "官方橫幅：韓國觀光公社" },
+    officialUrl: {
+      ja: "https://japanese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1593470",
+      zh: "https://big5chinese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1593470",
+    },
     weather: "busan",
     source: { name: "Korea.net", url: "https://www.korea.net/NewsFocus/FoodTravel/view?articleId=300427", date: "2026-10-01" },
     checked: "2026-12-07",
@@ -315,6 +418,11 @@ export const DEALS: Deal[] = [
     start: "2026-06-15",
     end: "2026-07-14",
     region: "all",
+    tone: "slate",
+    image: "/deals/bus-discount-2026-summer.jpg",
+    imageSourceType: "ai-fallback",
+    imageCredit: { ja: "AIイメージ（公式画像なし）", zh: "AI 示意圖（無官方圖片）" },
+    officialUrl: "https://www.mcst.go.kr/english/policy/pressView.jsp?pSeq=644",
     source: { name: "MCST", url: "https://www.mcst.go.kr/english/policy/pressView.jsp?pSeq=644" },
     checked: "2026-12-07",
     text: {

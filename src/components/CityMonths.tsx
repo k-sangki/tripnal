@@ -122,8 +122,8 @@ export function CityMonths({
 
       {!capturing && (
         // 메인 화면과 같은 자리·모양의 공유 버튼
-        <div className="fab-bar">
-          <InstallButton />
+        <div className="fab-bar fab-corner">
+          <InstallButton variant="fab" />
           <button className="fab" onClick={() => setCapturing(true)}>
             <i className="logo-dot" aria-hidden /> 캡처해서 공유
           </button>

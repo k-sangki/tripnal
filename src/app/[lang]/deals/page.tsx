@@ -13,13 +13,13 @@ const DOC: Record<DealLocale, { title: string; description: string; h1: string; 
     title: "韓国旅行のお得情報｜外国人向け割引・パス・セールまとめ",
     description: "コリアグランドセール、気候同行カード短期券、K-Tour Passなど、外国人旅行者が使える韓国の割引を公式発表で確認してまとめました。期間・対象・注意点つき。",
     h1: "韓国旅行のお得情報",
-    lead: "韓国政府・観光公社・自治体が外国人旅行者向けに出している割引を、公式発表で確認してまとめています。内容は変わることがあるので、使う前に出典もご確認ください。",
+    lead: "韓国政府・観光公社・自治体が外国人旅行者向けに出している割引を、公式発表で確認してまとめています。内容は変わることがあるので、使う前に公式ページ・出典もご確認ください。",
   },
   zh: {
     title: "韓國旅遊優惠情報｜外國旅客折扣・交通卡・購物節整理",
     description: "韓國購物觀光節、氣候同行卡短期券、K-Tour Pass等外國旅客可用的韓國優惠，依官方公告整理，附期間、對象與注意事項。",
     h1: "韓國旅遊優惠情報",
-    lead: "整理韓國政府、觀光公社與地方政府為外國旅客推出的優惠，內容皆以官方公告確認。優惠可能變動，使用前請再確認資料來源。",
+    lead: "整理韓國政府、觀光公社與地方政府為外國旅客推出的優惠，內容皆以官方公告確認。優惠可能變動，使用前請再確認官方活動頁與資料來源。",
   },
 };
 
@@ -52,7 +52,7 @@ export default async function Deals({ params }: PageProps<"/[lang]/deals">) {
   if (!isDealLocale(lang)) notFound();
   const d = DOC[lang];
   return (
-    <div className="shell">
+    <div className="shell deals-shell">
       <ForeignHeader locale={lang} path="/deals" koPath="/" langPaths={{ en: "/en" }} />
       <section className="deals-head">
         <h1>{d.h1}</h1>

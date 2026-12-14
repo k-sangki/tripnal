@@ -552,14 +552,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
           {(forecast || (farOn && farWeeks)) && (
             <button className="fab" onClick={() => setCapturing(true)} aria-label={t("캡처해서 공유")}>
               <i className="logo-dot" aria-hidden />
-              {foreign ? (
-                t("캡처해서 공유")
-              ) : (
-                <>
-                  <span className="fab-short">캡처</span>
-                  <span className="fab-long">캡처해서 공유</span>
-                </>
-              )}
+              <span className="fab-short">{t("캡처")}</span>
+              <span className="fab-long">{t("캡처해서 공유")}</span>
             </button>
           )}
         </div>

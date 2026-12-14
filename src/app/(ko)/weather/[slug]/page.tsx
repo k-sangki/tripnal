@@ -11,6 +11,8 @@ import { GOOGLE_ONLY_NOINDEX, googleGraduated } from "@/lib/indexing";
 import { buildGolfDetailReport, isEnhancedGolf, type NearbyForecastInput } from "@/lib/golfAnalysis";
 import { golfIntroRows } from "@/lib/golfIntro";
 import { GolfDetailAnalysis } from "@/components/GolfDetailAnalysis";
+import { buildMountainDetailReport, isEnhancedMountain, type NearbyMountainForecastInput } from "@/lib/mountainAnalysis";
+import { MountainDetailAnalysis } from "@/components/MountainDetailAnalysis";
 import { MOUNTAIN_GUIDE, MOUNTAIN_INTRO } from "@/data/mountain-intro";
 import { PLACE_INTRO } from "@/data/place-intro";
 import { mountainClimateLine } from "@/lib/mountainClimate";
@@ -131,6 +133,25 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
       nearbyFetched.filter((x): x is NearbyForecastInput => x != null),
     );
   }
+  // 대표 산 3곳(P1 PR 5): 정상 기상·고도 보정·적설·결빙·인근 산 비교·공식 통제 경로 (1.5초 상한)
+  let mountainReport = null;
+  if (place.leisure === "hiking" && forecast && isEnhancedMountain(place.slug)) {
+    const nearbyTargets = related.filter((r) => r.km <= 80).slice(0, 3);
+    const nearbyFetched = await Promise.all(
+      nearbyTargets.map(async ({ place: q, km }): Promise<NearbyMountainForecastInput | null> => {
+        const nbFc = await Promise.race([
+          getForecast(q.lat, q.lon, q.elevation).catch(() => null),
+          new Promise<null>((r) => setTimeout(() => r(null), 1500)),
+        ]);
+        return nbFc ? { place: q, km, forecast: nbFc } : null;
+      }),
+    );
+    mountainReport = buildMountainDetailReport(
+      place,
+      forecast,
+      nearbyFetched.filter((x): x is NearbyMountainForecastInput => x != null),
+    );
+  }
   const crumbs = golf
     ? [
         { name: "전국 골프장 날씨", item: "https://tripnalc.com/golf" },
@@ -222,6 +243,8 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
           )}
         </section>
       )}
+
+      {mountainReport && <MountainDetailAnalysis name={place.name} report={mountainReport} />}
 
       {guide && place.elevation && (
         <MountainGuideCard name={place.name} elevation={place.elevation} guide={guide} months={months} thisMonth={kstMonth()} />

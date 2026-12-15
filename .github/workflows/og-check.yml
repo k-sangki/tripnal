@@ -1,13 +1,22 @@
 name: og-check
 on: push
+permissions: { contents: write }
 jobs:
   c:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          set +e
-          for id in seoul-walking-tour cheonggyecheon-light-2026; do for l in ja zh; do
-            h=$(curl -s -A "Twitterbot/1.0" "https://tripnalc.com/$l/deals?d=$id"); echo "$h" | grep -o '<meta property="og:title"[^>]*>'
-            img=$(echo "$h" | grep -o '<meta name="twitter:image" content="[^"]*"' | sed 's/.*content="//;s/"$//;s/&amp;/\&/g')
-            echo "IMG $img"; curl -s -o o.png -w "%{http_code} %{content_type} %{size_download}\n" "$img"
-          done; curl -s -o /dev/null -w "card $id %{http_code} %{content_type}\n" "https://tripnalc.com/deals/$id.jpg"; done
+          set +e; mkdir -p fetched
+          for u in "https://www.specialtimes.co.kr/news/articleView.html?idxno=488467" "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4933" "https://www.busan.go.kr/jpn/bsevents/1762649"; do
+            a=$(echo "$u" | md5sum | cut -c1-6)
+            curl -sL -A "Mozilla/5.0" "$u" -o p.html || curl -sL --ciphers "DEFAULT@SECLEVEL=1" -A "Mozilla/5.0" "$u" -o p.html; echo "== $a $u $(wc -c < p.html)"
+            grep -oiE '(src|href)="[^"]+\.(jpg|jpeg|png)[^"]*"|/comm/getImage[^"'"'"' ]+' p.html | sed -E 's/^(src|href)="//;s/"$//;s/&amp;/\&/g' | grep -v -i "logo\|icon\|banner\|sns\|btn\|common\|thumbnail\|default-user\|ico_" | sort -u | head -10 | while read -r v; do
+              case "$v" in http*) w="$v";; //*) w="https:$v";; /*) w="$(echo "$u" | cut -d/ -f1-3)$v";; *) w="$(echo "$u" | cut -d/ -f1-3)/$v";; esac
+              f="fetched/${a}_$(echo "$w" | md5sum | cut -c1-8).img"; curl -sL -A "Mozilla/5.0" "$w" -o "$f" || curl -sL --ciphers "DEFAULT@SECLEVEL=1" -A "Mozilla/5.0" "$w" -o "$f"; echo "$f | $w | $(wc -c < "$f")" >> fetched/list.txt
+            done
+          done
+          for u in https://www.busan.go.kr/zht/bsevents/1762650 https://www.busan.go.kr/zhs/bsevents/1762655; do curl -s -o p.html -w "$u %{http_code} " "$u" || true; grep -o '<title>[^<]*' p.html | head -1; grep -o '海雲台光[^<]\{0,20\}\|海雲臺光[^<]\{0,20\}\|海云台灯[^<]\{0,20\}' p.html | head -2; done
+          cat fetched/list.txt
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add fetched && git commit -qm "temp: fetched images [skip ci]" && git push -q

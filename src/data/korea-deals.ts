@@ -42,7 +42,8 @@ export type Deal = {
   id: string;
   start: string;
   end?: string;
-  region: "all" | "seoul" | "busan";
+  /** 지역 라벨. 필터 칩은 서울·부산만, 다른 지역은 "전체"에서 보인다 */
+  region: "all" | "seoul" | "busan" | "gyeongju" | "andong" | "jeju" | "gangwon";
   /** 카드 배경 파스텔 톤 (인접 카드와 겹치지 않게 배정) */
   tone: DealTone;
   /** 카드 상단 대표 이미지 경로 (`/deals/{id}.jpg`, 3:2 비율 720×480 권장) */
@@ -165,6 +166,87 @@ export const DEALS: Deal[] = [
           "手荷物クーポン：日本－ソウル・釜山線を往復で、2026/12/23〜2027/2/13に搭乗する人が対象。片道1区間に1回、数量限定でなくなり次第終了",
           "航空券を買った人に、交通・宿泊・グルメ・体験のショッピングクーポン",
           "条件はジンエアー公式サイトで確認",
+        ],
+      },
+    },
+  },
+  {
+    id: "haeundae-light-2026",
+    photoCredit: "写真：韓国観光公社",
+    art: "xmas",
+    start: "2026-11-28",
+    end: "2027-01-10",
+    region: "busan",
+    tone: "lavender",
+    image: "/deals/haeundae-light-2026.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "写真：韓国観光公社", zh: "照片：韓國觀光公社" },
+    officialUrl: { ja: "https://www.busan.go.kr/jpn/bsevents/1762649", zh: "https://www.busan.go.kr/zhs/bsevents/1762655" },
+    weather: "haeundae-beach",
+    source: { name: "釜山広域市・スペシャルタイムス", url: "https://www.specialtimes.co.kr/news/articleView.html?idxno=488467", date: "2026-11-21" },
+    checked: "2026-12-16",
+    text: {
+      ja: {
+        title: "海雲台光祭り（ヘウンデ）",
+        save: "海雲台ビーチのイルミネーション、観覧無料",
+        og: { big: "海雲台光祭り 観覧無料", small: "〜1/10　毎日18:00〜23:00　ビーチと海雲台スクエア" },
+        points: [
+          "期間：2026/11/28〜2027/1/10、毎日18:00〜23:00（観覧無料、主催：海雲台区）",
+          "場所：海雲台ビーチと海雲台スクエア（九南路）一帯。地下鉄2号線 海雲台駅から歩いてすぐ",
+          "テーマは「DEEP DIVE」。30mの光のトンネル、クジラや潜水艦のオブジェ、雪を降らせるクリスマスツリーの森",
+          "週末は光るブレスレットづくりなどの体験も",
+          "砂浜は海風がとても冷たいので、帽子と手袋があると安心",
+        ],
+      },
+      zh: {
+        title: "海雲臺燈光節",
+        save: "海雲臺海灘的燈飾，免費參觀",
+        og: { big: "海雲臺燈光節 免費參觀", small: "到1/10　每天18:00～23:00　海灘與海雲臺廣場" },
+        points: [
+          "期間：2026/11/28～2027/1/10，每天18:00～23:00（免費，主辦：海雲臺區）",
+          "地點：海雲臺海灘與海雲臺廣場（九南路）一帶，地鐵2號線海雲臺站步行可到",
+          "主題「DEEP DIVE」：30公尺光之隧道、鯨魚和潛水艇造型、會下雪的聖誕樹森林",
+          "週末還有夜光手環等手作體驗",
+          "沙灘上海風很冷，帶帽子和手套比較安心",
+        ],
+      },
+    },
+  },
+  {
+    id: "gyeongju-new-year-2027",
+    photoCredit: "写真：慶州市",
+    start: "2026-12-31",
+    end: "2027-01-01",
+    region: "gyeongju",
+    tone: "butter",
+    image: "/deals/gyeongju-new-year-2027.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "公式写真：慶州市", zh: "官方照片：慶州市" },
+    officialUrl: "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4933",
+    weather: "gyeongju",
+    source: { name: "慶州市 観光サイト", url: "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4933", date: "2026-12-15" },
+    checked: "2026-12-16",
+    text: {
+      ja: {
+        title: "慶州で年越し：除夜の鐘と初日の出",
+        save: "新羅大鐘の除夜の鐘と、文武大王陵の初日の出祭り",
+        og: { big: "慶州で除夜の鐘と初日の出", small: "12/31 23:30 新羅大鐘　1/1 6:00 文武大王陵" },
+        points: [
+          "新羅大鐘 除夜の鐘：12/31 23:30から（新羅大鐘 鐘閣、慶州市 太宗路767）",
+          "文武大王 海龍 日の出祭り：2027/1/1 6:00から予定（文武大王陵一帯、海の中の王陵から昇る初日の出）",
+          "初日の出は雲しだい。前の日に慶州の天気（雲・風）を確認しておくと安心",
+          "海辺の夜明けはかなり冷えます。カイロと厚手の上着を",
+        ],
+      },
+      zh: {
+        title: "在慶州跨年：除夕鐘聲與新年日出",
+        save: "新羅大鐘除夕敲鐘，文武大王陵新年日出慶典",
+        og: { big: "慶州跨年 敲鐘與日出", small: "12/31 23:30 新羅大鐘　1/1 6:00 文武大王陵" },
+        points: [
+          "新羅大鐘除夕敲鐘：12/31 23:30起（新羅大鐘鐘閣，慶州市太宗路767）",
+          "文武大王海龍日出慶典：預計2027/1/1 6:00起（文武大王陵一帶，看太陽從海中王陵升起）",
+          "能不能看到日出要看雲量，前一天先查好慶州的天氣（雲・風）比較安心",
+          "海邊清晨非常冷，記得帶暖暖包和厚外套",
         ],
       },
     },

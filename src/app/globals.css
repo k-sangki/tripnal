@@ -967,7 +967,8 @@ ins.ad-slot[data-ad-status="unfilled"] {
   position: fixed;
   z-index: 30;
   left: 50%;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  /* 아래 앵커 광고가 떠 있으면 그 높이만큼 올린다 (AnchorAdOffset이 --anchor-ad-h를 채움) */
+  bottom: calc(16px + env(safe-area-inset-bottom) + var(--anchor-ad-h, 0px));
   transform: translateX(-50%);
   display: flex;
   gap: 8px;
@@ -1199,7 +1200,7 @@ ins.ad-slot[data-ad-status="unfilled"] {
   position: fixed;
   z-index: 50;
   left: 50%;
-  bottom: 90px;
+  bottom: calc(90px + var(--anchor-ad-h, 0px));
   transform: translateX(-50%);
   background: rgba(25, 31, 40, 0.92);
   color: #fff;

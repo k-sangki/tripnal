@@ -148,7 +148,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="shell">
-      <SiteHeader news />
+      <SiteHeader overseasBanner={false} news />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD) }} />
       {/* 홈 기본 서울 예보가 누락·지연 폴백이면 엣지 캐시에 장기 보관하지 않는다 (edgePageCache.ts) */}
       {!place && !defaultForecast && <div hidden data-forecast-missing="" />}

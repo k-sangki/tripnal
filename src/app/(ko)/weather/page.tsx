@@ -24,7 +24,7 @@ export default function PlacesIndex() {
         // 골프장은 수가 많아 전국 골프장 날씨(/golf)로 보낸다
         if (l.id === "golf")
           return (
-            <section key={l.id} className="card" style={{ marginTop: 12 }}>
+            <section key={l.id} id={l.id} className="card" style={{ marginTop: 12, scrollMarginTop: 124 }}>
               <h2 className="card-title">
                 {l.emoji} {l.label}
               </h2>
@@ -34,7 +34,7 @@ export default function PlacesIndex() {
             </section>
           );
         return (
-          <section key={l.id} className="card" style={{ marginTop: 12 }}>
+          <section key={l.id} id={l.id} className="card" style={{ marginTop: 12, scrollMarginTop: 124 }}>
             <h2 className="card-title">
               {l.emoji} {l.label}
             </h2>

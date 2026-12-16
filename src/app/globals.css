@@ -77,6 +77,7 @@ html:lang(zh) {
 /* 상태바·노치 자리만큼 띄운다 (viewport-fit=cover) */
 body {
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  overflow-x: clip;
 }
 
 button,
@@ -122,6 +123,112 @@ a[data-nocrawl] {
   align-items: center;
   justify-content: space-between;
   height: 56px;
+}
+
+/* 한국어 페이지 최상단 단일 파인 탭 바 (로고 + 2행 가로 꽉 찬 5개 탭) */
+.site-bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 25;
+  margin: 0 0 12px;
+  background: rgba(14, 59, 54, 0.97);
+  box-shadow: 0 0 0 100vmax rgba(14, 59, 54, 0.97);
+  clip-path: inset(0 -100vmax 0 -100vmax);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.site-bar-inner {
+  padding: 10px 0 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.site-bar .brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.site-bar .slogan {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+}
+.site-bar-tabs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 3px;
+  border-radius: 999px;
+}
+.site-bar-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6.5px 2px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.site-bar-ico {
+  font-size: 11px;
+  line-height: 1;
+}
+.site-bar-lbl-long {
+  display: none;
+}
+.site-bar-lbl-short {
+  display: inline;
+}
+.site-bar-tab:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+.site-bar-tab.active {
+  background: #fff;
+  color: var(--pine);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+@media (min-width: 520px) {
+  .site-bar-tabs {
+    gap: 4px;
+  }
+  .site-bar-ico {
+    font-size: 1em;
+  }
+  .site-bar-lbl-long {
+    display: inline;
+  }
+  .site-bar-lbl-short {
+    display: none;
+  }
+  .site-bar-tab {
+    gap: 4px;
+    padding: 7px 6px;
+    font-size: 12.5px;
+  }
+}
+@media (min-width: 1024px) {
+  .site-bar-inner {
+    padding: 11px 0 12px;
+    gap: 10px;
+  }
+  .site-bar-tabs {
+    gap: 5px;
+    padding: 4px;
+  }
+  .site-bar-tab {
+    padding: 8px 12px;
+    font-size: 14px;
+    gap: 6px;
+  }
 }
 
 .layout {
@@ -329,6 +436,94 @@ a[data-nocrawl] {
   font-size: 13px;
   font-weight: 600;
   color: #4b6a64;
+}
+/* 5초 순환 상단 탭 1조각 3D 빌보드 플립 슬림 프로모션 배너 (HubPromoBanner) */
+.promo-stage {
+  margin-bottom: 10px;
+  perspective: 900px;
+}
+.promo-flipper {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(0deg);
+  will-change: transform;
+}
+.promo-flipper.flipping {
+  transition: transform 0.62s cubic-bezier(0.42, 0.04, 0.22, 1);
+  transform: rotateX(180deg);
+}
+.ov-banner.main.promo-face {
+  position: relative;
+  min-height: 44px;
+  margin-bottom: 0;
+  padding: 7px 16px;
+  gap: 10px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.promo-face-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(-180deg);
+}
+.promo-emo {
+  font-style: normal;
+  font-size: 18px;
+  line-height: 1;
+}
+.promo-face .ov-banner-text {
+  gap: 1px;
+}
+.promo-face .ov-banner-text b {
+  font-size: 21px;
+  line-height: 1.15;
+  color: var(--promo-ink, var(--pine));
+}
+.promo-face .ov-banner-text small {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--promo-sub, #2f6b5e);
+}
+.promo-face .promo-cta {
+  color: var(--promo-ink, var(--pine));
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.promo-golf {
+  background: linear-gradient(100deg, #d1f4de 0%, #eafbf0 50%, #ffffff 100%);
+  --promo-ink: #0f5132;
+  --promo-sub: #256c4a;
+}
+.promo-hiking {
+  background: linear-gradient(100deg, #d5ebff 0%, #eef7ff 50%, #ffffff 100%);
+  --promo-ink: #0b4a82;
+  --promo-sub: #2a6294;
+}
+.promo-tide {
+  background: linear-gradient(100deg, #c9eef0 0%, #e8fafa 50%, #ffffff 100%);
+  --promo-ink: #0c545a;
+  --promo-sub: #276c72;
+}
+.promo-camping {
+  background: linear-gradient(100deg, #ffe3cb 0%, #fff4e8 50%, #ffffff 100%);
+  --promo-ink: #8c3a0d;
+  --promo-sub: #a15226;
+}
+.promo-overseas {
+  background: linear-gradient(100deg, #c9f2e0 0%, #e3f9f0 45%, #ffffff 100%);
+  --promo-ink: #0e3b36;
+  --promo-sub: #2f6b5e;
+}
+@media (max-width: 440px) {
+  .ov-banner.main.promo-face {
+    padding: 6px 13px;
+  }
+  .promo-face .ov-banner-text b {
+    font-size: 18px;
+  }
+  .promo-face .ov-banner-text small {
+    font-size: 11px;
+  }
 }
 /* 좁은 화면에서는 헤더 슬로건을 빼서 메뉴 두 개가 한 줄에 들어가게 (푸터·캡처에는 그대로) */
 @media (max-width: 389px) {

@@ -27,18 +27,17 @@ const TABS: HubTab[] = [
   { id: "overseas", href: "/overseas", emoji: "✈️", label: "해외여행", shortLabel: "해외" },
 ];
 
-function isActive(tab: HubTab, pathname: string, hash: string): boolean {
-  if (tab.id === "home") return pathname === "/";
-  if (tab.id === "golf") return pathname === "/golf" || pathname.startsWith("/golf/");
-  if (tab.id === "tide") return pathname === "/tide" || pathname.startsWith("/tide/");
-  if (tab.id === "overseas") return pathname === "/overseas" || pathname.startsWith("/overseas/");
-  if (tab.id === "hiking") {
-    return pathname === "/hiking" || pathname.startsWith("/hiking/") || (pathname === "/weather" && hash === "#hiking");
+export function activeTabId(pathname: string, hash = ""): HubTab["id"] {
+  if (pathname === "/golf" || pathname.startsWith("/golf/")) return "golf";
+  if (pathname === "/tide" || pathname.startsWith("/tide/")) return "tide";
+  if (pathname === "/overseas" || pathname.startsWith("/overseas/")) return "overseas";
+  if (pathname === "/hiking" || pathname.startsWith("/hiking/") || (pathname === "/weather" && hash === "#hiking")) {
+    return "hiking";
   }
-  if (tab.id === "camping") {
-    return pathname === "/camping" || pathname.startsWith("/camping/") || (pathname === "/weather" && hash === "#camping");
+  if (pathname === "/camping" || pathname.startsWith("/camping/") || (pathname === "/weather" && hash === "#camping")) {
+    return "camping";
   }
-  return false;
+  return "home";
 }
 
 export function TopHubNav() {
@@ -52,10 +51,12 @@ export function TopHubNav() {
     return () => window.removeEventListener("hashchange", sync);
   }, [pathname]);
 
+  const activeId = activeTabId(pathname, hash);
+
   return (
     <nav className="site-bar-tabs" aria-label="주요 메뉴">
       {TABS.map((tab) => {
-        const active = isActive(tab, pathname, hash);
+        const active = tab.id === activeId;
         return (
           <Link
             key={tab.id}

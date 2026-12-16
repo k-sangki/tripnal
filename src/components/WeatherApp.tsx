@@ -17,6 +17,7 @@ import { AlertButton } from "./AlertButton";
 import { CapturePicker } from "./CapturePicker";
 import { useCaptureOwner } from "./CaptureFab";
 import { HubPromoBanner } from "./HubPromoBanner";
+import { DealsBanner } from "./DealsBanner";
 import { InstallButton } from "./InstallButton";
 import { ForecastTable } from "./ForecastTable";
 import { IntervalPicker } from "./IntervalPicker";
@@ -365,7 +366,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
 
       <main className="a-main">
         <div className="o-hero">
-          {!simple && !foreign && !overseas && <HubPromoBanner />}
+          {!simple && !overseas && (locale !== "ko" ? <DealsBanner locale={locale} /> : <HubPromoBanner />)}
           {!simple && !foreign && !initialPlace?.slug && (
             <MyPlaces
               today={today}

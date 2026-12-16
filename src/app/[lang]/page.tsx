@@ -9,7 +9,6 @@ import { getPlace } from "@/lib/places";
 import { foreignLeisure } from "@/lib/seo-foreign";
 import { withFlags } from "@/components/Flag";
 import { WeatherApp } from "@/components/WeatherApp";
-import { DealsBanner } from "@/components/DealsBanner";
 import { NewsTicker } from "@/components/NewsTicker";
 
 const HOME: Record<ForeignLocale, { title: string; description: string; h1: string; lead: string[]; months: string; groups: Record<string, string> }> = {
@@ -77,13 +76,12 @@ export default async function ForeignHome({ params }: PageProps<"/[lang]">) {
     const g = CITIES.has(slug) ? "city" : foreignLeisure(p);
     groups[g].push({ slug, name: t[lang].name, region: t[lang].region });
   }
+  const nonEmptyGroups = Object.entries(groups).filter(([, list]) => list.length > 0);
 
   return (
     <div className="shell">
       <ForeignHeader locale={lang} path="/" />
       {/* 한국어 메인처럼 검색·지도·기간·예보표 (SK 2026-12-06). 장소는 마지막 장소 → 현재 위치 → 서울 */}
-      {/* 한국 여행 혜택 한 줄 띠 (일본어·번체, SK 승인 2026-12-07) */}
-      {lang !== "en" && <DealsBanner locale={lang} />}
       <NewsTicker locale={lang} />
       <WeatherApp initialPlace={null} initialLeisure="travel" />
       <section className="card seo-text" style={{ marginTop: 16 }}>
@@ -92,7 +90,7 @@ export default async function ForeignHome({ params }: PageProps<"/[lang]">) {
           <p key={x}>{withFlags(x)}</p>
         ))}
       </section>
-      <section className="card" style={{ marginTop: 12 }}>
+      <section id="months" className="card" style={{ marginTop: 12, scrollMarginTop: 124 }}>
         <h2 className="card-title">{h.months}</h2>
         <nav className="place-links">
           {Array.from({ length: 12 }, (_, i) => (
@@ -102,20 +100,23 @@ export default async function ForeignHome({ params }: PageProps<"/[lang]">) {
           ))}
         </nav>
       </section>
-      {Object.entries(groups).map(([g, list]) =>
-        list.length ? (
-          <section key={g} className="card" style={{ marginTop: 12 }}>
-            <h2 className="card-title">{h.groups[g]}</h2>
-            <nav className="place-links">
-              {list.map((p) => (
-                <Link key={p.slug} href={localePath(lang, `/weather/${p.slug}`)} title={p.region}>
-                  {p.name}
-                </Link>
-              ))}
-            </nav>
-          </section>
-        ) : null,
-      )}
+      {nonEmptyGroups.map(([g, list], idx) => (
+        <section
+          key={g}
+          id={idx === 0 ? "places" : undefined}
+          className="card"
+          style={{ marginTop: 12, scrollMarginTop: idx === 0 ? 124 : undefined }}
+        >
+          <h2 className="card-title">{h.groups[g]}</h2>
+          <nav className="place-links">
+            {list.map((p) => (
+              <Link key={p.slug} href={localePath(lang, `/weather/${p.slug}`)} title={p.region}>
+                {p.name}
+              </Link>
+            ))}
+          </nav>
+        </section>
+      ))}
       <ForeignFooter locale={lang} />
     </div>
   );

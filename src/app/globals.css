@@ -132,8 +132,9 @@ a[data-nocrawl] {
   z-index: 25;
   margin: 0 0 12px;
   background: rgba(14, 59, 54, 0.97);
-  box-shadow: 0 0 0 100vmax rgba(14, 59, 54, 0.97), 0 4px 14px rgba(14, 59, 54, 0.14);
-  clip-path: inset(0 -100vmax -18px -100vmax);
+  box-shadow: 0 0 0 100vmax rgba(14, 59, 54, 0.97);
+  clip-path: inset(0 -100vmax 0 -100vmax);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   color: #fff;
 }
 .site-bar-inner {

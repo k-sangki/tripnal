@@ -439,11 +439,16 @@ a[data-nocrawl] {
 }
 /* 5초 순환 상단 탭 1조각 3D 빌보드 플립 슬림 프로모션 배너 (HubPromoBanner) */
 .promo-stage {
+  position: relative;
+  height: 54px;
   margin-bottom: 10px;
   perspective: 900px;
 }
 .promo-flipper {
   position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
   transform-style: preserve-3d;
   transform: rotateX(0deg);
   will-change: transform;
@@ -453,17 +458,17 @@ a[data-nocrawl] {
   transform: rotateX(180deg);
 }
 .ov-banner.main.promo-face {
-  position: relative;
-  min-height: 44px;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  min-height: 0;
   margin-bottom: 0;
-  padding: 7px 16px;
+  padding: 0 16px;
   gap: 10px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
-.promo-face-back {
-  position: absolute;
-  inset: 0;
+.ov-banner.main.promo-face.promo-face-back {
   transform: rotateX(-180deg);
 }
 .promo-emo {
@@ -515,8 +520,11 @@ a[data-nocrawl] {
   --promo-sub: #2f6b5e;
 }
 @media (max-width: 440px) {
+  .promo-stage {
+    height: 48px;
+  }
   .ov-banner.main.promo-face {
-    padding: 6px 13px;
+    padding: 0 13px;
   }
   .promo-face .ov-banner-text b {
     font-size: 18px;

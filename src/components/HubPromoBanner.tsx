@@ -58,7 +58,7 @@ const SLIDES: PromoSlide[] = [
 
 const PROMO_CHARS = [...new Set(SLIDES.map((s) => s.title).join(""))].join("");
 const PROMO_FONT = `https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=${encodeURIComponent(PROMO_CHARS)}&display=swap`;
-const ROTATE_MS = 8000;
+const ROTATE_MS = 5000;
 const FLIP_MS = 660;
 
 function currentHub(pathname: string): PromoSlide["id"] | null {
@@ -108,7 +108,7 @@ function SlideFace({
 }
 
 /**
- * 상단 탭 5개(골프·등산·낚시·캠핑·해외)를 8초마다 한 조각 3D 빌보드 플립(rotateX)으로 순환 소개하는 슬림 프로모션 배너.
+ * 상단 탭 5개(골프·등산·낚시·캠핑·해외)를 5초마다 한 조각 3D 빌보드 플립(rotateX)으로 순환 소개하는 슬림 프로모션 배너.
  * 현재 보고 있는 허브 페이지는 제외하고 나머지 탭의 핵심 가치를 알려 클릭을 유도한다.
  */
 export function HubPromoBanner({ className }: { className?: string }) {

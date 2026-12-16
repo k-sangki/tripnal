@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useHubTab } from "./useHubTab";
 
 interface HubTab {
   id: "home" | "golf" | "hiking" | "tide" | "camping" | "overseas";
@@ -42,16 +42,7 @@ export function activeTabId(pathname: string, hash = ""): HubTab["id"] {
 
 export function TopHubNav() {
   const pathname = usePathname() ?? "/";
-  const [hash, setHash] = useState("");
-
-  useEffect(() => {
-    const sync = () => setHash(window.location.hash);
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, [pathname]);
-
-  const activeId = activeTabId(pathname, hash);
+  const { activeId, onTabClick } = useHubTab("ko", pathname, activeTabId);
 
   return (
     <nav className="site-bar-tabs" aria-label="주요 메뉴">
@@ -64,10 +55,7 @@ export function TopHubNav() {
             className={`site-bar-tab${active ? " active" : ""}`}
             aria-current={active ? "page" : undefined}
             aria-label={tab.label}
-            onClick={() => {
-              const i = tab.href.indexOf("#");
-              setHash(i >= 0 ? tab.href.slice(i) : "");
-            }}
+            onClick={(e) => onTabClick(tab.id, tab.href, e)}
           >
             <span className="site-bar-ico" aria-hidden>
               {tab.emoji}

@@ -282,7 +282,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
     q.set("from", period.from);
     q.set("to", period.to);
     if (verdictDate && /^\d{4}-\d{2}-\d{2}$/.test(verdictDate) && verdictDate >= today) q.set("vd", verdictDate);
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q}`);
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q}${window.location.hash}`);
     if (!place.slug) store()?.setItem(storeKey(locale), JSON.stringify({ place, leisure: leisureId }));
   }, [place, serverDefault, leisureId, interval, period, verdictDate, today, locale]);
 

@@ -437,9 +437,9 @@ a[data-nocrawl] {
   font-weight: 600;
   color: #4b6a64;
 }
-/* 5초 순환 상단 탭 1조각 3D 빌보드 플립 프로모션 배너 (HubPromoBanner) */
+/* 5초 순환 상단 탭 1조각 3D 빌보드 플립 슬림 프로모션 배너 (HubPromoBanner) */
 .promo-stage {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   perspective: 900px;
 }
 .promo-flipper {
@@ -452,14 +452,12 @@ a[data-nocrawl] {
   transition: transform 0.62s cubic-bezier(0.42, 0.04, 0.22, 1);
   transform: rotateX(180deg);
 }
-.promo-face {
+.ov-banner.main.promo-face {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
+  min-height: 44px;
   margin-bottom: 0;
-  padding: 11px 18px 8px;
+  padding: 7px 16px;
+  gap: 10px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -468,45 +466,28 @@ a[data-nocrawl] {
   inset: 0;
   transform: rotateX(-180deg);
 }
-.promo-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  text-decoration: none;
-  color: inherit;
-}
 .promo-emo {
   font-style: normal;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
 }
+.promo-face .ov-banner-text {
+  gap: 1px;
+}
 .promo-face .ov-banner-text b {
+  font-size: 21px;
+  line-height: 1.15;
   color: var(--promo-ink, var(--pine));
 }
 .promo-face .ov-banner-text small {
+  font-size: 12px;
+  line-height: 1.3;
   color: var(--promo-sub, #2f6b5e);
 }
 .promo-face .promo-cta {
   color: var(--promo-ink, var(--pine));
+  font-size: 12.5px;
   font-weight: 700;
-}
-.promo-dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-}
-.promo-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(14, 59, 54, 0.18);
-  transition: width 0.25s ease, background 0.25s ease;
-}
-.promo-dot.on {
-  width: 18px;
-  background: var(--promo-ink, var(--pine));
 }
 .promo-golf {
   background: linear-gradient(100deg, #d1f4de 0%, #eafbf0 50%, #ffffff 100%);
@@ -534,14 +515,14 @@ a[data-nocrawl] {
   --promo-sub: #2f6b5e;
 }
 @media (max-width: 440px) {
-  .promo-face {
-    padding: 10px 14px 8px;
+  .ov-banner.main.promo-face {
+    padding: 6px 13px;
   }
   .promo-face .ov-banner-text b {
-    font-size: 20px;
+    font-size: 18px;
   }
   .promo-face .ov-banner-text small {
-    font-size: 11.5px;
+    font-size: 11px;
   }
 }
 /* 좁은 화면에서는 헤더 슬로건을 빼서 메뉴 두 개가 한 줄에 들어가게 (푸터·캡처에는 그대로) */

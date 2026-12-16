@@ -58,7 +58,7 @@ const SLIDES: PromoSlide[] = [
 
 const PROMO_CHARS = [...new Set(SLIDES.map((s) => s.title).join(""))].join("");
 const PROMO_FONT = `https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=${encodeURIComponent(PROMO_CHARS)}&display=swap`;
-const ROTATE_MS = 5000;
+const ROTATE_MS = 8000;
 const FLIP_MS = 660;
 
 function currentHub(pathname: string): PromoSlide["id"] | null {
@@ -79,53 +79,36 @@ interface FlipState {
 
 function SlideFace({
   slide,
-  slides,
-  activeIndex,
-  onSelect,
   interactive,
   className,
 }: {
   slide: PromoSlide;
-  slides: PromoSlide[];
-  activeIndex: number;
-  onSelect: (idx: number) => void;
   interactive: boolean;
   className: string;
 }) {
   return (
-    <div className={`ov-banner main promo-face ${slide.tone} ${className}`}>
-      <Link href={slide.href} className="promo-link" tabIndex={interactive ? undefined : -1}>
-        <span className="ov-banner-text">
-          <b className="ov-banner-title">
-            {slide.title}
-            <i className="promo-emo" aria-hidden>
-              {slide.emoji}
-            </i>
-          </b>
-          <small>{slide.sub}</small>
-        </span>
-        <span className="promo-cta">보러가기 →</span>
-      </Link>
-      <div className="promo-dots" role={interactive ? "tablist" : undefined} aria-label={interactive ? "추천 날씨 배너 전환" : undefined}>
-        {slides.map((s, i) => (
-          <button
-            key={s.id}
-            type="button"
-            role={interactive ? "tab" : undefined}
-            aria-selected={interactive ? i === activeIndex : undefined}
-            aria-label={interactive ? `${s.title} 보기` : undefined}
-            tabIndex={interactive ? undefined : -1}
-            className={`promo-dot${i === activeIndex ? " on" : ""}`}
-            onClick={() => onSelect(i)}
-          />
-        ))}
-      </div>
-    </div>
+    <Link
+      href={slide.href}
+      className={`ov-banner main promo-face ${slide.tone} ${className}`}
+      tabIndex={interactive ? undefined : -1}
+      aria-hidden={interactive ? undefined : true}
+    >
+      <span className="ov-banner-text">
+        <b className="ov-banner-title">
+          {slide.title}
+          <i className="promo-emo" aria-hidden>
+            {slide.emoji}
+          </i>
+        </b>
+        <small>{slide.sub}</small>
+      </span>
+      <span className="promo-cta">보러가기 →</span>
+    </Link>
   );
 }
 
 /**
- * 상단 탭 5개(골프·등산·낚시·캠핑·해외)를 5초마다 한 조각 3D 빌보드 플립(rotateX)으로 순환 소개하는 자체 프로모션 배너.
+ * 상단 탭 5개(골프·등산·낚시·캠핑·해외)를 8초마다 한 조각 3D 빌보드 플립(rotateX)으로 순환 소개하는 슬림 프로모션 배너.
  * 현재 보고 있는 허브 페이지는 제외하고 나머지 탭의 핵심 가치를 알려 클릭을 유도한다.
  */
 export function HubPromoBanner({ className }: { className?: string }) {
@@ -198,7 +181,6 @@ export function HubPromoBanner({ className }: { className?: string }) {
   }, [flip, goTo, paused, safeIndex, slides.length]);
 
   const frontSlide = flip ? flip.from : current;
-  const frontIndex = flip ? slides.findIndex((s) => s.id === flip.from.id) : safeIndex;
 
   return (
     <div
@@ -208,24 +190,8 @@ export function HubPromoBanner({ className }: { className?: string }) {
     >
       <link rel="stylesheet" href={PROMO_FONT} precedence="default" />
       <div className={`promo-flipper${flip?.active ? " flipping" : ""}`}>
-        <SlideFace
-          slide={frontSlide}
-          slides={slides}
-          activeIndex={frontIndex >= 0 ? frontIndex : safeIndex}
-          onSelect={goTo}
-          interactive={!flip}
-          className="promo-face-front"
-        />
-        {flip && (
-          <SlideFace
-            slide={flip.to}
-            slides={slides}
-            activeIndex={flip.toIndex}
-            onSelect={goTo}
-            interactive={false}
-            className="promo-face-back"
-          />
-        )}
+        <SlideFace slide={frontSlide} interactive={!flip} className="promo-face-front" />
+        {flip && <SlideFace slide={flip.to} interactive={false} className="promo-face-back" />}
       </div>
     </div>
   );

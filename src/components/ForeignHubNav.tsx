@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useCallback, type CSSProperties } from "react";
 import { localePath, type ForeignLocale } from "@/lib/i18n";
+import { useHubTab } from "./useHubTab";
 
 export type ForeignTabId = "home" | "deals" | "months" | "places" | "about";
 
@@ -51,17 +52,9 @@ export function foreignActiveTabId(locale: ForeignLocale, pathname: string, hash
 
 export function ForeignHubNav({ locale }: { locale: ForeignLocale }) {
   const pathname = usePathname() ?? localePath(locale, "/");
-  const [hash, setHash] = useState("");
   const tabs = TABS[locale];
-
-  useEffect(() => {
-    const sync = () => setHash(window.location.hash);
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, [pathname]);
-
-  const activeId = foreignActiveTabId(locale, pathname, hash);
+  const resolve = useCallback((p: string, h: string) => foreignActiveTabId(locale, p, h), [locale]);
+  const { activeId, onTabClick } = useHubTab(locale, pathname, resolve);
 
   return (
     <nav
@@ -78,10 +71,7 @@ export function ForeignHubNav({ locale }: { locale: ForeignLocale }) {
             className={`site-bar-tab${active ? " active" : ""}`}
             aria-current={active ? "page" : undefined}
             aria-label={tab.label}
-            onClick={() => {
-              const i = tab.href.indexOf("#");
-              setHash(i >= 0 ? tab.href.slice(i) : "");
-            }}
+            onClick={(e) => onTabClick(tab.id, tab.href, e)}
           >
             <span className="site-bar-ico" aria-hidden>
               {tab.emoji}

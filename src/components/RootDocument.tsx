@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { UpdateWatcher } from "@/components/UpdateWatcher";
 import { CaptureFab } from "@/components/CaptureFab";
+import { AnchorAdOffset } from "@/components/AnchorAdOffset";
 import type { Locale } from "@/lib/i18n";
 
 // 시크릿에 줄바꿈이 섞여 들어와도 ads.txt·스크립트 주소가 깨지지 않게 다듬는다
@@ -54,6 +55,9 @@ export function RootDocument({ lang, locale = "ko", children }: { lang: string; 
             async
             crossOrigin="anonymous"
             src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}`}
+            // 자동 광고 앵커는 화면 아래에만 (애드센스 공식 허용 수정, support.google.com/adsense/answer/7478225).
+            // 위쪽 앵커는 body에 padding-top을 넣어 페이지·탭마다 녹색 머리 위 여백이 생겼다 사라졌다 했다 (SK 2026-12-16)
+            data-overlays="bottom"
           />
         )}
         {ADSENSE && (
@@ -71,6 +75,7 @@ export function RootDocument({ lang, locale = "ko", children }: { lang: string; 
         {children}
         <UpdateWatcher />
         <CaptureFab locale={locale} />
+        {ADSENSE && <AnchorAdOffset />}
         {CF_BEACON && (
           <script dangerouslySetInnerHTML={{ __html: beacon(CF_BEACON) }} />
         )}

@@ -198,7 +198,7 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
 
   return (
     <div className="shell">
-      <SiteHeader />
+      <SiteHeader overseasBanner={false} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* 예보를 못 그린 판이나 최근 정상 폴백 판은 정상 엣지 캐시에 넣지 않는다 (src/lib/edgePageCache.ts) */}
       {!forecast && <div hidden data-forecast-missing="" />}

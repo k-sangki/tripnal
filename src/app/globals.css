@@ -437,6 +437,103 @@ a[data-nocrawl] {
   font-weight: 600;
   color: #4b6a64;
 }
+/* 5초 순환 상단 탭 프로모션 배너 (HubPromoBanner) */
+.promo-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 11px 18px 8px;
+  transition: background 0.35s ease;
+}
+.promo-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  animation: promoIn 0.32s ease;
+}
+@keyframes promoIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.promo-emo {
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+}
+.promo-banner .ov-banner-text b {
+  color: var(--promo-ink, var(--pine));
+}
+.promo-banner .ov-banner-text small {
+  color: var(--promo-sub, #2f6b5e);
+}
+.promo-banner .promo-cta {
+  color: var(--promo-ink, var(--pine));
+  font-weight: 700;
+}
+.promo-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.promo-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(14, 59, 54, 0.18);
+  transition: width 0.25s ease, background 0.25s ease;
+}
+.promo-dot.on {
+  width: 18px;
+  background: var(--promo-ink, var(--pine));
+}
+.promo-golf {
+  background: linear-gradient(100deg, #d1f4de 0%, #eafbf0 50%, #ffffff 100%);
+  --promo-ink: #0f5132;
+  --promo-sub: #256c4a;
+}
+.promo-hiking {
+  background: linear-gradient(100deg, #d5ebff 0%, #eef7ff 50%, #ffffff 100%);
+  --promo-ink: #0b4a82;
+  --promo-sub: #2a6294;
+}
+.promo-tide {
+  background: linear-gradient(100deg, #c9eef0 0%, #e8fafa 50%, #ffffff 100%);
+  --promo-ink: #0c545a;
+  --promo-sub: #276c72;
+}
+.promo-camping {
+  background: linear-gradient(100deg, #ffe3cb 0%, #fff4e8 50%, #ffffff 100%);
+  --promo-ink: #8c3a0d;
+  --promo-sub: #a15226;
+}
+.promo-overseas {
+  background: linear-gradient(100deg, #c9f2e0 0%, #e3f9f0 45%, #ffffff 100%);
+  --promo-ink: #0e3b36;
+  --promo-sub: #2f6b5e;
+}
+@media (max-width: 440px) {
+  .promo-banner {
+    padding: 10px 14px 8px;
+  }
+  .promo-banner .ov-banner-text b {
+    font-size: 20px;
+  }
+  .promo-banner .ov-banner-text small {
+    font-size: 11.5px;
+  }
+}
 /* 좁은 화면에서는 헤더 슬로건을 빼서 메뉴 두 개가 한 줄에 들어가게 (푸터·캡처에는 그대로) */
 @media (max-width: 389px) {
   .topbar .slogan {

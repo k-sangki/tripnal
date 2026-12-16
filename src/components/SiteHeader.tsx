@@ -8,6 +8,7 @@ import { AdSlot } from "./AdSlot";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { NewsTicker } from "./NewsTicker";
 import { TopHubNav } from "./TopHubNav";
+import { HubPromoBanner } from "./HubPromoBanner";
 
 const OV_FONT = `https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=${encodeURIComponent("해외날씨·여행지")}&display=swap`;
 /** 띠 아랫줄: 날씨(맑은 곳)와 돈(싼 곳) 두 가지 이득을 짧게, 수고는 적게(3초) */
@@ -34,8 +35,8 @@ export function OverseasBanner({ className }: { className?: string }) {
 }
 
 /**
- * overseasBanner: 맨 위 "해외날씨 보러가기" 띠 카드 (해외 날씨 페이지에서는 끈다).
- * news: 해외날씨 띠 아래 "날씨 속보" 흐르는 띠 (메인만, 2026-12-10 SK).
+ * overseasBanner: 상단 탭 5개(골프·등산·낚시·캠핑·해외)를 5초마다 순환 소개하는 배너 (해외 날씨 페이지에서는 끈다).
+ * news: 배너 아래 "날씨 속보" 흐르는 띠 (메인만, 2026-12-10 SK).
  * topAd: 모바일 페이지 최상단(로고 위) 낮은 가로 배너(TopAd). 12/8 SK 결정으로 구글 자동 광고 상단 앵커로 대체해 기본 끔 (되돌리려면 true).
  */
 export function SiteHeader({
@@ -62,7 +63,7 @@ export function SiteHeader({
           <TopHubNav />
         </div>
       </header>
-      {overseasBanner && <OverseasBanner />}
+      {overseasBanner && <HubPromoBanner />}
       {news && <NewsTicker />}
     </>
   );

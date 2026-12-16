@@ -437,15 +437,36 @@ a[data-nocrawl] {
   font-weight: 600;
   color: #4b6a64;
 }
-/* 5초 순환 상단 탭 프로모션 배너 (HubPromoBanner) */
-.promo-banner {
+/* 5초 순환 상단 탭 1조각 3D 빌보드 플립 프로모션 배너 (HubPromoBanner) */
+.promo-stage {
+  margin-bottom: 12px;
+  perspective: 900px;
+}
+.promo-flipper {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(0deg);
+  will-change: transform;
+}
+.promo-flipper.flipping {
+  transition: transform 0.62s cubic-bezier(0.42, 0.04, 0.22, 1);
+  transform: rotateX(180deg);
+}
+.promo-face {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
+  margin-bottom: 0;
   padding: 11px 18px 8px;
-  transition: background 0.35s ease;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.promo-face-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(-180deg);
 }
 .promo-link {
   display: flex;
@@ -454,30 +475,19 @@ a[data-nocrawl] {
   gap: 12px;
   text-decoration: none;
   color: inherit;
-  animation: promoIn 0.32s ease;
-}
-@keyframes promoIn {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 .promo-emo {
   font-style: normal;
   font-size: 20px;
   line-height: 1;
 }
-.promo-banner .ov-banner-text b {
+.promo-face .ov-banner-text b {
   color: var(--promo-ink, var(--pine));
 }
-.promo-banner .ov-banner-text small {
+.promo-face .ov-banner-text small {
   color: var(--promo-sub, #2f6b5e);
 }
-.promo-banner .promo-cta {
+.promo-face .promo-cta {
   color: var(--promo-ink, var(--pine));
   font-weight: 700;
 }
@@ -524,13 +534,13 @@ a[data-nocrawl] {
   --promo-sub: #2f6b5e;
 }
 @media (max-width: 440px) {
-  .promo-banner {
+  .promo-face {
     padding: 10px 14px 8px;
   }
-  .promo-banner .ov-banner-text b {
+  .promo-face .ov-banner-text b {
     font-size: 20px;
   }
-  .promo-banner .ov-banner-text small {
+  .promo-face .ov-banner-text small {
     font-size: 11.5px;
   }
 }

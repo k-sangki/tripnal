@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { activeTabId } from "./TopHubNav";
+import { foreignActiveTabId } from "./ForeignHubNav";
+import { pickRandomNext } from "./DealsBanner";
 
 describe("TopHubNav activeTabId", () => {
   it("matches each dedicated tab route directly", () => {
@@ -20,5 +22,42 @@ describe("TopHubNav activeTabId", () => {
     expect(activeTabId("/guide/winter-fishing")).toBe("home");
     expect(activeTabId("/weekend")).toBe("home");
     expect(activeTabId("/about")).toBe("home");
+  });
+});
+
+describe("ForeignHubNav foreignActiveTabId", () => {
+  it("matches foreign tabs across en, ja, and zh", () => {
+    expect(foreignActiveTabId("en", "/en")).toBe("home");
+    expect(foreignActiveTabId("en", "/en/korea/12")).toBe("months");
+    expect(foreignActiveTabId("en", "/en", "#months")).toBe("months");
+    expect(foreignActiveTabId("en", "/en", "#places")).toBe("places");
+    expect(foreignActiveTabId("en", "/en/about")).toBe("about");
+
+    expect(foreignActiveTabId("ja", "/ja/deals")).toBe("deals");
+    expect(foreignActiveTabId("ja", "/ja/korea/1")).toBe("months");
+    expect(foreignActiveTabId("zh", "/zh/deals")).toBe("deals");
+    expect(foreignActiveTabId("zh", "/zh", "#places")).toBe("places");
+  });
+
+  it("defaults to home on non-tab routes", () => {
+    expect(foreignActiveTabId("en", "/en/weather/seoul")).toBe("home");
+    expect(foreignActiveTabId("en", "/en/privacy")).toBe("home");
+    expect(foreignActiveTabId("ja", "/ja/weather/busan")).toBe("home");
+    expect(foreignActiveTabId("ja", "/ja/about")).toBe("home");
+    expect(foreignActiveTabId("zh", "/zh/weather/jeju")).toBe("home");
+  });
+});
+
+describe("DealsBanner pickRandomNext", () => {
+  it("always selects a different index when length > 1", () => {
+    for (let cur = 0; cur < 7; cur++) {
+      for (const r of [0, 0.2, 0.5, 0.85, 0.9999]) {
+        const next = pickRandomNext(cur, 7, () => r);
+        expect(next).toBeGreaterThanOrEqual(0);
+        expect(next).toBeLessThan(7);
+        expect(next).not.toBe(cur);
+      }
+    }
+    expect(pickRandomNext(0, 1)).toBe(0);
   });
 });

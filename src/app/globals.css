@@ -143,6 +143,43 @@ a[data-nocrawl] {
   flex-direction: column;
   gap: 9px;
 }
+.site-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.site-bar-langs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.site-bar-lang {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.site-bar-lang:hover {
+  background: rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+@media (max-width: 519px) {
+  .site-bar-head .slogan {
+    display: none;
+  }
+  .site-bar-lang {
+    padding: 3.5px 7px;
+    font-size: 11px;
+  }
+}
 .site-bar .brand {
   display: inline-flex;
   align-items: baseline;
@@ -158,7 +195,7 @@ a[data-nocrawl] {
 .site-bar-tabs {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--tab-cols, 6), minmax(0, 1fr));
   gap: 2px;
   background: rgba(255, 255, 255, 0.12);
   padding: 3px;
@@ -519,6 +556,47 @@ a[data-nocrawl] {
   --promo-ink: #0e3b36;
   --promo-sub: #2f6b5e;
 }
+.ov-banner.main.promo-face.promo-face-foreign {
+  border: 1px solid var(--deal-border, transparent);
+}
+.promo-face-foreign .ov-banner-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  gap: 2px;
+}
+.promo-face-foreign .ov-banner-title {
+  max-width: 100%;
+  min-width: 0;
+}
+.promo-face.promo-face-foreign .ov-banner-text b {
+  font-family: var(--font);
+  font-weight: 800;
+  font-size: 15.5px;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.promo-face-foreign .promo-ellipsis {
+  flex-shrink: 1;
+  min-width: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.promo-face-foreign .ov-banner-text small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deal-flip-tone {
+  background: linear-gradient(100deg, var(--deal-soft, #fcefc7) 0%, var(--deal-bg, #fffbeb) 52%, #ffffff 100%);
+  --promo-ink: var(--deal-accent, var(--pine));
+  --promo-sub: var(--ink-2);
+}
 @media (max-width: 440px) {
   .promo-stage {
     height: 48px;
@@ -528,6 +606,9 @@ a[data-nocrawl] {
   }
   .promo-face .ov-banner-text b {
     font-size: 18px;
+  }
+  .promo-face.promo-face-foreign .ov-banner-text b {
+    font-size: 14px;
   }
   .promo-face .ov-banner-text small {
     font-size: 11px;

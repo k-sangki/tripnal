@@ -1,16 +1,21 @@
 name: og-check
 on: push
+permissions: { contents: write }
 jobs:
   c:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          set +e
-          for id in haeundae-light-2026 gyeongju-new-year-2027; do for l in ja zh; do
-            curl -s -A Twitterbot "https://tripnalc.com/$l/deals?d=$id" | grep -o '<meta[^>]*twitter:image[^>]*>' | head -1
-            img=$(curl -s -A Twitterbot "https://tripnalc.com/$l/deals?d=$id" | grep -o 'twitter:image" content="[^"]*' | head -1 | sed 's/.*content="//;s/&amp;/\&/g')
-            curl -s -o o.png -w "og $l $id %{http_code} %{content_type} %{size_download}\n" "$img"; file o.png
+          set +e; mkdir -p fetched
+          for u in "https://mediahub.seoul.go.kr/archives/2020215"; do
+            curl -sL -A "Mozilla/5.0" "$u" -o p.html; echo "== $u $(wc -c < p.html)"
+            grep -oiE '(src|href)="[^"]+\.(jpg|jpeg|png)[^"]*"' p.html | sed -E 's/^(src|href)="//;s/"$//;s/&amp;/\&/g' | grep -v -i "logo\|icon\|banner\|sns\|btn\|common\|ico_" | sort -u | head -12 | while read -r v; do
+              case "$v" in http*) w="$v";; //*) w="https:$v";; /*) w="https://mediahub.seoul.go.kr$v";; *) w="https://mediahub.seoul.go.kr/$v";; esac
+              f="fetched/$(echo "$w" | md5sum | cut -c1-8).img"; curl -sL -A "Mozilla/5.0" "$w" -o "$f"; echo "$f | $w | $(wc -c < "$f")" >> fetched/list.txt
+            done
           done
-          curl -s -o /dev/null -w "card $id %{http_code} %{content_type}\n" "https://tripnalc.com/deals/$id.jpg"; done
-          curl -s -A Twitterbot https://tripnalc.com/ja/deals | grep -o '海雲台光祭り\|慶州で年越し' | sort | uniq -c
-          for u in https://www.busan.go.kr/zhs/bsevents/1762655 https://www.busan.go.kr/jpn/bsevents/1762649 "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4933"; do curl -sL -A "Mozilla/5.0" -o /dev/null -w "$u %{http_code}\n" "$u" || curl -sL --ciphers DEFAULT@SECLEVEL=1 -A "Mozilla/5.0" -o /dev/null -w "$u %{http_code} (seclevel1)\n" "$u"; done
+          curl -s "https://tripnalc.com/api/forecast?slug=jeju" -o fetched/jeju.json; curl -s "https://tripnalc.com/api/forecast?lat=33.4996&lon=126.5312" -o fetched/jeju2.json; wc -c fetched/*.json
+          cat fetched/list.txt
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add fetched && git commit -qm "temp: fetched [skip ci]" && git push -q

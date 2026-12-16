@@ -7,6 +7,7 @@ import { TopAd, type TopAdHouse } from "./TopAd";
 import { AdSlot } from "./AdSlot";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { NewsTicker } from "./NewsTicker";
+import { TopHubNav } from "./TopHubNav";
 
 const OV_FONT = `https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=${encodeURIComponent("해외날씨·여행지")}&display=swap`;
 /** 띠 아랫줄: 날씨(맑은 곳)와 돈(싼 곳) 두 가지 이득을 짧게, 수고는 적게(3초) */
@@ -52,16 +53,14 @@ export function SiteHeader({
   return (
     <>
       {topAd && <TopAd house={house} />}
-      <header className="topbar">
-        <Link href="/" aria-label="트립날씨 tripnalc 홈" className="brand">
-          <Logo />
-          <span className="slogan">{SLOGAN_C}</span>
-        </Link>
-        <nav className="top-nav">
-          <span className="tagline">
-            <Link href="/golf">전국 골프장</Link>·<Link href="/weather">장소별 날씨</Link>
-          </span>
-        </nav>
+      <header className="site-bar no-capture">
+        <div className="site-bar-inner">
+          <Link href="/" aria-label="트립날씨 tripnalc 홈" className="brand">
+            <Logo dark />
+            <span className="slogan">{SLOGAN_C}</span>
+          </Link>
+          <TopHubNav />
+        </div>
       </header>
       {overseasBanner && <OverseasBanner />}
       {news && <NewsTicker />}

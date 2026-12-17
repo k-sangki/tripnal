@@ -905,6 +905,11 @@ a[data-nocrawl] {
   height: 100px;
   margin-top: 8px;
 }
+/* 모바일 날짜 선택 카드와 예보 사이 100px 배너 (SK 2026-12-17 A안). .layout 순서상 기간(4)과 예보(5) 사이 */
+.ad-top-wrap.ad-mid {
+  order: 4;
+  margin-top: 0;
+}
 .ad-top-house {
   position: absolute;
   inset: 0;

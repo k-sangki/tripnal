@@ -17,9 +17,9 @@ export const HOUSE_WEEKEND: TopAdHouse = {
  * 높이 100px 고정 자리: 광고가 채워지면 광고가 위를 덮고, 안 채워지거나 차단되면 아래 띠(house)가 보인다.
  * 자리가 접히지 않아 화면이 흔들리지 않는다(CLS 0). PC(1024px 이상)는 숨김.
  */
-export function TopAd({ house = HOUSE_WEEKEND }: { house?: TopAdHouse }) {
+export function TopAd({ house = HOUSE_WEEKEND, className }: { house?: TopAdHouse; className?: string }) {
   return (
-    <div className="ad-top-wrap mobile-only">
+    <div className={`ad-top-wrap mobile-only${className ? ` ${className}` : ""}`}>
       <Link href={house.href} className="ad-top-house">
         <span className="ov-banner-text">
           <b>{house.title}</b>

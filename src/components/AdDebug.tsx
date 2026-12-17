@@ -10,7 +10,14 @@ export function AdDebug() {
   const [lines, setLines] = useState<string[] | null>(null);
 
   useEffect(() => {
-    if (!new URLSearchParams(location.search).has("addebug")) return;
+    // 장소 페이지는 열리자마자 주소의 쿼리를 바꿔서(act·from 등) 처음 연 주소(navigation 항목)로 확인하고, 이번 탭에서는 계속 켠다
+    const first = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.name ?? "";
+    try {
+      if (first.includes("addebug") || location.search.includes("addebug")) sessionStorage.setItem("tripnal:addebug", "1");
+      if (!sessionStorage.getItem("tripnal:addebug")) return;
+    } catch {
+      return;
+    }
     const read = () =>
       setLines([
         `w=${innerWidth} ua=${navigator.userAgent.slice(0, 60)}`,

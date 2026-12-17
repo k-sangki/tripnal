@@ -910,6 +910,15 @@ a[data-nocrawl] {
   order: 4;
   margin-top: 0;
 }
+/* 고정 크기(320×100) 광고는 가운데에 두고, 채워지면 양옆으로 띠 글자가 비치지 않게 띠를 숨긴다 */
+.ad-slot.ad-top.ad-fixed {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+.ad-top-wrap:has(.ad-slot.ad-top[data-ad-status="filled"]) .ad-top-house {
+  visibility: hidden;
+}
 .ad-top-house {
   position: absolute;
   inset: 0;

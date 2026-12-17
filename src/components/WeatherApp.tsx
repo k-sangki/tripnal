@@ -367,7 +367,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
           )}
         </div>
         {/* 모바일: 날짜 선택 카드와 예보 사이 낮은 배너 (높이 100px 고정, 비면 아래 띠가 보여 흔들림 없음. SK 2026-12-17) */}
-        {ads && <TopAd className="ad-mid" slot={AD_SLOTS.mid} house={MID_HOUSE[locale]} />}
+        {ads && <TopAd className="ad-mid" slot={AD_SLOTS.mid} fixed={{ width: 320, height: 100 }} house={MID_HOUSE[locale]} />}
         {ads && (
           <div className="o-ad pc-only">
             <AdSlot slot={AD_SLOTS.side} />

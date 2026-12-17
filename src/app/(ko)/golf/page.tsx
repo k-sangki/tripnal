@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GolfFinder } from "@/components/GolfFinder";
+import { WeatherApp } from "@/components/WeatherApp";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { GOLF_COURSES, activeGolfRegions, coursesIn } from "@/lib/golf";
 import { Flag } from "@/components/Flag";
@@ -25,7 +26,10 @@ export default function GolfIndex() {
   };
   return (
     <div className="shell">
-      <SiteHeader />
+      {/* 예보 화면 안에 홍보 띠가 있어 머리 띠는 끈다 (메인과 같게) */}
+      <SiteHeader overseasBanner={false} />
+      {/* 상단 골프 탭: 메인과 같은 예보 화면을 골프 기준으로 (SK 2026-12-17) */}
+      <WeatherApp initialPlace={null} initialLeisure="golf" tabMode lockLeisure />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <h1 style={{ fontSize: 24, letterSpacing: "-0.03em" }}>⛳ 전국 골프장 날씨</h1>
       <p className="sub" style={{ margin: "4px 0 12px" }}>

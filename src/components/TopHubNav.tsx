@@ -15,15 +15,14 @@ interface HubTab {
 
 /**
  * 한국어 페이지 최상단 단일 탭 메뉴 (메인 · 골프 · 등산 · 물때·낚시 · 캠핑 · 해외여행).
- * 등산·캠핑 전용 페이지가 개설되기 전에는 /weather#hiking, /weather#camping 으로 연결해
- * 404 없이 101대 명산·캠핑장 목록으로 바로 이동한다.
+ * 골프·등산·물때·캠핑 탭은 메인과 같은 예보 화면을 그 활동 기준으로 보여 준다 (SK 2026-12-17, 등산·캠핑은 독립 페이지).
  */
 const TABS: HubTab[] = [
   { id: "home", href: "/", emoji: "🏠", label: "메인" },
   { id: "golf", href: "/golf", emoji: "⛳", label: "골프" },
-  { id: "hiking", href: "/weather#hiking", emoji: "⛰️", label: "등산" },
+  { id: "hiking", href: "/hiking", emoji: "⛰️", label: "등산" },
   { id: "tide", href: "/tide", emoji: "🎣", label: "물때·낚시", shortLabel: "낚시" },
-  { id: "camping", href: "/weather#camping", emoji: "🏕️", label: "캠핑" },
+  { id: "camping", href: "/camping", emoji: "🏕️", label: "캠핑" },
   { id: "overseas", href: "/overseas", emoji: "✈️", label: "해외여행", shortLabel: "해외" },
 ];
 

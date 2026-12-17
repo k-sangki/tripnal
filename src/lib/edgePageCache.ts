@@ -13,7 +13,7 @@ const HOUR = 60 * MIN;
 
 /** 경로별 보관 시간(초). 목록에 없는 경로(검색·알림 등)는 보관하지 않는다 */
 export function cacheTtl(pathname: string): number | null {
-  if (pathname === "/" || pathname === "/weekend" || pathname === "/weather" || pathname.startsWith("/weather/")) return 15 * MIN;
+  if (pathname === "/" || pathname === "/weekend" || pathname === "/hiking" || pathname === "/camping" || pathname === "/weather" || pathname.startsWith("/weather/")) return 15 * MIN;
   // 영어·일본어 홈과 장소 페이지 (한국어 장소 페이지와 같다), 도시 월별 평년 날씨
   if (/^\/(en|ja|zh)(\/weather\/[^/]+(\/\d{1,2})?)?$/.test(pathname)) return 15 * MIN;
   // 한국 전체 월별 평년 날씨 (외국어)

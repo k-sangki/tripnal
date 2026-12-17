@@ -122,7 +122,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       {/* 홈 기본 서울 예보가 누락·지연 폴백이면 엣지 캐시에 장기 보관하지 않는다 (edgePageCache.ts) */}
       {!place && !defaultForecast && <div hidden data-forecast-missing="" />}
       {!place && defaultForecast?.stale && <div hidden data-forecast-stale="" />}
-      <WeatherApp initialPlace={place} defaultForecast={defaultForecast} initialLeisure={one(sp.act)} initialFrom={one(sp.from)} initialTo={one(sp.to)} initialInterval={one(sp.int)} />
+      <WeatherApp initialPlace={place} defaultForecast={defaultForecast} initialLeisure={one(sp.act)} initialFrom={one(sp.from)} initialTo={one(sp.to)} initialInterval={one(sp.int)} tabMode />
       <SiteFooter install={false} />
     </div>
   );

@@ -11,6 +11,7 @@ import { FORECAST_VERSION } from "@/lib/forecastClient";
 import { kstDate, kstHourKey } from "@/lib/time";
 import type { Forecast } from "@/lib/weather/types";
 import { AdSlot } from "./AdSlot";
+import { TopAd, HOUSE_WEEKEND, type TopAdHouse } from "./TopAd";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { CaptureFrame } from "./CaptureFrame";
 import { AlertButton } from "./AlertButton";
@@ -90,6 +91,14 @@ function store(): Storage | null {
     return null;
   }
 }
+
+/** 날짜 선택 아래 광고가 비었을 때 보일 띠 (언어별) */
+const MID_HOUSE: Record<string, TopAdHouse> = {
+  ko: HOUSE_WEEKEND,
+  ja: { href: "/ja/deals", title: "🎁 韓国旅行のお得情報", sub: "割引・無料イベントまとめ", more: "見る →" },
+  zh: { href: "/zh/deals", title: "🎁 韓國旅遊優惠情報", sub: "折扣・免費活動整理", more: "查看 →" },
+  en: { href: "/en", title: "☀️ Weather for places in Korea", sub: "16-day forecast, every 3 hours", more: "See all →" },
+};
 
 export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, overseasOffset, nearby, ads = true, defaultForecast }: Props) {
   const router = useRouter();
@@ -357,6 +366,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
             </div>
           )}
         </div>
+        {/* 모바일: 날짜 선택 카드와 예보 사이 낮은 배너 (높이 100px 고정, 비면 아래 띠가 보여 흔들림 없음. SK 2026-12-17) */}
+        {ads && <TopAd className="ad-mid" house={MID_HOUSE[locale]} />}
         {ads && (
           <div className="o-ad pc-only">
             <AdSlot slot={AD_SLOTS.side} />

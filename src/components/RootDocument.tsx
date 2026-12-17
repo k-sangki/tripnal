@@ -4,6 +4,7 @@ import { PullToRefresh } from "@/components/PullToRefresh";
 import { UpdateWatcher } from "@/components/UpdateWatcher";
 import { CaptureFab } from "@/components/CaptureFab";
 import { AnchorAdOffset } from "@/components/AnchorAdOffset";
+import { AdDebug } from "@/components/AdDebug";
 import type { Locale } from "@/lib/i18n";
 
 // 시크릿에 줄바꿈이 섞여 들어와도 ads.txt·스크립트 주소가 깨지지 않게 다듬는다
@@ -76,6 +77,7 @@ export function RootDocument({ lang, locale = "ko", children }: { lang: string; 
         <UpdateWatcher />
         <CaptureFab locale={locale} />
         {ADSENSE && <AnchorAdOffset />}
+        {ADSENSE && <AdDebug />}
         {CF_BEACON && (
           <script dangerouslySetInnerHTML={{ __html: beacon(CF_BEACON) }} />
         )}

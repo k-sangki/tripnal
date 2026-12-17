@@ -67,6 +67,13 @@ interface Props {
    * 브라우저에서는 지금처럼 마지막 장소 → 현재 위치 순으로 바꾼다.
    */
   defaultForecast?: Forecast | null;
+  /**
+   * 상단 탭 화면(메인·골프·등산·물때·캠핑, SK 2026-12-17): 활동 고르기 칸을 없애고 탭이 활동을 정한다.
+   * 마지막에 본 활동을 저장소에서 되살리지 않는다 (탭마다 그 활동 항목이 위로 오게).
+   */
+  tabMode?: boolean;
+  /** 골프·등산·물때·캠핑 탭: 다른 곳을 검색·선택해도 활동은 그 탭 것으로 둔다 (메인 탭은 검색한 곳에 맞게 바뀜) */
+  lockLeisure?: boolean;
 }
 
 /** 외국어 화면에서 고를 수 있는 활동 (화면 글자가 번역된 것만) */
@@ -100,7 +107,7 @@ const MID_HOUSE: Record<string, TopAdHouse> = {
   en: { href: "/en", title: "☀️ Weather for places in Korea", sub: "16-day forecast, every 3 hours", more: "See all →" },
 };
 
-export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, overseasOffset, nearby, ads = true, defaultForecast }: Props) {
+export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, overseasOffset, nearby, ads = true, defaultForecast, tabMode = false, lockLeisure = false }: Props) {
   const router = useRouter();
   const { locale, units, setUnits } = useLocale();
   const t = useT();
@@ -143,6 +150,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   const forecastFor = useRef<string | null>(firstForecast && (initialPlace ?? serverDefault) ? placeKey((initialPlace ?? serverDefault)!) : null);
 
   const leisure = getLeisure(leisureId);
+  const HeroName = lockLeisure ? "h2" : "h1";
 
   const locate = useCallback(
     (silent = false) => {
@@ -226,7 +234,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
           // 브라우저 저장소는 하이드레이션 이후에만 읽을 수 있다
           // eslint-disable-next-line react-hooks/set-state-in-effect
           setPlace(s.place);
-          if (s.leisure && !initialLeisure) setLeisureId(getLeisure(s.leisure).id);
+          if (s.leisure && !initialLeisure && !tabMode) setLeisureId(getLeisure(s.leisure).id);
           return;
         }
       } catch {}
@@ -315,7 +323,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               onSelect={({ act, ...p }) => {
                 // 검색한 곳에 맞는 활동으로 바꾼다 (골프장→골프, 캠핑장→캠핑, 산→등산, 낚시터→낚시, 스키장→스키, 나머지 여행. 2026-12-07 SK)
                 // 외국어 화면은 여행·등산·스키 셋만 있어 활동을 그대로 둔다
-                if (foreign) return choose(p);
+                if (foreign || lockLeisure) return choose(p);
                 const id = getLeisure(act).id;
                 setLeisureId(id);
                 choose(p, id);
@@ -382,7 +390,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
             <MyPlaces
               today={today}
               onPick={(p) => {
-                setLeisureId(getLeisure(p.act).id);
+                if (!lockLeisure) setLeisureId(getLeisure(p.act).id);
                 choose({ name: p.name, lat: p.lat, lon: p.lon, address: p.address, elevation: p.elevation });
               }}
             />
@@ -408,10 +416,11 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                 {intervalLong(interval, locale)} · {t("최대 16일")}
               </span>
             </div>
-            <h1 className="hero-name">
+            {/* 탭 페이지(골프·등산·물때·캠핑)는 페이지 제목(h1)이 따로 있어 장소 이름은 h2로 */}
+            <HeroName className="hero-name">
               {place?.name ?? t("위치 확인 중")}
               {headingSuffix && <span className="h1-suffix"> {headingSuffix}</span>}
-            </h1>
+            </HeroName>
             {place?.address && place.address !== place.name && <div className="hero-addr">{place.address}</div>}
             <div className="hero-meta">
               <span className="pill mint">{farOn ? farLabel(far!, locale) : periodLabel(period, locale)}</span>
@@ -503,7 +512,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                   ))}
                 {/* 외국어 페이지는 장소에 맞는 활동 하나로 고정한다 (활동 목록은 한국 레저 위주라서) */}
                 {/* 외국어 화면은 번역된 여행·등산·스키 셋만 (활동 목록은 한국 레저 위주라서) */}
-                {!simple && (
+                {!simple && !tabMode && (
                   <div className="card act-card">
                     {foreign ? (
                       <div className="grp-grid" role="group" aria-label={t("활동 선택")}>

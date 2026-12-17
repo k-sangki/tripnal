@@ -20,7 +20,8 @@ export default function PlacesIndex() {
       <SeasonNav />
       {LEISURES.map((l) => {
         const list = PLACES.filter((p) => p.leisure === l.id);
-        if (!list.length) return null;
+        // 자전거·스키는 이 목록에서 뺀다 (SK 2026-12-17). 장소 페이지는 그대로
+        if (!list.length || l.id === "cycling" || l.id === "ski") return null;
         // 골프장은 수가 많아 전국 골프장 날씨(/golf)로 보낸다
         if (l.id === "golf")
           return (

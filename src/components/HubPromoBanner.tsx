@@ -24,7 +24,7 @@ const SLIDES: PromoSlide[] = [
   },
   {
     id: "hiking",
-    href: "/weather#hiking",
+    href: "/hiking",
     title: "전국 101대 명산 날씨",
     emoji: "⛰️",
     sub: "평지 말고 정상 고도 보정! 체감온도·돌풍·산행 길잡이",
@@ -40,7 +40,7 @@ const SLIDES: PromoSlide[] = [
   },
   {
     id: "camping",
-    href: "/weather#camping",
+    href: "/camping",
     title: "전국 캠핑장 날씨",
     emoji: "🏕️",
     sub: "밤 최저기온·일교차·타프 돌풍, 1박2일 준비 한눈에",

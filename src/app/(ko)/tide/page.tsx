@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { TideBoard } from "@/components/TideBoard";
+import { WeatherApp } from "@/components/WeatherApp";
 import { seasonDays } from "@/lib/seasonal";
 import { loadTideDay, muldaeWeek, SEAS, TIDE_PLACES, tideRows } from "@/lib/tide";
 import { kstDate, shortDateKo } from "@/lib/time";
@@ -24,7 +25,10 @@ export default async function TidePage() {
 
   return (
     <div className="shell">
-      <SiteHeader />
+      {/* 예보 화면 안에 홍보 띠가 있어 머리 띠는 끈다 (메인과 같게) */}
+      <SiteHeader overseasBanner={false} />
+      {/* 상단 물때 탭: 메인과 같은 예보 화면을 낚시 기준으로 (SK 2026-12-17) */}
+      <WeatherApp initialPlace={null} initialLeisure="fishing" tabMode lockLeisure />
       <h1 style={{ fontSize: 24, letterSpacing: "-0.03em" }}>물때표 · 전국 바다날씨</h1>
       <p className="sub" style={{ margin: "4px 0 0" }}>
         {shortDateKo(today)} · 만조·간조는 가장 가까운 국립해양조사원 관측소 기준

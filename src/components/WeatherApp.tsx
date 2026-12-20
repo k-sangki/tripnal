@@ -354,7 +354,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
             )}
           </div>
         )}
-        <div className="o-controls card">
+        <div className="o-controls card" id="period-pick">
           <div className={farOn ? "is-off" : undefined} inert={farOn}>
             <PeriodPicker value={period} today={today} onChange={setPeriod} />
           </div>

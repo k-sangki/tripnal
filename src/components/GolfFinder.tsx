@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { matchScore } from "@/lib/fuzzy";
 import { GOLF_WEATHER_FILTERS, matchCourse, type GolfDaysData, type GolfMatch, type GolfPartPick, type GolfWeatherFilter } from "@/lib/golfDays";
 import { clampPeriod, type Period } from "@/lib/period";
@@ -57,17 +57,17 @@ const PART_CHIPS: { id: GolfPartPick; label: string }[] = [
   { id: 2, label: "3부 야간" },
 ];
 
-/** 위 예보 화면에서 고른 기간 (WeatherApp이 tripnal:period로 알려 준다) */
+/** 위 예보 화면에서 고른 기간 (WeatherApp이 window.__tripnalPeriod에 두고 tripnal:period로 알려 준다) */
+const subscribePeriod = (cb: () => void) => {
+  window.addEventListener("tripnal:period", cb);
+  return () => window.removeEventListener("tripnal:period", cb);
+};
+const periodSnapshot = () => (window as unknown as { __tripnalPeriod?: Period }).__tripnalPeriod ?? null;
+
 function useSelectedPeriod(): Period {
-  const [period, setPeriod] = useState<Period>(() => clampPeriod(null, null, kstDate()));
-  useEffect(() => {
-    const now = (window as unknown as { __tripnalPeriod?: Period }).__tripnalPeriod;
-    if (now) setPeriod(now);
-    const on = (e: Event) => setPeriod((e as CustomEvent<Period>).detail);
-    window.addEventListener("tripnal:period", on);
-    return () => window.removeEventListener("tripnal:period", on);
-  }, []);
-  return period;
+  const picked = useSyncExternalStore(subscribePeriod, periodSnapshot, () => null);
+  const fallback = useMemo(() => clampPeriod(null, null, kstDate()), []);
+  return picked ?? fallback;
 }
 
 /** 고른 기간의 골프장별 1·2·3부 요약. 날씨 필터를 처음 켤 때부터 받는다 */
@@ -167,8 +167,17 @@ export function GolfFinder({ regions }: { regions: GolfRegionRow[] }) {
               </nav>
             </div>
             <div className="tf-row">
-              <h3>
-                날씨 <span className="golf-period">{periodText} 예보</span>
+              <h3 className="golf-weather-head">
+                <span>
+                  날씨 <span className="golf-period">{periodText} 예보</span>
+                </span>
+                <button
+                  type="button"
+                  className="golf-repick"
+                  onClick={() => document.getElementById("period-pick")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                >
+                  다른 날짜 보기 ↑
+                </button>
               </h3>
               <nav className="tf-chips" aria-label="날씨">
                 {GOLF_WEATHER_FILTERS.map((f) => (

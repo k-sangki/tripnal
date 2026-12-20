@@ -5014,3 +5014,24 @@ button.cc-col.on {
 .golf-filter .tf-chips.golf-regions button {
   flex: none;
 }
+.golf-weather-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.golf-repick {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--pine);
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--pine);
+  cursor: pointer;
+}
+#period-pick {
+  scroll-margin-top: 150px;
+}

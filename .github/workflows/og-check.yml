@@ -1,16 +1,17 @@
 name: og-check
 on: push
+permissions: { contents: write }
 jobs:
   c:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          set +e
-          id=k-eta-exemption-2027
-          for l in ja zh; do
-            img=$(curl -s -A Twitterbot "https://tripnalc.com/$l/deals?d=$id" | grep -o 'twitter:image" content="[^"]*' | head -1 | sed 's/.*content="//;s/&amp;/\&/g'); echo "IMG $l $img"
-            curl -s -o o.png -w "OG $l %{http_code} %{content_type}\n" "$img"
-            img=$(curl -s -A Twitterbot "https://tripnalc.com/$l/weather/jeju" | grep -o 'twitter:image" content="[^"]*' | head -1 | sed 's/.*content="//;s/&amp;/\&/g')
-            curl -s -o o.png -w "OG jeju $l %{http_code} %{content_type}\n" "$img"
-          done
-          curl -s -o /dev/null -w "CARD %{http_code} %{content_type}\n" "https://tripnalc.com/deals/$id.jpg"
+          set +e; mkdir -p fetched
+          curl -sL -m 40 -A "Mozilla/5.0" "https://mediahub.seoul.go.kr/uploads/mediahub/2026/12/hDuacTpuqaxkRDULRXOpGIyVRbSoVFrO.jpg" -o fetched/sauna.jpg
+          curl -sL -m 40 -A "Mozilla/5.0" "https://mediahub.seoul.go.kr/uploads/mediahub/2026/12/ZnsAbRRALmuIUeStusHDUDFQSxqOuXCV.jpg" -o fetched/main.jpg
+          curl -s -m 60 "https://tripnalc.com/api/forecast?lat=35.1796&lon=129.0756" -o fetched/busan.json
+          curl -s -m 60 "https://tripnalc.com/api/forecast?lat=37.5663&lon=126.9779" -o fetched/seoul.json
+          for u in "https://hangang.seoul.go.kr/www/eventMng/detail.do?evntSn=495&mid=538" https://www.hangangchristmas.co.kr/ https://winta.co.kr/; do curl -sL -m 30 -A "Mozilla/5.0" -o /dev/null -w "PAGE $u %{http_code}\n" "$u"; done
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add fetched && git commit -qm "temp: fetched [skip ci]" && git push -q

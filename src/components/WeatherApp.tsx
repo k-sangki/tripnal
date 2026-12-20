@@ -303,6 +303,12 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
     if (!place.slug) store()?.setItem(storeKey(locale), JSON.stringify({ place, leisure: leisureId }));
   }, [place, serverDefault, leisureId, interval, period, verdictDate, today, locale]);
 
+  // 고른 기간을 같은 페이지의 다른 화면(전국 골프장 보기 날씨 필터)에 알린다
+  useEffect(() => {
+    (window as unknown as { __tripnalPeriod?: Period }).__tripnalPeriod = period;
+    window.dispatchEvent(new CustomEvent<Period>("tripnal:period", { detail: period }));
+  }, [period]);
+
   const days = useMemo(() => (forecast ? forecast.days.filter((d) => inPeriod(d.date, period)) : []), [forecast, period]);
 
   const shareUrl = typeof window === "undefined" ? "https://tripnalc.com" : window.location.href;

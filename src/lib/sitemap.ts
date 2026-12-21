@@ -19,7 +19,7 @@ import LASTMOD from "@/data/lastmod.json";
 import { PLACE_TEXT } from "@/data/places-i18n";
 import { activeGolfRegions } from "@/lib/golf";
 import { FOREIGN_LOCALES, languageAlternates, localePath } from "@/lib/i18n";
-import { golfRegionGoogleIndexed, googleGraduated, localeIndexed, overseasGoogleIndexed } from "@/lib/indexing";
+import { INDEXED_FOREIGN_PAGES, golfRegionGoogleIndexed, googleGraduated, localeIndexed, overseasGoogleIndexed } from "@/lib/indexing";
 import { DESTINATIONS } from "@/lib/overseas";
 import { PLACES } from "@/lib/places";
 import { SEASON_PAGES } from "@/lib/seasonal";
@@ -64,6 +64,8 @@ export function sitemapPages(): SitemapPage[] {
       langs: translated.includes(p.slug) ? languages(`/weather/${p.slug}`) : undefined,
     })),
     ...DESTINATIONS.map((d) => ({ path: `/overseas/${d.slug}`, google: overseasGoogleIndexed(d.slug) })),
+    // 외국어판이 noindex여도 따로 색인하는 페이지 (혜택 모음)
+    ...INDEXED_FOREIGN_PAGES.filter((p) => !localeIndexed(p.lang)).map((p) => all(localePath(p.lang, p.path))),
     // 다시 색인하는 외국어(INDEXED_LOCALES, 지금은 없음)의 홈·소개·장소·한국 월별
     ...FOREIGN_LOCALES.filter(localeIndexed).flatMap((l) => [
       all(localePath(l, "/"), languages("/")),

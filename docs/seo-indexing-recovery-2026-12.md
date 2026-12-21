@@ -79,6 +79,7 @@
 
 - **신규 대량 URL 생성 보류**: 외국어 번역·해외 월별·날짜 조합·템플릿 가이드 대량 추가 금지(회복 검증 기간).
 - **기존 색인 정책 유지**: `NOINDEX`, `GOOGLE_ONLY_NOINDEX`, `INDEXED_LOCALES = []`, `HREFLANG_ENABLED = false`를 임의로 해제하지 말 것.
+  - 예외(2026-12-21 SK 결정): 외국어 혜택 모음 `/ja/deals`·`/zh/deals`만 `INDEXED_FOREIGN_PAGES`(`src/lib/indexing.ts`)로 색인·두 사이트맵 포함. 직접 골라 쓴 고유 글이라서이며, 번역된 같은 틀 날씨 페이지(`/ja/weather/*` 등)는 계속 noindex.
 - **P3 제목·CTR 변경 보류**: `/golf` 등 현재 검색 유입이 있는 페이지의 `<title>` 변경은 기준선 기록 및 색인 회복 확인 뒤 단계적 실험으로 진행.
 
 ---

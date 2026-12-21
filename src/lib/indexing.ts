@@ -67,3 +67,21 @@ const GOOGLE_GOLF_REGIONS: ReadonlySet<string> = new Set();
 export function golfRegionGoogleIndexed(region: string): boolean {
   return GOOGLE_GOLF_REGIONS.has(region);
 }
+
+/**
+ * 외국어판이 noindex(INDEXED_LOCALES 비어 있음)여도 따로 색인하는 페이지 (2026-12-21 SK 결정).
+ * 혜택 모음(/ja/deals·/zh/deals)은 직접 골라 쓴 고유한 글이라 넣는다. 번역된 같은 틀 날씨 페이지는 계속 noindex.
+ * 페이지 robots와 사이트맵이 같이 쓴다.
+ */
+export const INDEXED_FOREIGN_PAGES: readonly { lang: "ja" | "zh"; path: string }[] = [
+  { lang: "ja", path: "/deals" },
+  { lang: "zh", path: "/deals" },
+];
+
+/** 이 외국어 페이지를 검색에 내보내는가 */
+export function foreignPageIndexed(lang: string, path: string): boolean {
+  return localeIndexed(lang) || INDEXED_FOREIGN_PAGES.some((p) => p.lang === lang && p.path === path);
+}
+
+/** 외국어 레이아웃의 noindex를 페이지에서 풀 때 쓰는 값 */
+export const INDEX = { index: true, follow: true } as const;

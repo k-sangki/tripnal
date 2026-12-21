@@ -1,0 +1,11 @@
+wait 2
+sitemap-google 108 | sitemap 1093
+['<loc>https://tripnalc.com/ja/deals</loc><lastmod>2026-12-21T01:51:03Z', '<loc>https://tripnalc.com/zh/deals</loc><lastmod>2026-12-21T01:51:03Z']
+in sitemap.xml: ['https://tripnalc.com/ja/deals', 'https://tripnalc.com/zh/deals']
+/ja/deals 200 ['<meta name="robots" content="index, follow"'] ['<link rel="canonical" href="https://tripnalc.com/ja/deals"']
+/zh/deals 200 ['<meta name="robots" content="index, follow"'] ['<link rel="canonical" href="https://tripnalc.com/zh/deals"']
+/ja/deals?d=x 200 ['<meta name="robots" content="index, follow"'] ['<link rel="canonical" href="https://tripnalc.com/ja/deals"']
+/ja 200 ['<meta name="robots" content="noindex, follow"'] ['<link rel="canonical" href="https://tripnalc.com/ja"']
+/ja/weather/seoul 200 ['<meta name="robots" content="noindex, follow"'] ['<link rel="canonical" href="https://tripnalc.com/ja/weather/seoul"']
+/zh 200 ['<meta name="robots" content="noindex, follow"'] ['<link rel="canonical" href="https://tripnalc.com/zh"']
+/en 200 ['<meta name="robots" content="noindex, follow"'] ['<link rel="canonical" href="https://tripnalc.com/en"']

@@ -120,13 +120,17 @@ export function NearbyBestCard({ kind, leisure, place, days, date, onPick }: Pro
               const level = dayVerdict(v, kind, leisure.group).level;
               const body = (
                 <>
-                  <span className="nb-title">
-                    <em className={`verdict-dot ${level}`} aria-hidden />
-                    <b>{p.name}</b>
+                  <span className="nb-name">
+                    <span className="nb-title">
+                      <em className={`verdict-dot ${level}`} aria-hidden />
+                      <b>{p.name}</b>
+                    </span>
+                    {here ? <small className="nb-sub nb-here">지금 보는 곳</small> : <small className="nb-sub">{p.km}km</small>}
                   </span>
-                  {here ? <small className="nb-sub nb-here">지금 보는 곳</small> : <small className="nb-sub">{p.km}km</small>}
                   <span className="nb-wx">
-                    {codeIcon(v.code)} {codeInfo(v.code).label}
+                    <span>
+                      {codeIcon(v.code)} {codeInfo(v.code).label}
+                    </span>
                     <b>
                       {r0(v.tMin)}°/{r0(v.tMax)}°
                     </b>

@@ -5057,13 +5057,7 @@ button.cc-col.on {
   margin: 10px 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-}
-@media (min-width: 720px) {
-  .nb-list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 .nb-row {
   min-width: 0;
@@ -5075,17 +5069,23 @@ button.cc-col.on {
   box-shadow: inset 0 0 0 1.5px var(--line, rgba(0, 0, 0, 0.12));
 }
 .nb-skel {
-  height: 92px;
+  height: 60px;
   opacity: 0.6;
 }
+/* 가로로 긴 카드: 이름·거리 | 하늘·기온 | 비·돌풍 (SK 2026-12-21) */
 .nb-link {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  height: 100%;
-  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
   color: var(--ink);
   text-decoration: none;
+}
+.nb-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 .nb-title {
   display: flex;
@@ -5107,6 +5107,7 @@ button.cc-col.on {
   margin: 0;
 }
 .nb-sub {
+  padding-left: 14px;
   color: var(--muted);
   font-size: 11px;
   font-weight: 600;
@@ -5117,27 +5118,27 @@ button.cc-col.on {
 }
 .nb-wx {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 6px;
-  margin-top: 4px;
-  font-size: 13px;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink-2);
+  white-space: nowrap;
 }
 .nb-wx b {
-  flex-basis: 100%;
   font-size: 15px;
   font-weight: 800;
   color: var(--ink);
 }
 .nb-nums {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 8px;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 58px;
   font-size: 12px;
   font-weight: 600;
   color: var(--ink-2);
+  white-space: nowrap;
 }
 .nb-nums .bad {
   color: #d63c6b;

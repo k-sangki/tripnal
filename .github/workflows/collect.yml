@@ -241,6 +241,25 @@ jobs:
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: python collector/weekend.py
 
+  # 전국 골프장 보기(/golf) 날씨 필터: 골프장 469곳 16일 × 1·2·3부 요약 (사이트 호출이 겹치지 않게 주말·정확도 기록 잡 뒤에)
+  golf:
+    needs: [gate, weekend, verify]
+    if: always() && needs.gate.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install boto3
+      - name: 골프장 1·2·3부 요약
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python collector/golf_days.py
+
   # 예보 정확도 보정용 기록: 관측소 위치의 모델별·사이트 예보와 관측값 (화면에는 안 씀)
   # 주말 날씨 잡과 같이 돌면 사이트 호출이 겹쳐 실패하므로 그 뒤에 돈다
   verify:

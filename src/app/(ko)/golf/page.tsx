@@ -31,9 +31,9 @@ export default function GolfIndex() {
       {/* 상단 골프 탭: 메인과 같은 예보 화면을 골프 기준으로 (SK 2026-12-17) */}
       <WeatherApp initialPlace={null} initialLeisure="golf" tabMode lockLeisure />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <h1 style={{ fontSize: 24, letterSpacing: "-0.03em" }}>⛳ 전국 골프장 날씨</h1>
+      <h1 style={{ fontSize: 24, letterSpacing: "-0.03em" }}>⛳ 전국 골프장 보기</h1>
       <p className="sub" style={{ margin: "4px 0 12px" }}>
-        {GOLF_COURSES.length}곳 · 골프장을 누르면 이번주·주말 날씨를 3시간 간격으로 볼 수 있어요
+        {GOLF_COURSES.length}곳 · 지역·날씨로 골라 보고, 누르면 3시간 간격 예보를 볼 수 있어요
       </p>
       <GolfFinder
         regions={regions.map((r) => ({

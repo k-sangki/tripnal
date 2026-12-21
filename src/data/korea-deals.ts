@@ -74,6 +74,7 @@ export function resolveOfficialUrl(d: Deal, locale: DealLocale): string {
 export const DEALS: Deal[] = [
   {
     id: "korea-grand-sale-2027",
+    photoCredit: "写真：韓国訪問委員会",
     start: "2026-12-23",
     end: "2027-02-13",
     region: "all",
@@ -86,25 +87,33 @@ export const DEALS: Deal[] = [
       zh: "https://tw.koreagrandsale.co.kr/",
     },
     weather: "seoul",
-    source: { name: "MCST / Korea Herald", url: "https://biz.heraldcorp.com/article/10890002", date: "2026-10-01" },
-    checked: "2026-12-07",
+    source: { name: "VISITKOREA（韓国観光公社）", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=61248", date: "2026-12-21" },
+    checked: "2026-12-22",
     text: {
       ja: {
         title: "コリアグランドセール 2027",
         save: "航空・ホテル・買い物・体験の割引がまとめて出る冬のセール",
+        og: { big: "明洞の特典センター 12/23〜", small: "毎日11〜20時・入場無料　クーポンブック・レシート特典" },
         points: [
           "期間：2026/12/23〜2027/2/13（53日間）",
           "対象：韓国を訪れる外国人旅行者",
-          "今回の割引内容は公式発表待ち。前回（2025/12〜2026/2）は韓国の航空会社10社の韓国行き路線セール（最大96%）、Olive Youngなどのブランド割引、UnionPay・WOWPASSの即時割引・キャッシュバック（最大15%）があった",
+          "明洞ウェルカムセンター：ヌーンスクエア1階ロビー（明洞キル14）、毎日11〜20時、入場無料",
+          "センターでは限定クーポンブック・記念品、近くのお店のレシートで参加できる特典、ラッキードローを用意",
+          "今回のテーマは「韓国グルメ」。江原・慶南などには移動式ウェルカムセンターも回る予定（日程は地域ごと）",
+          "航空・旅行サイト・人気ブランドの割引は企画ごとに期間が違うので、公式サイトで確認を",
         ],
       },
       zh: {
         title: "韓國購物觀光節（Korea Grand Sale）2027",
         save: "機票、住宿、購物、體驗優惠一次推出的冬季活動",
+        og: { big: "明洞優惠中心 12/23起", small: "每天11～20點・免費入場　優惠券手冊・收據回饋" },
         points: [
           "期間：2026/12/23～2027/2/13（共53天）",
           "對象：訪韓外國旅客",
-          "本屆優惠內容尚待官方公布。上一屆（2025/12～2026/2）有韓國10家航空公司飛韓航線特價（最高96%折扣）、Olive Young等品牌折扣，以及UnionPay・WOWPASS即時折扣與回饋（最高15%）",
+          "明洞歡迎中心：Noon Square 1樓大廳（明洞街14），每天11～20點，免費入場",
+          "中心提供限定優惠券手冊與紀念品、憑附近店家收據參加的回饋活動、幸運抽獎",
+          "本屆主題是「韓國美食」。江原、慶南等地也會有移動式歡迎中心（各地日期不同）",
+          "機票、旅遊網站、人氣品牌折扣各有不同期間，請以官網為準",
         ],
       },
     },

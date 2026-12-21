@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GOOGLE_ONLY_NOINDEX, googleGraduated } from "./indexing";
+import { GOOGLE_ONLY_NOINDEX, foreignPageIndexed, googleGraduated } from "./indexing";
 
 describe("구글 전용 noindex", () => {
   it("구글봇만 noindex, 다른 검색엔진은 색인", () => {
@@ -11,5 +11,15 @@ describe("구글 전용 noindex", () => {
     expect(googleGraduated("jirisan-cheonwangbong")).toBe(true);
     expect(googleGraduated("jeju-cc")).toBe(false);
     expect(googleGraduated("seoul")).toBe(false);
+  });
+});
+
+describe("외국어 페이지 색인", () => {
+  it("혜택 모음만 색인, 나머지 외국어는 noindex", () => {
+    expect(foreignPageIndexed("ja", "/deals")).toBe(true);
+    expect(foreignPageIndexed("zh", "/deals")).toBe(true);
+    expect(foreignPageIndexed("en", "/deals")).toBe(false);
+    expect(foreignPageIndexed("ja", "/")).toBe(false);
+    expect(foreignPageIndexed("ja", "/weather/seoul")).toBe(false);
   });
 });

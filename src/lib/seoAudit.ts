@@ -7,7 +7,7 @@
 import { GUIDES } from "@/data/guides";
 import LASTMOD from "@/data/lastmod.json";
 import { HREFLANG_ENABLED } from "@/lib/i18n";
-import { INDEXED_LOCALES, golfRegionGoogleIndexed, googleGraduated, overseasGoogleIndexed } from "@/lib/indexing";
+import { INDEXED_LOCALES, foreignPageIndexed, golfRegionGoogleIndexed, googleGraduated, overseasGoogleIndexed } from "@/lib/indexing";
 import { PLACES } from "@/lib/places";
 import { placeTitle } from "@/lib/seo";
 import { SITE_BASE, sitemapPages, toSitemap } from "@/lib/sitemap";
@@ -343,7 +343,8 @@ export function runStaticRepoAudit(): AuditSummary {
     }
 
     // 외국어 제외 정책 중 사이트맵 포함 여부 검증
-    if (INDEXED_LOCALES.length === 0 && /^\/(en|ja|zh)(\/|$)/.test(page.path)) {
+    const foreignMatch = page.path.match(/^\/(en|ja|zh)(\/.*)?$/);
+    if (INDEXED_LOCALES.length === 0 && foreignMatch && !foreignPageIndexed(foreignMatch[1], foreignMatch[2] ?? "/")) {
       issues.push({ code: "FOREIGN_POLICY_MISMATCH", message: `외국어 제외 중 사이트맵에 포함됨: ${page.path}` });
     }
     if (!HREFLANG_ENABLED && page.langs && Object.keys(page.langs).length > 0) {

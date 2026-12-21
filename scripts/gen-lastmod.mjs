@@ -140,6 +140,10 @@ out["/guide"] = latest(out["/guide"], ...guideSlugs.map(guideDate));
 for (const s of [...placeSlugs, ...golf.map((g) => g.slug)]) out[`/weather/${s}`] = placeDate(s);
 for (const d of overseas) out[`/overseas/${d.slug}`] = overseasDate(d.slug);
 
+// 외국어 혜택 모음(/ja/deals·/zh/deals): 혜택 자료나 페이지가 바뀐 날짜
+const dealsDate = latest(fileDate("src/data/korea-deals.ts"), fileDate("src/app/[lang]/deals/page.tsx"));
+for (const l of ["ja", "zh"]) out[`/${l}/deals`] = dealsDate;
+
 // 골프장 시·도: 그 시·도 골프장 항목 중 가장 늦은 날짜 (src/lib/golf.ts와 같은 규칙: region 앞 글자)
 const regions = [...read("src/lib/golf.ts").matchAll(/\{ slug: "([a-z]+)", short: "([^"]+)"/g)].map((m) => ({ slug: m[1], short: m[2] }));
 const regionPage = page("/golf/[region]");

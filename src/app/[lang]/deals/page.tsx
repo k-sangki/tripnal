@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ForeignFooter, ForeignHeader } from "@/components/ForeignHeader";
 import { DealsList } from "@/components/DealsList";
 import { SITE_NAME, localePath } from "@/lib/i18n";
+import { INDEX, NOINDEX, foreignPageIndexed } from "@/lib/indexing";
 import { DEALS, type DealLocale } from "@/data/korea-deals";
 
 /** 날짜(곧 시작·진행 중·종료)를 요청 때 계산 */
@@ -42,6 +43,8 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
     title: { absolute: d.title },
     description: d.description,
     alternates: { canonical: localePath(lang, "/deals") },
+    // 외국어 레이아웃은 noindex지만 혜택 모음은 직접 쓴 글이라 색인한다 (src/lib/indexing.ts INDEXED_FOREIGN_PAGES)
+    robots: foreignPageIndexed(lang, "/deals") ? INDEX : NOINDEX,
     openGraph: { siteName: SITE_NAME[lang], title, description, url: localePath(lang, "/deals"), images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };

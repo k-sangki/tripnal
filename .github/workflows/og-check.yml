@@ -6,11 +6,12 @@ jobs:
     steps:
       - run: |
           set +e
-          id=hangang-winter-2026
+          id=korea-grand-sale-2027
           for l in ja zh; do
             img=$(curl -s -A Twitterbot "https://tripnalc.com/$l/deals?d=$id" | grep -o 'twitter:image" content="[^"]*' | head -1 | sed 's/.*content="//;s/&amp;/\&/g'); echo "IMG $l $img"
             curl -s -o o.png -w "OG $l %{http_code} %{content_type}\n" "$img"
-            img=$(curl -s -A Twitterbot "https://tripnalc.com/$l/weather/busan" | grep -o 'twitter:image" content="[^"]*' | head -1 | sed 's/.*content="//;s/&amp;/\&/g')
-            curl -s -o o.png -w "OG busan $l %{http_code} %{content_type}\n" "$img"
+            img=$(curl -s -A Twitterbot "https://tripnalc.com/$l/weather/yongpyong" | grep -o 'twitter:image" content="[^"]*' | head -1 | sed 's/.*content="//;s/&amp;/\&/g')
+            curl -s -o o.png -w "OG yongpyong $l %{http_code} %{content_type}\n" "$img"
           done
           curl -s -o /dev/null -w "CARD %{http_code} %{content_type}\n" "https://tripnalc.com/deals/$id.jpg"
+          for c in "yongpyong 37.6272 128.6771" "seoul 37.5665 126.978"; do set -- $c; curl -s "https://tripnalc.com/api/forecast?lat=$2&lon=$3" | python3 -c "import json,sys;d=json.load(sys.stdin);print('GEN',d.get('generatedAt'));[print('FC',sys.argv[1],x['date'],x.get('code'),x.get('tMax'),x.get('tMin'),x.get('precipSum'),x.get('precipProbMax'),x.get('gustMax'),x.get('snowSum')) for x in d['days'][:10]]" $1; done

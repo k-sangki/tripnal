@@ -29,7 +29,9 @@ import { PeriodPicker } from "./PeriodPicker";
 import { FarCaptureFrame, FarPicker, FarResult, FarToggle, defaultFar, farCity, farLabel, useFarWeeks, type FarRange } from "./FarNormals";
 import { SearchBar } from "./SearchBar";
 import { WarningTicker } from "./WarningTicker";
-import { VerdictCard, type NearbyPlace } from "./VerdictCard";
+import { pickDefault, VerdictCard } from "./VerdictCard";
+import { NearbyBestCard } from "./NearbyBestCard";
+import { nearbyKind } from "@/lib/nearbyBest";
 import { FavButton } from "./FavButton";
 import { MyPlaces } from "./MyPlaces";
 import { WelcomePopup } from "./WelcomePopup";
@@ -59,7 +61,6 @@ interface Props {
   /** 해외 여행지 페이지: 검색·지도·특보·알림 없이, 날짜·시각은 이 현지 시간대(UTC와의 차이, 분)로 */
   overseasOffset?: number;
   /** 장소 페이지: 같은 레저의 가까운 곳 (판정이 나쁜 날 대안으로 보여 준다) */
-  nearby?: NearbyPlace[];
   /** false면 광고 자리를 두지 않는다 (검색에서 뺀 틀 페이지) */
   ads?: boolean;
   /**
@@ -107,7 +108,7 @@ const MID_HOUSE: Record<string, TopAdHouse> = {
   en: { href: "/en", title: "☀️ Weather for places in Korea", sub: "16-day forecast, every 3 hours", more: "See all →" },
 };
 
-export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, overseasOffset, nearby, ads = true, defaultForecast, tabMode = false, lockLeisure = false }: Props) {
+export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, overseasOffset, ads = true, defaultForecast, tabMode = false, lockLeisure = false }: Props) {
   const router = useRouter();
   const { locale, units, setUnits } = useLocale();
   const t = useT();
@@ -310,6 +311,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   }, [period]);
 
   const days = useMemo(() => (forecast ? forecast.days.filter((d) => inPeriod(d.date, period)) : []), [forecast, period]);
+  const nbKind = nearbyKind(leisureId);
+  const nbDate = days.some((d) => d.date === verdictDate) ? verdictDate : pickDefault(days, today, sharedDate);
 
   const shareUrl = typeof window === "undefined" ? "https://tripnalc.com" : window.location.href;
   const fileName = (farOn
@@ -483,6 +486,10 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                   </p>
                 )}
                 <ForecastTable days={days} leisure={leisure} interval={interval} today={today} nowHour={nowHour} />
+                {/* 예보표 바로 아래: 고른 날 근처 같은 활동 장소 날씨 순위 (골프·등산·물때·캠핑, SK 2026-12-20) */}
+                {!simple && !foreign && place && nbKind && nbDate && (
+                  <NearbyBestCard kind={nbKind} leisure={leisure} place={place} days={days} date={nbDate} onPick={setVerdictDate} />
+                )}
                 {/* 판정 카드: 예보표 아래 (날씨 검색이 먼저, SK 2026-11-10) */}
                 {!simple && !foreign && place && (
                   <VerdictCard
@@ -491,7 +498,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                     placeName={place.name}
                     today={today}
                     initialDate={sharedDate}
-                    nearby={nearby}
+                    selectedDate={verdictDate && days.some((d) => d.date === verdictDate) ? verdictDate : null}
                     onPick={setVerdictDate}
                     onAlert={() => {
                       // 장소 이름 아래의 "날씨 바뀌면 알림" 버튼을 대신 누르고, 결과 글이 보이게 그쪽으로 올린다

@@ -21,7 +21,7 @@ export function trackShare(method: ShareMethod, contentType: string) {
 }
 
 /** 그 밖의 참여 이벤트 (내 장소 추가, 가까운 대안 누름 등) */
-export function trackEvent(name: "favorite_add" | "favorite_remove" | "favorite_open" | "alt_place_click", params: Record<string, string> = {}) {
+export function trackEvent(name: "favorite_add" | "favorite_remove" | "favorite_open" | "alt_place_click" | "nearby_best_click", params: Record<string, string> = {}) {
   try {
     window.gtag?.("event", name, { item_id: location.pathname, ...params });
   } catch {

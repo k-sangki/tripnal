@@ -112,35 +112,32 @@ export function NearbyBestCard({ kind, leisure, place, days, date, onPick }: Pro
           );
         })}
       </div>
-      <ol className="nb-list">
+      <ul className="nb-list">
         {!ranked
-          ? Array.from({ length: 3 }, (_, i) => <li key={i} className="nb-row nb-skel" aria-hidden />)
+          ? Array.from({ length: 4 }, (_, i) => <li key={i} className="nb-row nb-skel" aria-hidden />)
           : ranked.map(({ place: p, day: v, n }) => {
               const here = "here" in p;
               const level = dayVerdict(v, kind, leisure.group).level;
               const body = (
                 <>
-                  <span className="nb-rank">{n}</span>
-                  <span className="nb-name">
-                    <span className="nb-title">
-                      <em className={`verdict-dot ${level}`} aria-hidden />
-                      <b>{p.name}</b>
-                      {here ? <small className="nb-here">지금 보는 곳</small> : <small>{p.km}km</small>}
-                    </span>
-                    <span className="nb-nums">
-                      <span>
-                        {codeIcon(v.code)} {codeInfo(v.code).label}
-                      </span>
-                      <span>
-                        {r0(v.tMin)}°/{r0(v.tMax)}°
-                      </span>
-                      <span className={v.rain >= 1 ? "bad" : undefined}>☔ {v.rain}mm</span>
-                      {sea && v.wave != null ? (
-                        <span className={v.wave >= 1.2 ? "bad" : undefined}>🌊 {v.wave.toFixed(1)}m</span>
-                      ) : (
-                        <span className={(v.gust ?? 0) >= 10 ? "bad" : undefined}>💨 {r0(v.gust)}m/s</span>
-                      )}
-                    </span>
+                  <span className="nb-title">
+                    <em className={`verdict-dot ${level}`} aria-hidden />
+                    <b>{p.name}</b>
+                  </span>
+                  {here ? <small className="nb-sub nb-here">지금 보는 곳</small> : <small className="nb-sub">{p.km}km</small>}
+                  <span className="nb-wx">
+                    {codeIcon(v.code)} {codeInfo(v.code).label}
+                    <b>
+                      {r0(v.tMin)}°/{r0(v.tMax)}°
+                    </b>
+                  </span>
+                  <span className="nb-nums">
+                    <span className={v.rain >= 1 ? "bad" : undefined}>☔ {v.rain}mm</span>
+                    {sea && v.wave != null ? (
+                      <span className={v.wave >= 1.2 ? "bad" : undefined}>🌊 {v.wave.toFixed(1)}m</span>
+                    ) : (
+                      <span className={(v.gust ?? 0) >= 10 ? "bad" : undefined}>💨 {r0(v.gust)}m/s</span>
+                    )}
                   </span>
                 </>
               );
@@ -156,15 +153,12 @@ export function NearbyBestCard({ kind, leisure, place, days, date, onPick }: Pro
                       onClick={() => trackEvent("nearby_best_click", { to: p.slug, kind, rank: String(n) })}
                     >
                       {body}
-                      <span className="nb-go" aria-hidden>
-                        ›
-                      </span>
                     </QueryLink>
                   )}
                 </li>
               );
             })}
-      </ol>
+      </ul>
       {ranked && ranked.length <= 1 && <p className="nb-empty">근처 예보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>}
     </section>
   );

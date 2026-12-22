@@ -1,18 +1,16 @@
 name: og-check
 on: push
-permissions: { contents: write }
 jobs:
   c:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - run: |
-          set +e; mkdir -p fetched
-          curl -sL -m 40 -A "Mozilla/5.0" "https://tong.visitkorea.or.kr/cms/resource/97/4163097_image2_1.jpg" -o fetched/tong.jpg
-          curl -sL -m 40 -A "Mozilla/5.0" "https://cdn.prod.website-files.com/6669214a59db5176f76a197e/6b237abc2c800b4ed74a1e4e_2027%20%EA%B4%91%EC%95%88%EB%A6%ACM%EB%93%9C%EB%A1%A0x%EB%A0%88%EC%9D%B4%EC%A0%80%EC%87%BC%20%EC%B9%B4%EC%9A%B4%ED%8A%B8%EB%8B%A4%EC%9A%B4%20SNS_%EC%98%81%EB%AC%B8.png" -o fetched/banner.png
-          curl -sL -m 40 -A "Mozilla/5.0" "https://cdn.prod.website-files.com/6669214a59db5176f76a1950/695b5bac0efe83a581105205_KakaoTalk_20260105_151835692.jpg" -o fetched/gallery.jpg
-          curl -s -m 60 "https://tripnalc.com/api/forecast?lat=35.1532&lon=129.1186" -o fetched/busan.json
-          curl -s -m 60 "https://tripnalc.com/api/forecast?lat=37.5663&lon=126.9779" -o fetched/seoul.json
-          ls -la fetched
-          git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add fetched && git commit -qm "temp: fetched [skip ci]" && git push -q
+          set +e
+          id=gwangalli-drone-countdown-2026
+          for l in ja zh; do
+            img=$(curl -s -A Twitterbot "https://tripnalc.com/$l/deals?d=$id" | grep -o 'twitter:image" content="[^"]*' | head -1 | sed 's/.*content="//;s/&amp;/\&/g'); echo "IMG $l $img"
+            curl -s -o o.png -w "OG $l %{http_code} %{content_type}\n" "$img"
+            img=$(curl -s -A Twitterbot "https://tripnalc.com/$l/deals?d=seoul-plaza-skating-2026" | grep -o 'twitter:image" content="[^"]*' | head -1 | sed 's/.*content="//;s/&amp;/\&/g'); echo "IMG skate $l $img"
+            curl -s -o o.png -w "OG skate $l %{http_code} %{content_type}\n" "$img"
+          done
+          curl -s -o /dev/null -w "CARD %{http_code} %{content_type}\n" "https://tripnalc.com/deals/$id.jpg"

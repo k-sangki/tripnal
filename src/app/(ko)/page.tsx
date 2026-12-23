@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { WeatherApp, type AppPlace } from "@/components/WeatherApp";
 import { languageAlternates } from "@/lib/i18n";
-import { HOME_TITLE } from "@/lib/brand";
+import { HOME_TITLE, homeDescription } from "@/lib/brand";
 import { getLeisure } from "@/lib/leisure";
 import { clampPeriod, periodLabel } from "@/lib/period";
 import { kstDate } from "@/lib/time";
@@ -56,7 +56,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/">): Promis
     const w = weekendBest(await loadWeekend(), kstDate());
     // 기본 홈도 자기 자신을 canonical로 (11/18 점검 때 빠져 있었음)
     if (!w) return { title: { absolute: HOME_TITLE }, alternates: { canonical: "/", languages: languageAlternates("/") } };
-    const description = `놀러 갈 땐, 트립날씨. 이번 주말(${w.range}) 날씨 1등은 ${w.best}! 여행지 날씨·옷차림, 월별 날씨, 3시간 간격 최대 16일 예보까지.`;
+    const description = homeDescription(w);
     return {
       title: { absolute: HOME_TITLE },
       description,

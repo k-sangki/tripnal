@@ -28,7 +28,7 @@ import { languageAlternates } from "@/lib/i18n";
 import { krNormals, krYears, monthCityFor } from "@/lib/korea-month";
 import { getLeisure } from "@/lib/leisure";
 import { getPlace, nearbyPlaces } from "@/lib/places";
-import { placeLiveDescription, placeSchemaType, placeSummaryRows, placeTitle, topic } from "@/lib/seo";
+import { placeAnswerLine, placeLiveDescription, placeSchemaType, placeSummaryRows, placeTitle, topic } from "@/lib/seo";
 import { KST_OFFSET_MIN, kstDate } from "@/lib/time";
 import { verdictShareTitle } from "@/lib/verdict";
 import { getForecast, logForecastStatus } from "@/lib/weather";
@@ -208,6 +208,7 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
         initialForecast={forecast}
         initialLeisure={place.leisure}
         headingSuffix="16일 날씨"
+        answerLine={forecast ? placeAnswerLine(place, forecast) : null}
       />
 
       {intro && (

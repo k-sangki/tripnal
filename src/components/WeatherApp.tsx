@@ -58,6 +58,8 @@ interface Props {
   initialInterval?: string | null;
   /** 장소 페이지의 h1 뒤에 붙는 검색 키워드 (예: "16일 날씨") */
   headingSuffix?: string;
+  /** 장소 페이지 h1 바로 아래 한 줄 요약 (처음 연 장소일 때만 보임) */
+  answerLine?: string | null;
   /** 해외 여행지 페이지: 검색·지도·특보·알림 없이, 날짜·시각은 이 현지 시간대(UTC와의 차이, 분)로 */
   overseasOffset?: number;
   /** 장소 페이지: 같은 레저의 가까운 곳 (판정이 나쁜 날 대안으로 보여 준다) */
@@ -108,7 +110,7 @@ const MID_HOUSE: Record<string, TopAdHouse> = {
   en: { href: "/en", title: "☀️ Weather for places in Korea", sub: "16-day forecast, every 3 hours", more: "See all →" },
 };
 
-export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, overseasOffset, ads = true, defaultForecast, tabMode = false, lockLeisure = false }: Props) {
+export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, answerLine, overseasOffset, ads = true, defaultForecast, tabMode = false, lockLeisure = false }: Props) {
   const router = useRouter();
   const { locale, units, setUnits } = useLocale();
   const t = useT();
@@ -431,6 +433,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               {headingSuffix && <span className="h1-suffix"> {headingSuffix}</span>}
             </HeroName>
             {place?.address && place.address !== place.name && <div className="hero-addr">{place.address}</div>}
+            {answerLine && place?.slug && place.slug === initialPlace?.slug && <p className="hero-answer">{answerLine}</p>}
             <div className="hero-meta">
               <span className="pill mint">{farOn ? farLabel(far!, locale) : periodLabel(period, locale)}</span>
               {overseas && <span className="pill">🕒 현지 시간</span>}

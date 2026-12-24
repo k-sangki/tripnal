@@ -32,7 +32,8 @@ describe("ForeignHubNav foreignActiveTabId", () => {
     expect(foreignActiveTabId("en", "/en/korea/12")).toBe("months");
     expect(foreignActiveTabId("en", "/en", "#months")).toBe("months");
     expect(foreignActiveTabId("en", "/en", "#places")).toBe("places");
-    expect(foreignActiveTabId("en", "/en/about")).toBe("about");
+    expect(foreignActiveTabId("en", "/en/deals")).toBe("deals");
+    expect(foreignActiveTabId("en", "/en/about")).toBe("home");
 
     expect(foreignActiveTabId("ja", "/ja/deals")).toBe("deals");
     expect(foreignActiveTabId("ja", "/ja/korea/1")).toBe("months");

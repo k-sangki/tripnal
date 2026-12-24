@@ -1,4 +1,4 @@
-# 한국 여행 혜택 딜 (`/ja/deals`, `/zh/deals`) 작성·디자인 규칙
+# 한국 여행 혜택 딜 (`/ja/deals`, `/zh/deals`, `/en/deals`) 작성·디자인 규칙
 
 2026-12-14 기준 · SK 승인
 
@@ -70,3 +70,12 @@
    WEATHER_PROVIDER=mock npm run build
    ```
    (`src/data/korea-deals.test.ts`가 이미지 파일 존재 여부, `officialUrl` 형식, 언어별 크레딧·텍스트 누락을 자동으로 검사한다.)
+
+---
+
+## 5. 영어판 `/en/deals` (2026-12-24 SK: 영어도 일어·중국어와 싱크)
+
+- 일본 출발 노선 세일처럼 특정 나라 사람만 쓰는 혜택이 아니면 `text.en`·`imageCredit.en`도 함께 적는다 (영어 크레딧 예: `Official photo: Seoul Metropolitan Government`, AI 대체는 `AI image (no official image)`).
+- 영어 공식 페이지가 있으면 `officialUrl.en`에 넣는다. 없으면 번체 → 일본어 페이지로 이어진다.
+- 출처 이름(`source.name`, 일본어)이 새로 나오면 `SOURCE_NAMES`에 중국어·영어 이름을 넣는다.
+- `/en/deals`는 구글 noindex 유지(외국어 중 색인은 `/ja/deals`·`/zh/deals`만, SK 12/21 결정).

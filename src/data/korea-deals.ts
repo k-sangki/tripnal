@@ -156,6 +156,50 @@ export const DEALS: Deal[] = [
     },
   },
   {
+    id: "oliveyoung-grand-sale-2027",
+    photoCredit: "写真：CJオリーブヤング",
+    start: "2026-12-23",
+    end: "2027-02-13",
+    region: "all",
+    tone: "lavender",
+    image: "/deals/oliveyoung-grand-sale-2027.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "写真：CJオリーブヤング", zh: "照片：CJ Olive Young" },
+    officialUrl: {
+      ja: "https://jp.koreagrandsale.co.kr/",
+      zh: "https://tw.koreagrandsale.co.kr/",
+    },
+    weather: "seoul",
+    source: { name: "イートゥデイ・ファイナンシャルニュース（コリアグランドセール開幕）", url: "https://www.etoday.co.kr/news/view/2664557", date: "2026-12-23" },
+    checked: "2026-12-25",
+    text: {
+      ja: {
+        title: "オリーブヤング 割引クーポン",
+        save: "外国人旅行者向け5%割引クーポン（最大2万ウォン）、今回は全国の店舗で",
+        og: { big: "オリーブヤング 5%オフ", small: "〜2/13　最大2万ウォン引き　今回は全国の店舗で使える" },
+        points: [
+          "期間：2026/12/23〜2027/2/13（コリアグランドセール期間中）",
+          "内容：一定額以上の買い物で5%オフ、割引は最大2万ウォン。最低購入額は報道で1万ウォン・10万ウォンと分かれているので、クーポンの表示を確認",
+          "クーポンは明洞のウェルカムセンター（ヌーンスクエア1階、毎日11〜20時）などで配布。数に限りあり（約3万5千枚）",
+          "去年はソウル・釜山の457店だけでしたが、今回は全国の店舗で使えます",
+          "免税（税金還付）と一緒に使えるかは店頭でご確認を",
+        ],
+      },
+      zh: {
+        title: "Olive Young 95折（韓國購物觀光節）",
+        save: "外國旅客專屬95折優惠券（最多折2萬韓元），這次全國門市都能用",
+        og: { big: "Olive Young 95折", small: "到2/13　最多折2萬韓元　這次全國門市都能用" },
+        points: [
+          "期間：2026/12/23～2027/2/13（韓國購物觀光節期間）",
+          "內容：消費滿一定金額打95折，最多折2萬韓元。最低消費金額報導有1萬、10萬韓元兩種說法，請以優惠券上的說明為準",
+          "優惠券在明洞歡迎中心（Noon Square 1樓，每天11～20點）等地發放，數量有限（約3萬5千張）",
+          "去年只限首爾、釜山457家門市，這次全國門市都能使用",
+          "能否和退稅一起使用，請在店內確認",
+        ],
+      },
+    },
+  },
+  {
     id: "k-eta-exemption-2027",
     art: "plane",
     start: "2026-11-23",
@@ -1061,6 +1105,7 @@ export const DEALS: Deal[] = [
   },
   {
     id: "k-tour-pass-busan",
+    art: "plane",
     start: "2026-10-01",
     region: "busan",
     tone: "peach",
@@ -1078,6 +1123,7 @@ export const DEALS: Deal[] = [
       ja: {
         title: "K-Tour Pass（釜山）",
         save: "15,000ウォンで釜山行き長距離交通40%オフ＋観光地1か所無料",
+        og: { big: "釜山行き交通 40%オフ", small: "K-Tour Pass 15,000ウォン　観光地1か所無料つき" },
         points: [
           "1日型：釜山へ行く都市間交通が40%オフ。KORAIL型（2〜5日）：KORAILパスの購入割引",
           "どちらも釜山の有料観光地35か所から1か所無料、提携約50店で割引",
@@ -1088,6 +1134,7 @@ export const DEALS: Deal[] = [
       zh: {
         title: "K-Tour Pass（釜山）",
         save: "15,000韓元：前往釜山的城際交通6折＋1處景點免費",
+        og: { big: "前往釜山交通 6折", small: "K-Tour Pass 15,000韓元　含1處景點免費" },
         points: [
           "一日型：前往釜山的城際交通6折。KORAIL型（2～5天）：購買KORAIL PASS享折扣",
           "兩種都可在釜山35處收費景點中免費參觀1處，約50家合作店家享優惠",

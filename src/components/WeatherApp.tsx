@@ -107,7 +107,7 @@ const MID_HOUSE: Record<string, TopAdHouse> = {
   ko: HOUSE_WEEKEND,
   ja: { href: "/ja/deals", title: "🎁 韓国旅行のお得情報", sub: "割引・無料イベントまとめ", more: "見る →" },
   zh: { href: "/zh/deals", title: "🎁 韓國旅遊優惠情報", sub: "折扣・免費活動整理", more: "查看 →" },
-  en: { href: "/en", title: "☀️ Weather for places in Korea", sub: "16-day forecast, every 3 hours", more: "See all →" },
+  en: { href: "/en/deals", title: "🎁 Korea travel deals", sub: "Discounts & free events", more: "See →" },
 };
 
 export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, answerLine, overseasOffset, ads = true, defaultForecast, tabMode = false, lockLeisure = false }: Props) {
@@ -559,8 +559,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                       ? t("ELEVATION_NOTE").replace("{m}", Math.round(forecast.elevation).toLocaleString())
                       : `기온은 해발 ${Math.round(forecast.elevation)}m 기준으로 보정된 값입니다. 바람은 고도 보정이 되지 않아 높은 산에서는 실제보다 약할 수 있습니다. `)}
                   {t("예보 제공")}: {withFlags(forecast.source)}
-                  {forecast.generatedAt ? ` · 기준 시각 ${formatKstStamp(forecast.generatedAt)}` : ""}
-                  {forecast.stale ? " (최근 정상 예보)" : ""}
+                  {forecast.generatedAt ? ` · ${t("기준 시각")} ${formatKstStamp(forecast.generatedAt)}` : ""}
+                  {forecast.stale ? ` (${t("최근 정상 예보")})` : ""}
                 </p>
                 {ads && (
                   <>

@@ -28,7 +28,7 @@ export function ForeignHeader({
   locale: ForeignLocale;
   path: string;
   koPath?: string;
-  /** 그 언어판이 없는 페이지: 언어별로 따로 갈 주소 (예: 영어판 없는 /deals → /en) */
+  /** 그 언어판이 없는 페이지: 언어별로 따로 갈 주소 */
   langPaths?: Partial<Record<ForeignLocale, string>>;
 }) {
   const others: Locale[] = (["en", "ja", "zh", "ko"] as const).filter((l) => l !== locale);
@@ -64,10 +64,11 @@ export function ForeignHeader({
   );
 }
 
-const FOOT: Record<ForeignLocale, { text: string; places: string; deals?: string; ko: string; about: string; privacy: string; contact: string }> = {
+const FOOT: Record<ForeignLocale, { text: string; places: string; deals: string; ko: string; about: string; privacy: string; contact: string }> = {
   en: {
     text: "TripNalc Weather is a 16-day, 3-hourly forecast for travel in South Korea, using the middle value of three global weather models (ECMWF, GFS, ICON). Forecasts can differ from actual weather; for mountain or sea trips, also check official warnings from the Korea Meteorological Administration.",
     places: "All places",
+    deals: "Korea travel deals",
     ko: "한국어",
     about: "About",
     privacy: "Privacy",
@@ -100,7 +101,7 @@ export function ForeignFooter({ locale }: { locale: ForeignLocale }) {
       <p>{withFlags(f.text)}</p>
       <nav className="foot-links">
         <Link href={localePath(locale, "/")}>{f.places}</Link>
-        {f.deals && <Link href={localePath(locale, "/deals")}>{f.deals}</Link>}
+        <Link href={localePath(locale, "/deals")}>{f.deals}</Link>
         <Link href={localePath(locale, "/about")}>{f.about}</Link>
         <Link href={localePath(locale, "/privacy")}>{f.privacy}</Link>
         <a href={`mailto:${CONTACT_EMAIL}`}>{f.contact}</a>

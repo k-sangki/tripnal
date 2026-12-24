@@ -178,12 +178,12 @@ export async function GET(request: Request) {
   const sub = periodLabel(period, l);
   const slogan = l === "ko" ? SLOGAN : SLOGAN_FOREIGN[l];
   const family = l === "ja" ? "Noto Sans JP" : l === "zh" ? "Noto Sans TC" : "Noto Sans KR";
-  // 혜택 그림(?deal=id, 일본어·번체): 위에 혜택 이름·핵심, 아래에 그 도시 날씨 (X·Threads 링크 카드용, SK 요청 12/8)
-  const deal = l === "ja" || l === "zh" ? DEALS.find((x) => x.id === sp.get("deal")) : undefined;
+  // 혜택 그림(?deal=id, 일본어·번체·영어): 위에 혜택 이름·핵심, 아래에 그 도시 날씨 (X·Threads 링크 카드용, SK 요청 12/8)
+  const deal = l === "ja" || l === "zh" || l === "en" ? DEALS.find((x) => x.id === sp.get("deal")) : undefined;
   const dealText = deal?.text[l as DealLocale];
-  const photo = deal && DEAL_PHOTOS[deal.id] ? { url: DEAL_PHOTOS[deal.id], credit: deal.photoCredit ?? "" } : undefined;
+  const photo = deal && DEAL_PHOTOS[deal.id] ? { url: DEAL_PHOTOS[deal.id], credit: (l === "ja" ? deal.photoCredit : deal.imageCredit[l as DealLocale]) ?? deal.photoCredit ?? "" } : undefined;
   const art = photo ? undefined : dealArtUrl(deal?.art);
-  const dealLabel = l === "ja" ? "韓国旅行のお得情報" : "韓國旅遊優惠";
+  const dealLabel = l === "ja" ? "韓国旅行のお得情報" : l === "zh" ? "韓國旅遊優惠" : "Korea travel deals";
   const narrow = days.length > 5;
 
   if (verdict) return verdictImage(verdict.day, verdict.row, verdict.issued, name, leisure.id, leisure.label, leisure.group);

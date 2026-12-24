@@ -6,7 +6,7 @@ import { useCallback, type CSSProperties } from "react";
 import { localePath, type ForeignLocale } from "@/lib/i18n";
 import { useHubTab } from "./useHubTab";
 
-export type ForeignTabId = "home" | "deals" | "months" | "places" | "about";
+export type ForeignTabId = "home" | "deals" | "months" | "places";
 
 interface ForeignTab {
   id: ForeignTabId;
@@ -19,9 +19,9 @@ interface ForeignTab {
 const TABS: Record<ForeignLocale, ForeignTab[]> = {
   en: [
     { id: "home", href: "/en", emoji: "🏠", label: "Home" },
-    { id: "months", href: "/en#months", emoji: "🗓️", label: "Monthly" },
+    { id: "deals", href: "/en/deals", emoji: "🎁", label: "Travel deals", shortLabel: "Deals" },
+    { id: "months", href: "/en#months", emoji: "🗓️", label: "Monthly weather", shortLabel: "Monthly" },
     { id: "places", href: "/en#places", emoji: "📍", label: "Places" },
-    { id: "about", href: "/en/about", emoji: "ℹ️", label: "About" },
   ],
   ja: [
     { id: "home", href: "/ja", emoji: "🏠", label: "ホーム" },
@@ -41,12 +41,10 @@ export function foreignActiveTabId(locale: ForeignLocale, pathname: string, hash
   const base = localePath(locale, "/");
   const deals = localePath(locale, "/deals");
   const korea = localePath(locale, "/korea/");
-  const about = localePath(locale, "/about");
 
-  if (locale !== "en" && (pathname === deals || pathname.startsWith(`${deals}/`))) return "deals";
+  if (pathname === deals || pathname.startsWith(`${deals}/`)) return "deals";
   if (pathname.startsWith(korea) || (pathname === base && hash === "#months")) return "months";
   if (pathname === base && hash === "#places") return "places";
-  if (locale === "en" && pathname === about) return "about";
   return "home";
 }
 

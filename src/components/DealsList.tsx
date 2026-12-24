@@ -8,6 +8,7 @@ import {
   dealStatus,
   kstToday,
   resolveOfficialUrl,
+  sourceName,
   type Deal,
   type DealLocale,
   type DealStatus,
@@ -42,7 +43,7 @@ const T: Record<
     region: { all: "全国", seoul: "ソウル", busan: "釜山", gyeongju: "慶州", andong: "安東", jeju: "済州", gangwon: "江原" },
     officialCta: "公式ページを見る",
     weather: (p) => `☀️ ${p}の天気を見る →`,
-    places: { seoul: "ソウル", busan: "釜山" },
+    places: { seoul: "ソウル", busan: "釜山", gyeongju: "慶州", "haeundae-beach": "海雲台", "gwangalli-beach": "広安里" },
     source: "出典",
     checked: "確認",
     endedTitle: "終了したお得情報",
@@ -57,12 +58,27 @@ const T: Record<
     region: { all: "全國", seoul: "首爾", busan: "釜山", gyeongju: "慶州", andong: "安東", jeju: "濟州", gangwon: "江原" },
     officialCta: "前往官方活動頁",
     weather: (p) => `☀️ 查看${p}天氣 →`,
-    places: { seoul: "首爾", busan: "釜山" },
+    places: { seoul: "首爾", busan: "釜山", gyeongju: "慶州", "haeundae-beach": "海雲臺", "gwangalli-beach": "廣安里" },
     source: "資料來源",
     checked: "確認",
     endedTitle: "已結束的優惠",
     count: (n) => `共 ${n} 項優惠`,
     empty: "沒有符合的優惠",
+  },
+  en: {
+    chips: { all: "All", live: "On now", soon: "Coming soon", seoul: "Seoul", busan: "Busan" },
+    soon: (d) => `Starts in ${d} day${d === 1 ? "" : "s"}`,
+    live: "On now",
+    ended: (e) => `Ended ${e}`,
+    region: { all: "Nationwide", seoul: "Seoul", busan: "Busan", gyeongju: "Gyeongju", andong: "Andong", jeju: "Jeju", gangwon: "Gangwon" },
+    officialCta: "Official page",
+    weather: (p) => `☀️ ${p} weather →`,
+    places: { seoul: "Seoul", busan: "Busan", gyeongju: "Gyeongju", "haeundae-beach": "Haeundae", "gwangalli-beach": "Gwangalli" },
+    source: "Source",
+    checked: "checked",
+    endedTitle: "Ended deals",
+    count: (n) => `${n} deal${n === 1 ? "" : "s"}`,
+    empty: "No deals match this filter",
   },
 };
 
@@ -92,7 +108,7 @@ function Card({ d, s, today, locale }: { d: Deal; s: DealStatus; today: string; 
   const x = d.text[locale]!;
   const tag = s === "soon" ? t.soon(daysBetween(today, d.start)) : s === "live" ? t.live : t.ended(md(d.end!));
   const officialUrl = resolveOfficialUrl(d, locale);
-  const credit = d.imageCredit[locale] ?? d.imageCredit.ja ?? d.imageCredit.zh;
+  const credit = d.imageCredit[locale] ?? (locale === "en" ? undefined : (d.imageCredit.ja ?? d.imageCredit.zh));
   const isAi = d.imageSourceType === "ai-fallback";
 
   return (
@@ -133,12 +149,12 @@ function Card({ d, s, today, locale }: { d: Deal; s: DealStatus; today: string; 
             )}
           </div>
           <p className="deal-meta">
-            <span>{t.source}：</span>
+            <span>{t.source}{locale === "en" ? ": " : "："}</span>
             <a href={d.source.url} target="_blank" rel="noopener noreferrer">
-              {d.source.name}
-              {d.source.date ? `（${d.source.date.replaceAll("-", "/")}）` : ""}
+              {sourceName(d, locale)}
+              {d.source.date ? (locale === "en" ? ` (${d.source.date.replaceAll("-", "/")})` : `（${d.source.date.replaceAll("-", "/")}）`) : ""}
             </a>
-            <span>・{t.checked} {md(d.checked)}</span>
+            <span>{locale === "en" ? " · " : "・"}{t.checked} {md(d.checked)}</span>
           </p>
         </div>
       </div>

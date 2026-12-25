@@ -157,6 +157,11 @@ export const PLACES: Place[] = [
   { slug: "bukaksan", name: "백운산(함양)", region: "경남 함양군", lat: 35.6185, lon: 127.6354, elevation: 1279, leisure: "hiking" },
   { slug: "maisan", name: "마이산 암마이봉", region: "전북 진안군", lat: 35.7605, lon: 127.4115, elevation: 687, leisure: "hiking", aliases: ["마이산"] },
   { slug: "juwangsan", name: "주왕산", region: "경북 청송군", lat: 36.3894, lon: 129.1624, elevation: 721, leisure: "hiking" },
+  // 2026-12-25 산림청 100대 명산 가운데 빠져 있던 4곳. 좌표는 Copernicus DEM GLO-30에서 찾은 정상 위치
+  { slug: "hwawangsan", name: "화왕산", region: "경남 창녕군", lat: 35.5466, lon: 128.5327, elevation: 757, leisure: "hiking" },
+  { slug: "hongcheon-palbongsan", name: "홍천 팔봉산", region: "강원 홍천군", lat: 37.6961, lon: 127.6971, elevation: 327, leisure: "hiking", aliases: ["팔봉산"] },
+  { slug: "tongyeong-mireuksan", name: "통영 미륵산", region: "경남 통영시", lat: 34.8106, lon: 128.4164, elevation: 461, leisure: "hiking", aliases: ["미륵산"] },
+  { slug: "hwangjangsan", name: "황장산", region: "경북 문경시", lat: 36.8128, lon: 128.2783, elevation: 1077, leisure: "hiking" },
   { slug: "yeongheungdo", name: "영흥도", region: "인천 옹진군", lat: 37.2386, lon: 126.4286, leisure: "fishing", aliases: ["영흥도 물때표", "영흥도 바다 날씨"] },
   { slug: "daesan-port", name: "대산항", region: "충남 서산시", lat: 37.0075, lon: 126.3528, leisure: "fishing", aliases: ["대산항 물때표", "대산항 바다 날씨"] },
   { slug: "anheung-port", name: "안흥항", region: "충남 태안군", lat: 36.6746, lon: 126.1295, leisure: "fishing", aliases: ["안흥항 물때표", "안흥항 바다 날씨"] },

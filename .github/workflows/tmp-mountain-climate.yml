@@ -1,0 +1,16 @@
+name: tmp mountain climate
+on:
+  push:
+    branches: [claude/project-thread-k688jn]
+    paths: [.github/workflows/tmp-mountain-climate.yml]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          echo '[{"slug":"hwawangsan","lat":35.5466,"lon":128.5327,"elevation":757},{"slug":"hongcheon-palbongsan","lat":37.6961,"lon":127.6971,"elevation":327},{"slug":"tongyeong-mireuksan","lat":34.8106,"lon":128.4164,"elevation":461},{"slug":"hwangjangsan","lat":36.8128,"lon":128.2783,"elevation":1077}]' > /tmp/m.json
+          python collector/mountain_climate.py /tmp/m.json
+          echo "RESULT $(cat src/data/mountain-climate.json)"

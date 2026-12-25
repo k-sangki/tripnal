@@ -30,6 +30,19 @@ SIDO = {
 }  # fmt: skip
 GWANGJU = {"동구", "서구", "남구", "북구", "광산구"}
 BOTTOM = ["잔디", "파쇄석", "데크", "자갈", "맨흙"]
+# 바다에 닿은 시·군·구. 자료의 "해변"·"섬"에는 강변과 강 섬(여주 강천섬 등)도 섞여 있어 이곳만 바다로 본다
+COAST = {
+    "경기": "화성시 안산시 시흥시 김포시 평택시",
+    "인천": "강화군 옹진군 중구 영종구 제물포구 서구 서해구 연수구 남동구 동구 미추홀구",
+    "강원": "고성군 속초시 양양군 강릉시 동해시 삼척시",
+    "충남": "당진시 서산시 태안군 홍성군 보령시 서천군",
+    "전북": "군산시 김제시 부안군 고창군",
+    "전남": "영광군 함평군 무안군 목포시 신안군 영암군 해남군 진도군 완도군 강진군 장흥군 보성군 고흥군 순천시 여수시 광양시",
+    "경남": "하동군 남해군 사천시 고성군 통영시 거제시 창원시",
+    "부산": "강서구 사하구 서구 중구 동구 영도구 남구 수영구 해운대구 기장군",
+    "울산": "울주군 남구 동구 북구",
+    "경북": "경주시 포항시 영덕군 울진군 울릉군",
+}
 PUBLIC = {"공립", "지자체", "국립", "국립공원", "자연휴양림", "국민여가"}
 
 
@@ -94,11 +107,16 @@ def web(url):
     return url if re.match(r"^https?://[^\s/\"'<>]+\.[^\s\"'<>]+$", url) else None
 
 
-def flags(r):
+def by_sea(reg):
+    sido, _, gu = reg.partition(" ")
+    return sido == "제주" or gu in COAST.get(sido, "").split()
+
+
+def flags(r, reg):
     where, kinds, pet, facil = parts(r, "lctCl"), text(r, "induty"), text(r, "animalCmgCl"), parts(r, "sbrsCl")
     any_of = lambda *xs: any(x in where for x in xs)  # noqa: E731
     bits = [
-        any_of("해변", "섬"),
+        any_of("해변", "섬") and by_sea(reg),
         any_of("계곡"),
         any_of("강", "호수"),
         any_of("산", "숲"),
@@ -162,7 +180,7 @@ def build(rows):
         cid = int(r["contentId"])
         # "(주)" 같은 회사 표시는 이름에서 뺀다
         name = re.sub(r"^\(주\)\s*|^㈜\s*|\s*\(주\)$|\s*㈜$", "", text(r, "facltNm"))
-        camps.append([cid, name, reg, lat, lon, flags(r)])
+        camps.append([cid, name, reg, lat, lon, flags(r, reg)])
         shards.setdefault(cid % SHARDS, {})[cid] = detail(r)
     camps.sort(key=lambda c: (c[2], c[1]))
     return camps, shards

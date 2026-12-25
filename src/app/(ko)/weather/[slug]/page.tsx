@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { MonthCards } from "@/components/CityClimate";
 import { WeatherApp } from "@/components/WeatherApp";
 import { localMonth } from "@/lib/climate";
 import { golfRegionOf } from "@/lib/golf";
 import { GOOGLE_ONLY_NOINDEX, googleGraduated } from "@/lib/indexing";
+import { buildGolfDetailReport, isEnhancedGolf, type NearbyForecastInput } from "@/lib/golfAnalysis";
 import { golfIntroRows } from "@/lib/golfIntro";
+import { GolfDetailAnalysis } from "@/components/GolfDetailAnalysis";
+import { buildMountainDetailReport, isEnhancedMountain, type NearbyMountainForecastInput } from "@/lib/mountainAnalysis";
+import { MountainDetailAnalysis } from "@/components/MountainDetailAnalysis";
+import { AccuracySummaryCard } from "@/components/AccuracySummaryCard";
+import { accuracyForPlace, loadAccuracyArchive } from "@/lib/weather/accuracy";
 import { MOUNTAIN_GUIDE, MOUNTAIN_INTRO } from "@/data/mountain-intro";
 import { PLACE_INTRO } from "@/data/place-intro";
 import { mountainClimateLine } from "@/lib/mountainClimate";
@@ -15,20 +22,31 @@ import { mountainMonths } from "@/lib/mountainMonths";
 import MountainGuideCard from "@/components/MountainGuideCard";
 
 const kstMonth = () => new Date(Date.now() + 9 * 3600_000).getUTCMonth() + 1;
-import { guidesFor } from "@/data/guides";
+import { placeContextGuides } from "@/lib/internalLinks";
 import { hasForeignPage } from "@/data/places-i18n";
 import { languageAlternates } from "@/lib/i18n";
 import { krNormals, krYears, monthCityFor } from "@/lib/korea-month";
 import { getLeisure } from "@/lib/leisure";
 import { getPlace, nearbyPlaces } from "@/lib/places";
-import { placeLiveDescription, placeSchemaType, placeSummaryRows, placeTitle, topic } from "@/lib/seo";
+import { placeAnswerLine, placeLiveDescription, placeSchemaType, placeSummaryRows, placeTitle, topic } from "@/lib/seo";
 import { KST_OFFSET_MIN, kstDate } from "@/lib/time";
 import { verdictShareTitle } from "@/lib/verdict";
-import { getForecast } from "@/lib/weather";
+import { getForecast, logForecastStatus } from "@/lib/weather";
 import type { Forecast } from "@/lib/weather/types";
 
 /** 요청마다 그린다. 그린 페이지는 worker.ts가 엣지 캐시에 15분, 계산한 예보는 원자료 판이 바뀔 때까지 보관한다. */
 export const dynamic = "force-dynamic";
+
+/** 같은 요청의 generateMetadata와 본문이 예보를 두 번 계산하지 않도록 요청 단위로 묶는다 */
+const loadPlaceForecast = cache(
+  async (lat: number, lon: number, elevation?: number): Promise<{ forecast: Forecast | null; error?: unknown }> => {
+    try {
+      return { forecast: await getForecast(lat, lon, elevation) };
+    } catch (error) {
+      return { forecast: null, error };
+    }
+  },
+);
 
 /** 미리보기 이미지 주소. 공유 링크에 붙은 레저·기간을 그대로 넘긴다 */
 function ogImage(slug: string, sp: Record<string, string | string[] | undefined>) {
@@ -44,8 +62,8 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/wea
   const place = getPlace((await params).slug);
   if (!place) return {};
   const title = placeTitle(place);
-  // 본문과 같은 예보 (getForecast가 캐시하므로 두 번 계산하지 않는다)
-  const forecast = await getForecast(place.lat, place.lon, place.elevation).catch(() => null);
+  // 본문과 같은 예보 (요청 단위 cache로 한 번만 계산)
+  const { forecast } = await loadPlaceForecast(place.lat, place.lon, place.elevation);
   const description = placeLiveDescription(place, forecast);
   const url = `/weather/${place.slug}`;
   const sp = await searchParams;
@@ -78,12 +96,8 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
   const place = getPlace((await params).slug);
   if (!place) notFound();
 
-  let forecast: Forecast | null = null;
-  try {
-    forecast = await getForecast(place.lat, place.lon, place.elevation);
-  } catch (e) {
-    console.error(e);
-  }
+  const { forecast, error: forecastError } = await loadPlaceForecast(place.lat, place.lon, place.elevation);
+  logForecastStatus({ route: "/weather/[slug]", slug: place.slug, forecast, error: forecastError });
 
   const leisure = getLeisure(place.leisure);
   // 장소마다 다른 소개 (같은 틀 페이지로 보이지 않게)
@@ -102,6 +116,49 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
   const golfRegion = golf ? golfRegionOf(place) : undefined;
   // 골프장 소개: 자료로 계산한 코스·날씨 특징 (src/lib/golfIntro.ts)
   const golfRows = golf ? golfIntroRows(place, kstDate()) : [];
+  // 대표 골프장 4곳(P1 PR 4): 시간대별 라운드 기상 분석 + 인근 골프장 실제 예보 비교 (1.5초 상한, 실패 시 본문만 표시)
+  let golfReport = null;
+  if (golf && forecast && isEnhancedGolf(place.slug)) {
+    const nearbyTargets = related.filter((r) => r.km <= 40).slice(0, 3);
+    const nearbyFetched = await Promise.all(
+      nearbyTargets.map(async ({ place: q, km }): Promise<NearbyForecastInput | null> => {
+        const nbFc = await Promise.race([
+          getForecast(q.lat, q.lon, q.elevation).catch(() => null),
+          new Promise<null>((r) => setTimeout(() => r(null), 1500)),
+        ]);
+        return nbFc ? { place: q, km, forecast: nbFc } : null;
+      }),
+    );
+    golfReport = buildGolfDetailReport(
+      place,
+      forecast,
+      nearbyFetched.filter((x): x is NearbyForecastInput => x != null),
+    );
+  }
+  // 대표 산 3곳(P1 PR 5): 정상 기상·고도 보정·적설·결빙·인근 산 비교·공식 통제 경로 (1.5초 상한)
+  let mountainReport = null;
+  if (place.leisure === "hiking" && forecast && isEnhancedMountain(place.slug)) {
+    const nearbyTargets = related.filter((r) => r.km <= 80).slice(0, 3);
+    const nearbyFetched = await Promise.all(
+      nearbyTargets.map(async ({ place: q, km }): Promise<NearbyMountainForecastInput | null> => {
+        const nbFc = await Promise.race([
+          getForecast(q.lat, q.lon, q.elevation).catch(() => null),
+          new Promise<null>((r) => setTimeout(() => r(null), 1500)),
+        ]);
+        return nbFc ? { place: q, km, forecast: nbFc } : null;
+      }),
+    );
+    mountainReport = buildMountainDetailReport(
+      place,
+      forecast,
+      nearbyFetched.filter((x): x is NearbyMountainForecastInput => x != null),
+    );
+  }
+  // 실측 검증 정확도(verify/accuracy/latest.json): 충분한 표본이 있는 관측소만 표시 (임의 수치 생성 없음)
+  const accuracyView =
+    golfReport || mountainReport
+      ? accuracyForPlace(await loadAccuracyArchive(), place.lat, place.lon, forecast?.elevation ?? place.elevation)
+      : null;
   const crumbs = golf
     ? [
         { name: "전국 골프장 날씨", item: "https://tripnalc.com/golf" },
@@ -141,19 +198,17 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
 
   return (
     <div className="shell">
-      <SiteHeader />
+      <SiteHeader overseasBanner={false} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      {/* 예보를 못 그린 판은 엣지 캐시에 넣지 않는다 (src/lib/edgePageCache.ts NO_FORECAST_MARK) */}
+      {/* 예보를 못 그린 판이나 최근 정상 폴백 판은 정상 엣지 캐시에 넣지 않는다 (src/lib/edgePageCache.ts) */}
       {!forecast && <div hidden data-forecast-missing="" />}
+      {forecast?.stale && <div hidden data-forecast-stale="" />}
       <WeatherApp
         initialPlace={{ name: place.name, lat: place.lat, lon: place.lon, address: place.region, elevation: place.elevation, slug: place.slug }}
         initialForecast={forecast}
         initialLeisure={place.leisure}
         headingSuffix="16일 날씨"
-        nearby={related
-          .filter((r) => r.km <= 100)
-          .slice(0, 6)
-          .map(({ place: q, km }) => ({ slug: q.slug, name: q.name, lat: q.lat, lon: q.lon, elevation: q.elevation, km: Math.round(km) }))}
+        answerLine={forecast ? placeAnswerLine(place, forecast) : null}
       />
 
       {intro && (
@@ -193,6 +248,8 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
         </section>
       )}
 
+      {mountainReport && <MountainDetailAnalysis name={place.name} report={mountainReport} />}
+
       {guide && place.elevation && (
         <MountainGuideCard name={place.name} elevation={place.elevation} guide={guide} months={months} thisMonth={kstMonth()} />
       )}
@@ -208,6 +265,9 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
           <p className="sum-note">자료: OpenStreetMap 지도, Copernicus 지형 고도, NASA POWER 평년값으로 계산한 값이에요.</p>
         </section>
       )}
+
+      {golfReport && <GolfDetailAnalysis name={place.name} report={golfReport} />}
+      {accuracyView && <AccuracySummaryCard view={accuracyView} />}
 
       <section className="card seo-text" style={{ marginTop: intro || golfRows.length ? 12 : 16 }}>
         <h2>
@@ -231,17 +291,15 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
           {place.name}({place.region})의 날씨를 오늘부터 최대 16일까지 3시간 간격으로 보여드립니다. 기간을 직접 고르면 1박 2일, 2박 3일처럼 원하는
           날짜만 볼 수 있고, 캡처 버튼으로 이미지를 저장해 일행과 공유할 수 있습니다.
         </p>
-        {!golf && (
-          <p className="guide-link">
-            📖{" "}
-            {guidesFor(place.leisure).map((g, i) => (
-              <span key={g.slug}>
-                {i > 0 && " · "}
-                <Link href={`/guide/${g.slug}`}>{g.h1} →</Link>
-              </span>
-            ))}
-          </p>
-        )}
+        <p className="guide-link">
+          📖{" "}
+          {placeContextGuides(place).map((g, i) => (
+            <span key={g.slug}>
+              {i > 0 && " · "}
+              <Link href={`/guide/${g.slug}`}>{g.h1} →</Link>
+            </span>
+          ))}
+        </p>
       </section>
 
       {monthCity && (
@@ -271,8 +329,13 @@ export default async function PlacePage({ params }: PageProps<"/weather/[slug]">
               </Link>
             ))}
             {golf && (
-              <Link href={golfRegion ? `/golf/${golfRegion.slug}` : "/golf"}>{golfRegion ? `${golfRegion.name} 골프장 날씨 전체` : "전국 골프장 날씨"}</Link>
+              <>
+                {golfRegion && <Link href={`/golf/${golfRegion.slug}`}>{golfRegion.name} 골프장 날씨 전체</Link>}
+                <Link href="/golf">전국 골프장 날씨</Link>
+              </>
             )}
+            {place.leisure === "hiking" && <Link href="/weather">전국 등산·장소별 날씨</Link>}
+            {place.leisure === "fishing" && <Link href="/tide">전국 물때표·바다날씨</Link>}
           </nav>
         </section>
       )}

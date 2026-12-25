@@ -29,7 +29,7 @@ describe("weekendBest", () => {
     },
   };
   it("레저별 1등과 날짜 범위", () => {
-    expect(weekendBest(data, "2026-10-28")).toEqual({ range: "10/31~11/1", best: "캠핑장 자라섬 오토캠핑장·산 운악산" });
+    expect(weekendBest(data, "2026-10-28")).toEqual({ range: "10/31~11/1", best: "캠핑장 자라섬 오토캠핑장·산 운악산", items: ["캠핑장 자라섬 오토캠핑장", "산 운악산"] });
   });
   it("지난 주말 자료면 null", () => {
     expect(weekendBest(data, "2026-11-02")).toBeNull();

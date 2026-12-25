@@ -11,11 +11,14 @@ import { FORECAST_VERSION } from "@/lib/forecastClient";
 import { kstDate, kstHourKey } from "@/lib/time";
 import type { Forecast } from "@/lib/weather/types";
 import { AdSlot } from "./AdSlot";
+import { TopAd, HOUSE_WEEKEND, type TopAdHouse } from "./TopAd";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { CaptureFrame } from "./CaptureFrame";
 import { AlertButton } from "./AlertButton";
 import { CapturePicker } from "./CapturePicker";
 import { useCaptureOwner } from "./CaptureFab";
+import { HubPromoBanner } from "./HubPromoBanner";
+import { DealsBanner } from "./DealsBanner";
 import { InstallButton } from "./InstallButton";
 import { ForecastTable } from "./ForecastTable";
 import { IntervalPicker } from "./IntervalPicker";
@@ -26,10 +29,12 @@ import { PeriodPicker } from "./PeriodPicker";
 import { FarCaptureFrame, FarPicker, FarResult, FarToggle, defaultFar, farCity, farLabel, useFarWeeks, type FarRange } from "./FarNormals";
 import { SearchBar } from "./SearchBar";
 import { WarningTicker } from "./WarningTicker";
-import { VerdictCard, type NearbyPlace } from "./VerdictCard";
+import { pickDefault, VerdictCard } from "./VerdictCard";
+import { NearbyBestCard } from "./NearbyBestCard";
+import { nearbyKind } from "@/lib/nearbyBest";
 import { FavButton } from "./FavButton";
 import { MyPlaces } from "./MyPlaces";
-import { WelcomePopup } from "./WelcomePopup";
+import { markPicked, WelcomePopup } from "./WelcomePopup";
 import { Flag, withFlags } from "./Flag";
 
 export interface AppPlace {
@@ -53,10 +58,11 @@ interface Props {
   initialInterval?: string | null;
   /** 장소 페이지의 h1 뒤에 붙는 검색 키워드 (예: "16일 날씨") */
   headingSuffix?: string;
+  /** 장소 페이지 h1 바로 아래 한 줄 요약 (처음 연 장소일 때만 보임) */
+  answerLine?: string | null;
   /** 해외 여행지 페이지: 검색·지도·특보·알림 없이, 날짜·시각은 이 현지 시간대(UTC와의 차이, 분)로 */
   overseasOffset?: number;
   /** 장소 페이지: 같은 레저의 가까운 곳 (판정이 나쁜 날 대안으로 보여 준다) */
-  nearby?: NearbyPlace[];
   /** false면 광고 자리를 두지 않는다 (검색에서 뺀 틀 페이지) */
   ads?: boolean;
   /**
@@ -64,6 +70,13 @@ interface Props {
    * 브라우저에서는 지금처럼 마지막 장소 → 현재 위치 순으로 바꾼다.
    */
   defaultForecast?: Forecast | null;
+  /**
+   * 상단 탭 화면(메인·골프·등산·물때·캠핑, SK 2026-12-17): 활동 고르기 칸을 없애고 탭이 활동을 정한다.
+   * 마지막에 본 활동을 저장소에서 되살리지 않는다 (탭마다 그 활동 항목이 위로 오게).
+   */
+  tabMode?: boolean;
+  /** 골프·등산·물때·캠핑 탭: 다른 곳을 검색·선택해도 활동은 그 탭 것으로 둔다 (메인 탭은 검색한 곳에 맞게 바뀜) */
+  lockLeisure?: boolean;
 }
 
 /** 외국어 화면에서 고를 수 있는 활동 (화면 글자가 번역된 것만) */
@@ -89,7 +102,15 @@ function store(): Storage | null {
   }
 }
 
-export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, overseasOffset, nearby, ads = true, defaultForecast }: Props) {
+/** 날짜 선택 아래 광고가 비었을 때 보일 띠 (언어별) */
+const MID_HOUSE: Record<string, TopAdHouse> = {
+  ko: HOUSE_WEEKEND,
+  ja: { href: "/ja/deals", title: "🎁 韓国旅行のお得情報", sub: "割引・無料イベントまとめ", more: "見る →" },
+  zh: { href: "/zh/deals", title: "🎁 韓國旅遊優惠情報", sub: "折扣・免費活動整理", more: "查看 →" },
+  en: { href: "/en/deals", title: "🎁 Korea travel deals", sub: "Discounts & free events", more: "See →" },
+};
+
+export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, answerLine, overseasOffset, ads = true, defaultForecast, tabMode = false, lockLeisure = false }: Props) {
   const router = useRouter();
   const { locale, units, setUnits } = useLocale();
   const t = useT();
@@ -132,6 +153,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   const forecastFor = useRef<string | null>(firstForecast && (initialPlace ?? serverDefault) ? placeKey((initialPlace ?? serverDefault)!) : null);
 
   const leisure = getLeisure(leisureId);
+  const HeroName = lockLeisure ? "h2" : "h1";
 
   const locate = useCallback(
     (silent = false) => {
@@ -215,7 +237,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
           // 브라우저 저장소는 하이드레이션 이후에만 읽을 수 있다
           // eslint-disable-next-line react-hooks/set-state-in-effect
           setPlace(s.place);
-          if (s.leisure && !initialLeisure) setLeisureId(getLeisure(s.leisure).id);
+          if (s.leisure && !initialLeisure && !tabMode) setLeisureId(getLeisure(s.leisure).id);
           return;
         }
       } catch {}
@@ -280,11 +302,19 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
     q.set("from", period.from);
     q.set("to", period.to);
     if (verdictDate && /^\d{4}-\d{2}-\d{2}$/.test(verdictDate) && verdictDate >= today) q.set("vd", verdictDate);
-    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q}`);
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q}${window.location.hash}`);
     if (!place.slug) store()?.setItem(storeKey(locale), JSON.stringify({ place, leisure: leisureId }));
   }, [place, serverDefault, leisureId, interval, period, verdictDate, today, locale]);
 
+  // 고른 기간을 같은 페이지의 다른 화면(전국 골프장 보기 날씨 필터)에 알린다
+  useEffect(() => {
+    (window as unknown as { __tripnalPeriod?: Period }).__tripnalPeriod = period;
+    window.dispatchEvent(new CustomEvent<Period>("tripnal:period", { detail: period }));
+  }, [period]);
+
   const days = useMemo(() => (forecast ? forecast.days.filter((d) => inPeriod(d.date, period)) : []), [forecast, period]);
+  const nbKind = nearbyKind(leisureId);
+  const nbDate = days.some((d) => d.date === verdictDate) ? verdictDate : pickDefault(days, today, sharedDate);
 
   const shareUrl = typeof window === "undefined" ? "https://tripnalc.com" : window.location.href;
   const fileName = (farOn
@@ -304,12 +334,15 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               onSelect={({ act, ...p }) => {
                 // 검색한 곳에 맞는 활동으로 바꾼다 (골프장→골프, 캠핑장→캠핑, 산→등산, 낚시터→낚시, 스키장→스키, 나머지 여행. 2026-12-07 SK)
                 // 외국어 화면은 여행·등산·스키 셋만 있어 활동을 그대로 둔다
-                if (foreign) return choose(p);
+                if (foreign || lockLeisure) return choose(p);
                 const id = getLeisure(act).id;
                 setLeisureId(id);
                 choose(p, id);
               }}
-              onLocate={() => locate(false)}
+              onLocate={() => {
+                markPicked();
+                locate(false);
+              }}
               locating={locating}
             />
           </div>
@@ -324,14 +357,25 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               <KakaoMap
                 lat={place.lat}
                 lon={place.lon}
-                onPick={async (lat, lon) => choose({ name: t("지도에서 고른 위치"), lat, lon, address: await lookupAddress(lat, lon) })}
+                onPick={async (lat, lon) => {
+                  markPicked();
+                  choose({ name: t("지도에서 고른 위치"), lat, lon, address: await lookupAddress(lat, lon) });
+                }}
               />
             )}
           </div>
         )}
-        <div className="o-controls card">
+        <div className="o-controls card" id="period-pick">
           <div className={farOn ? "is-off" : undefined} inert={farOn}>
-            <PeriodPicker value={period} today={today} onChange={setPeriod} />
+            <PeriodPicker
+              value={period}
+              today={today}
+              onChange={(p) => {
+                setPeriod(p);
+                // 시작일만 누른 상태(하루)에서는 끝나는 날을 마저 고르게 둔다
+                if (p.from !== p.to) markPicked();
+              }}
+            />
           </div>
           {farPlace && (
             <div className="far">
@@ -355,6 +399,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
             </div>
           )}
         </div>
+        {/* 모바일: 날짜 선택 카드와 예보 사이 낮은 배너 (높이 100px 고정, 비면 아래 띠가 보여 흔들림 없음. SK 2026-12-17) */}
+        {ads && <TopAd className="ad-mid" slot={AD_SLOTS.mid} fixed={{ width: 320, height: 100 }} house={MID_HOUSE[locale]} />}
         {ads && (
           <div className="o-ad pc-only">
             <AdSlot slot={AD_SLOTS.side} />
@@ -364,11 +410,13 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
 
       <main className="a-main">
         <div className="o-hero">
+          {!simple && !overseas && (locale !== "ko" ? <DealsBanner locale={locale} /> : <HubPromoBanner />)}
           {!simple && !foreign && !initialPlace?.slug && (
             <MyPlaces
               today={today}
               onPick={(p) => {
-                setLeisureId(getLeisure(p.act).id);
+                markPicked();
+                if (!lockLeisure) setLeisureId(getLeisure(p.act).id);
                 choose({ name: p.name, lat: p.lat, lon: p.lon, address: p.address, elevation: p.elevation });
               }}
             />
@@ -394,11 +442,13 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                 {intervalLong(interval, locale)} · {t("최대 16일")}
               </span>
             </div>
-            <h1 className="hero-name">
+            {/* 탭 페이지(골프·등산·물때·캠핑)는 페이지 제목(h1)이 따로 있어 장소 이름은 h2로 */}
+            <HeroName className="hero-name">
               {place?.name ?? t("위치 확인 중")}
               {headingSuffix && <span className="h1-suffix"> {headingSuffix}</span>}
-            </h1>
+            </HeroName>
             {place?.address && place.address !== place.name && <div className="hero-addr">{place.address}</div>}
+            {answerLine && place?.slug && place.slug === initialPlace?.slug && <p className="hero-answer">{answerLine}</p>}
             <div className="hero-meta">
               <span className="pill mint">{farOn ? farLabel(far!, locale) : periodLabel(period, locale)}</span>
               {overseas && <span className="pill">🕒 현지 시간</span>}
@@ -447,7 +497,17 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
           ) : (
             forecast && (
               <div style={{ opacity: loading ? 0.5 : 1 }}>
+                {forecast.stale && (
+                  <p className="guide-tip" role="status" style={{ marginTop: 0, marginBottom: 10 }}>
+                    {t("최신 예보를 잠시 불러오지 못해 최근 정상 예보를 보여드리고 있어요.")}{" "}
+                    {formatKstStamp(forecast.generatedAt)} 기준 자료입니다.
+                  </p>
+                )}
                 <ForecastTable days={days} leisure={leisure} interval={interval} today={today} nowHour={nowHour} />
+                {/* 예보표 바로 아래: 고른 날 근처 같은 활동 장소 날씨 순위 (골프·등산·물때·캠핑, SK 2026-12-20) */}
+                {!simple && !foreign && place && nbKind && nbDate && (
+                  <NearbyBestCard kind={nbKind} leisure={leisure} place={place} days={days} date={nbDate} onPick={setVerdictDate} />
+                )}
                 {/* 판정 카드: 예보표 아래 (날씨 검색이 먼저, SK 2026-11-10) */}
                 {!simple && !foreign && place && (
                   <VerdictCard
@@ -456,7 +516,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                     placeName={place.name}
                     today={today}
                     initialDate={sharedDate}
-                    nearby={nearby}
+                    selectedDate={verdictDate && days.some((d) => d.date === verdictDate) ? verdictDate : null}
                     onPick={setVerdictDate}
                     onAlert={() => {
                       // 장소 이름 아래의 "날씨 바뀌면 알림" 버튼을 대신 누르고, 결과 글이 보이게 그쪽으로 올린다
@@ -483,7 +543,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                   ))}
                 {/* 외국어 페이지는 장소에 맞는 활동 하나로 고정한다 (활동 목록은 한국 레저 위주라서) */}
                 {/* 외국어 화면은 번역된 여행·등산·스키 셋만 (활동 목록은 한국 레저 위주라서) */}
-                {!simple && (
+                {!simple && !tabMode && (
                   <div className="card act-card">
                     {foreign ? (
                       <div className="grp-grid" role="group" aria-label={t("활동 선택")}>
@@ -514,6 +574,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                       ? t("ELEVATION_NOTE").replace("{m}", Math.round(forecast.elevation).toLocaleString())
                       : `기온은 해발 ${Math.round(forecast.elevation)}m 기준으로 보정된 값입니다. 바람은 고도 보정이 되지 않아 높은 산에서는 실제보다 약할 수 있습니다. `)}
                   {t("예보 제공")}: {withFlags(forecast.source)}
+                  {forecast.generatedAt ? ` · ${t("기준 시각")} ${formatKstStamp(forecast.generatedAt)}` : ""}
+                  {forecast.stale ? ` (${t("최근 정상 예보")})` : ""}
                 </p>
                 {ads && (
                   <>
@@ -537,21 +599,17 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
         </div>
       </main>
 
-      {(forecast || (farOn && farWeeks)) && !capturing && (
-        // 오른손으로 누르기 쉽게 캡처를 오른쪽에 둔다
+      {!capturing && (
+        // 오른손으로 누르기 쉽게 캡처를 오른쪽에, 앱 설치를 왼쪽에 둔다 (한·영·일·중 공통)
         <div className="fab-bar fab-corner">
-          {!foreign && <InstallButton variant="fab" />}
-          <button className="fab" onClick={() => setCapturing(true)} aria-label={t("캡처해서 공유")}>
-            <i className="logo-dot" aria-hidden />
-            {foreign ? (
-              t("캡처해서 공유")
-            ) : (
-              <>
-                <span className="fab-short">캡처</span>
-                <span className="fab-long">캡처해서 공유</span>
-              </>
-            )}
-          </button>
+          <InstallButton variant="fab" />
+          {(forecast || (farOn && farWeeks)) && (
+            <button className="fab" onClick={() => setCapturing(true)} aria-label={t("캡처해서 공유")}>
+              <i className="logo-dot" aria-hidden />
+              <span className="fab-short">{t("캡처")}</span>
+              <span className="fab-long">{t("캡처해서 공유")}</span>
+            </button>
+          )}
         </div>
       )}
       {capturing && farOn && place && (
@@ -588,6 +646,19 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
 
 /** 캡처 칩 이름: 더 먼 날짜(평년) 결과 */
 const FAR_CHIP = { ko: "더 먼 날짜(평년)", en: "Further out (normals)", ja: "もっと先（平年）", zh: "更遠日期（平年）" } as const;
+
+/** ISO 시각을 한국 시간("MM/DD HH:MM KST")으로 읽기 쉽게 바꾼다 */
+function formatKstStamp(iso?: string): string {
+  if (!iso) return "";
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return iso;
+  const d = new Date(ms + 9 * 3600_000);
+  const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(d.getUTCDate()).padStart(2, "0");
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mi = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${mm}/${dd} ${hh}:${mi} KST`;
+}
 
 /** 좌표의 주소. 찾지 못하면 좌표를 그대로 보여준다. */
 async function lookupAddress(lat: number, lon: number): Promise<string> {

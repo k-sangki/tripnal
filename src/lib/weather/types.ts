@@ -152,5 +152,9 @@ export interface Forecast {
   source: string;
   /** ISO, 생성 시각 */
   generatedAt: string;
+  /** 최신 예보 계산에 실패해 최근 정상 예보를 대신 반환한 경우 true */
+  stale?: boolean;
+  /** stale=true일 때 최신성 안내에 쓰기 위한 참고 사유 */
+  staleReason?: string;
   days: DayForecast[];
 }

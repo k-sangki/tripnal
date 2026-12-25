@@ -50,6 +50,11 @@ describe("구글용 사이트맵은 구글 색인 정책과 같다", () => {
     for (const d of DESTINATIONS) expect(googlePaths.has(`/overseas/${d.slug}`), d.slug).toBe(d.slug in OVERSEAS_GUIDE);
   });
 
+  it("외국어는 혜택 모음(/ja/deals·/zh/deals)만 들어 있다", () => {
+    const foreign = [...googlePaths].filter((p) => /^\/(en|ja|zh)(\/|$)/.test(p)).sort();
+    expect(foreign).toEqual(["/ja/deals", "/zh/deals"]);
+  });
+
   it("골프 시·도 목록은 넣지 않는다", () => {
     for (const r of activeGolfRegions()) expect(googlePaths.has(`/golf/${r.slug}`), r.slug).toBe(false);
   });

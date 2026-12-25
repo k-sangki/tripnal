@@ -97,16 +97,16 @@ const BEST_LABEL: [LeisureId, string][] = [
  * 이번 주말 1등 장소를 한 줄로. 지난 주말 자료면 null.
  * 날짜 범위("10/31~11/1")와 함께 돌려준다.
  */
-export function weekendBest(data: WeekendData | null, today: string): { range: string; best: string } | null {
+export function weekendBest(data: WeekendData | null, today: string): { range: string; best: string; items: string[] } | null {
   if (!data || !data.dates.length || data.dates[data.dates.length - 1] < today) return null;
   const best = BEST_LABEL.map(([id, label]) => {
     const top = rankWeekend(data, id, 1)[0];
     return top ? `${label} ${top.place.name}` : null;
-  }).filter(Boolean);
+  }).filter((x): x is string => !!x);
   if (!best.length) return null;
   const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
   const range = data.dates.length > 1 ? `${md(data.dates[0])}~${md(data.dates[data.dates.length - 1])}` : md(data.dates[0]);
-  return { range, best: best.join("·") };
+  return { range, best: best.join("·"), items: best };
 }
 
 /** 예보 하나에서 주말 요약 만들기 (개발용 대체 경로: R2가 없을 때) */

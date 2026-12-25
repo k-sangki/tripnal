@@ -9,14 +9,13 @@ import { getPlace } from "@/lib/places";
 import { foreignLeisure } from "@/lib/seo-foreign";
 import { withFlags } from "@/components/Flag";
 import { WeatherApp } from "@/components/WeatherApp";
-import { DealsBanner } from "@/components/DealsBanner";
 import { NewsTicker } from "@/components/NewsTicker";
 
 const HOME: Record<ForeignLocale, { title: string; description: string; h1: string; lead: string[]; months: string; groups: Record<string, string> }> = {
   en: {
-    title: "Korea Weather Forecast for Travelers · 16-Day, Korea Time (Seoul, Busan, Jeju)",
+    title: "TripNalc Weather - Korea Travel Weather & What to Wear, Monthly, 3-Hourly up to 16 Days",
     description:
-      "Planning a trip to Korea? 3-hourly weather for up to 16 days in Korea time for Seoul, Busan, Jeju, Gyeongju, mountains and ski resorts. Rain, wind and feels-like temperature at a glance.",
+      "Planning a trip to Korea? Weather and what to wear, monthly climate, and 3-hourly forecasts up to 16 days in Korea time for Seoul, Busan, Jeju, mountains and ski resorts.",
     h1: "Korea weather for your trip",
     lead: [
       "Hour-by-hour forecasts for the places travelers actually go in South Korea, in Korea time (KST, UTC+9), up to 16 days ahead.",
@@ -26,9 +25,9 @@ const HOME: Record<ForeignLocale, { title: string; description: string; h1: stri
     groups: { city: "Cities", travel: "Beaches & sights", hiking: "Mountains", ski: "Ski resorts" },
   },
   ja: {
-    title: "韓国の天気・気温｜2週間予報、ソウル・釜山・済州島の傘と服装の目安",
+    title: "トリップ天気 Tripnalc - 韓国旅行の天気・服装、月別、3時間ごと最大16日",
     description:
-      "韓国旅行の前にチェック。ソウル・釜山・済州・慶州、山やスキー場の最大2週間・3時間ごとの天気を韓国時間で。雨・風・体感温度をひと目で。",
+      "韓国旅行の前にチェック。ソウル・釜山・済州・慶州、山やスキー場の天気と服装、月別の気温、3時間ごと最大16日の予報を韓国時間で。雨・風・体感温度をひと目で。",
     h1: "韓国旅行の天気",
     lead: [
       "韓国で旅行者がよく訪れる場所の天気を、韓国時間（日本と時差なし）で最大2週間先まで3時間ごとにお届けします。",
@@ -38,9 +37,9 @@ const HOME: Record<ForeignLocale, { title: string; description: string; h1: stri
     groups: { city: "都市", travel: "ビーチ・観光地", hiking: "山", ski: "スキー場" },
   },
   zh: {
-    title: "韓國天氣預報・氣溫｜首爾・釜山・濟州島16天天氣，帶不帶傘一秒決定",
+    title: "旅遊天氣 TripNalc - 韓國旅遊天氣・穿搭、每月氣候、每3小時最長16天",
     description:
-      "去韓國玩之前先看！首爾、釜山、濟州島、慶州、登山與滑雪場最長16天、每3小時天氣，以韓國時間顯示。下雨、風和體感溫度一目了然，穿搭也不怕踩雷。",
+      "去韓國玩之前先看！首爾、釜山、濟州島、慶州、登山與滑雪場的天氣與穿搭、每月氣候，以及每3小時、最長16天預報（韓國時間）。下雨、風和體感溫度一目了然。",
     h1: "韓國旅遊天氣",
     lead: [
       "旅客常去的韓國景點天氣，以韓國時間（比台灣快1小時）顯示，最長可看16天、每3小時一格。",
@@ -77,13 +76,12 @@ export default async function ForeignHome({ params }: PageProps<"/[lang]">) {
     const g = CITIES.has(slug) ? "city" : foreignLeisure(p);
     groups[g].push({ slug, name: t[lang].name, region: t[lang].region });
   }
+  const nonEmptyGroups = Object.entries(groups).filter(([, list]) => list.length > 0);
 
   return (
     <div className="shell">
       <ForeignHeader locale={lang} path="/" />
       {/* 한국어 메인처럼 검색·지도·기간·예보표 (SK 2026-12-06). 장소는 마지막 장소 → 현재 위치 → 서울 */}
-      {/* 한국 여행 혜택 한 줄 띠 (일본어·번체, SK 승인 2026-12-07) */}
-      {lang !== "en" && <DealsBanner locale={lang} />}
       <NewsTicker locale={lang} />
       <WeatherApp initialPlace={null} initialLeisure="travel" />
       <section className="card seo-text" style={{ marginTop: 16 }}>
@@ -92,7 +90,7 @@ export default async function ForeignHome({ params }: PageProps<"/[lang]">) {
           <p key={x}>{withFlags(x)}</p>
         ))}
       </section>
-      <section className="card" style={{ marginTop: 12 }}>
+      <section id="months" className="card" style={{ marginTop: 12, scrollMarginTop: 124 }}>
         <h2 className="card-title">{h.months}</h2>
         <nav className="place-links">
           {Array.from({ length: 12 }, (_, i) => (
@@ -102,20 +100,23 @@ export default async function ForeignHome({ params }: PageProps<"/[lang]">) {
           ))}
         </nav>
       </section>
-      {Object.entries(groups).map(([g, list]) =>
-        list.length ? (
-          <section key={g} className="card" style={{ marginTop: 12 }}>
-            <h2 className="card-title">{h.groups[g]}</h2>
-            <nav className="place-links">
-              {list.map((p) => (
-                <Link key={p.slug} href={localePath(lang, `/weather/${p.slug}`)} title={p.region}>
-                  {p.name}
-                </Link>
-              ))}
-            </nav>
-          </section>
-        ) : null,
-      )}
+      {nonEmptyGroups.map(([g, list], idx) => (
+        <section
+          key={g}
+          id={idx === 0 ? "places" : undefined}
+          className="card"
+          style={{ marginTop: 12, scrollMarginTop: idx === 0 ? 124 : undefined }}
+        >
+          <h2 className="card-title">{h.groups[g]}</h2>
+          <nav className="place-links">
+            {list.map((p) => (
+              <Link key={p.slug} href={localePath(lang, `/weather/${p.slug}`)} title={p.region}>
+                {p.name}
+              </Link>
+            ))}
+          </nav>
+        </section>
+      ))}
       <ForeignFooter locale={lang} />
     </div>
   );

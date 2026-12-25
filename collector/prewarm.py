@@ -34,11 +34,15 @@ def warm(url, tag):
     try:
         req = urllib.request.Request(f"{url}?_w={tag}", headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=60) as r:
-            r.read()
-            return r.status, time.time() - t
+            body = r.read().decode("utf-8", "ignore")
+            missing = "data-forecast-missing" in body
+            stale = "data-forecast-stale" in body
+            if missing:
+                print("forecast-missing", url, flush=True)
+            return r.status, time.time() - t, missing, stale
     except Exception as e:  # noqa: BLE001
         print("fail", url, e, flush=True)
-        return 0, time.time() - t
+        return 0, time.time() - t, False, False
 
 
 def prune():
@@ -69,12 +73,18 @@ def main():
     print("pages", len(urls), flush=True)
     with cf.ThreadPoolExecutor(8) as ex:
         results = list(ex.map(lambda u: warm(u, tag), urls))
-    ok = [s for s, _ in results if s == 200]
-    times = sorted(t for _, t in results)
-    print(f"ok {len(ok)}/{len(urls)}, median {statistics.median(times):.2f}s, p90 {times[int(len(times) * 0.9)]:.2f}s", flush=True)
+    ok = [r for r in results if r[0] == 200 and not r[2]]
+    missing = [r for r in results if r[2]]
+    stale = [r for r in results if r[3]]
+    times = sorted(r[1] for r in results)
+    print(
+        f"ok {len(ok)}/{len(urls)}, missing {len(missing)}, stale {len(stale)}, "
+        f"median {statistics.median(times):.2f}s, p90 {times[int(len(times) * 0.9)]:.2f}s",
+        flush=True,
+    )
     prune()
     if len(ok) < len(urls) * 0.9:
-        raise SystemExit("실패가 많음")
+        raise SystemExit("실패 또는 예보 누락이 많음")
 
 
 if __name__ == "__main__":

@@ -9,4 +9,10 @@ export const AD_SLOTS = {
   bottom: process.env.NEXT_PUBLIC_AD_SLOT_BOTTOM?.trim(),
   /** 모바일 장소 카드 아래 낮은 가로 배너. 따로 만든 광고 단위가 없으면 요약 광고 단위를 같이 쓴다 */
   top: process.env.NEXT_PUBLIC_AD_SLOT_TOP?.trim() || process.env.NEXT_PUBLIC_AD_SLOT_SUMMARY?.trim(),
+  /**
+   * 모바일 날짜 선택과 예보 사이 100px 배너 (2026-12-17). 아래 예보 광고(요약 광고 단위)와 같은 단위를 쓰면
+   * 애드센스가 먼저 채운 100px 크기를 아래 광고에도 적용해 둘 다 100px로 줄었다 → 장소 페이지에서 안 쓰는 BOTTOM 단위를 쓴다.
+   */
+  /* 반응형 단위에 349×100 같은 비표준 크기를 요청하니 아이폰에서 unfilled → 고정 320×100 단위(SK 12/17 생성) */
+  mid: "9830473039",
 };

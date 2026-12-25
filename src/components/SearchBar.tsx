@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { foreignMatch, romanName } from "@/lib/foreignSearch";
 import { placeText } from "@/data/places-i18n";
 import { isForeignLocale, type Locale } from "@/lib/i18n";
+import { markPicked } from "./WelcomePopup";
 import { useLocale, useT } from "./LocaleContext";
 
 /** 검색 결과 한 줄. href가 있으면 해외 여행지(또는 외국어 이름으로 찾은 장소의 외국어판)라 그 페이지로 이동한다 */
@@ -133,6 +134,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
   const pendingEnter = useRef<string | null>(null);
   const doneFor = useRef<string | null>(null);
   const pick = (r: SearchItem) => {
+    markPicked();
     if (r.href) router.push(r.href);
     else onSelect({ name: r.name, lat: r.lat, lon: r.lon, address: r.address, elevation: r.elevation, act: r.act ?? guessLeisure(r.name) });
     pendingEnter.current = null;

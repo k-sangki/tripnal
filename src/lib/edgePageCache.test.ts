@@ -27,8 +27,9 @@ describe("엣지 캐시", () => {
     const base = await k("https://tripnalc.com/?lat=37&lon=127");
     expect(await k("https://tripnalc.com/?lon=127&utm_source=naver&lat=37&me=1")).toBe(base);
     expect(await k("https://tripnalc.com/?lat=37&lon=127", {}, "d2")).not.toBe(base);
-    expect(await k("https://tripnalc.com/?lat=37&lon=127", { "user-agent": "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)" })).toContain("__bot=html");
-    expect(await k("https://tripnalc.com/?lat=37&lon=127", { rsc: "1" })).toContain("__rsc=");
+      expect(await k("https://tripnalc.com/?lat=37&lon=127", { "user-agent": "Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)" })).toContain("__bot=html");
+      expect(await k("https://tripnalc.com/?lat=37&lon=127", { "user-agent": "Mozilla/5.0 (compatible; Daum/4.1)" })).toContain("__bot=html");
+      expect(await k("https://tripnalc.com/?lat=37&lon=127", { rsc: "1" })).toContain("__rsc=");
   });
 
   it("보관할 때 바꾼 머리는 꺼낼 때 원래대로", async () => {
@@ -49,6 +50,13 @@ describe("엣지 캐시", () => {
     expect(canonicalRedirect(new Request("https://www.tripnalc.com/"))!.status).toBe(301);
     expect(canonicalRedirect(new Request("http://tripnalc.com/weekend"))!.headers.get("location")).toBe("https://tripnalc.com/weekend");
     expect(canonicalRedirect(new Request("https://tripnalc.com/"))).toBeNull();
+    // 주소 두 개가 붙은 링크는 앞쪽 주소로 (2026-12-23 소프트 404)
+    const glued = canonicalRedirect(new Request("https://tripnalc.com/weather/sinan-cchttps:/tripnalc.com/guide/golf-weather"))!;
+    expect(glued.status).toBe(301);
+    expect(glued.headers.get("location")).toBe("https://tripnalc.com/weather/sinan-cc");
+    expect(canonicalRedirect(new Request("https://tripnalc.com/guide/golf-weatherhttps%3A%2F%2Ftripnalc.com%2Fgolf"))!.headers.get("location")).toBe("https://tripnalc.com/guide/golf-weather");
+    expect(canonicalRedirect(new Request("https://tripnalc.com/weather/seoul/https://tripnalc.com/"))!.headers.get("location")).toBe("https://tripnalc.com/weather/seoul");
+    expect(canonicalRedirect(new Request("https://tripnalc.com/weather/seoul?ref=https://x.com"))).toBeNull();
   });
 
   it("두 번째 요청은 그리지 않고 보관한 것을 준다 (200만)", async () => {
@@ -83,6 +91,10 @@ describe("엣지 캐시", () => {
       const html = { headers: { "content-type": "text/html; charset=utf-8" } };
       const miss = () => new Request("https://tripnalc.com/weather/busan", { headers: { "user-agent": CHROME } });
       await withEdgeCache(miss(), ctx, "d1", async () => new Response('<div hidden data-forecast-missing=""></div>', html));
+      await Promise.all(pending);
+      expect([...store.keys()].some((k) => k.includes("/weather/busan"))).toBe(false);
+      // 최근 정상 폴백 HTML도 정상 캐시에 장기 보관하지 않는다
+      await withEdgeCache(miss(), ctx, "d1", async () => new Response('<div hidden data-forecast-stale=""></div><table></table>', html));
       await Promise.all(pending);
       expect([...store.keys()].some((k) => k.includes("/weather/busan"))).toBe(false);
       // 예보가 있는 HTML은 보관한다

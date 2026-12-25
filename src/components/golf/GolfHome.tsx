@@ -125,7 +125,7 @@ export function GolfHome({ regions, serverToday }: { regions: GolfRegionRow[]; s
         </div>
         <h1 className="hub-h1">⛳ 전국 골프장 보기</h1>
         <p className="sub" style={{ margin: "4px 0 12px" }}>
-          {all.length}곳 · 지역·날씨로 골라 보고, 누르면 3시간 간격 예보를 볼 수 있어요
+          {all.length}곳 · 지역을 누르면 골프장이 나와요
         </p>
         <GolfFinder regions={regions} today={today} />
       </div>

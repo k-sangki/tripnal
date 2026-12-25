@@ -91,7 +91,10 @@ export function useGolfDays(period: Period, enabled: boolean) {
   return state?.key === key ? state : null;
 }
 
-/** 전국 골프장 보기(/golf): 시·도 칩과 날씨 칩(카드 안에서 고른 기간 예보)으로 거르고, 시·도별 카드 격자 */
+/**
+ * 전국 골프장 보기(/golf): 처음엔 지역 칩(이름·골프장 수)만 보이고, 누른 지역의 골프장만 펼친다.
+ * 안 고른 지역의 링크도 문서에는 남긴다(hidden). 날씨 칩을 켜면 칩의 숫자가 조건에 맞는 골프장 수로 바뀐다
+ */
 export function GolfFinder({ regions, today }: { regions: GolfRegionRow[]; today: string }) {
   const [pick, setPick] = useState<string | null>(null);
   const [filters, setFilters] = useState<GolfWeatherFilter[]>([]);
@@ -112,10 +115,9 @@ export function GolfFinder({ regions, today }: { regions: GolfRegionRow[]; today
   }, [weatherOn, golfDays, all, filters, part]);
   const longPeriod = period.to > period.from && Date.parse(period.to) - Date.parse(period.from) > 6 * 86400e3;
   const keep = (c: GolfRow) => !matches || matches[c.slug]?.length > 0;
-  const shown = (pick ? regions.filter((r) => r.slug === pick) : regions)
-    .map((r) => ({ ...r, list: r.courses.filter(keep) }))
-    .filter((r) => r.list.length);
-  const total = shown.reduce((a, r) => a + r.list.length, 0);
+  const rows = regions.map((r) => ({ ...r, list: r.courses.filter(keep) }));
+  const total = rows.reduce((a, r) => a + r.list.length, 0);
+  const picked = rows.find((r) => r.slug === pick);
   const toggle = (f: GolfWeatherFilter) => setFilters((xs) => (xs.includes(f) ? xs.filter((x) => x !== f) : [...xs, f]));
   const periodText = period.from === period.to ? shortDate(period.from) : `${shortDate(period.from)}~${shortDate(period.to)}`;
 
@@ -125,12 +127,16 @@ export function GolfFinder({ regions, today }: { regions: GolfRegionRow[]; today
         <div className="tf-row">
           <h3>지역</h3>
           <nav className="tf-chips golf-regions" aria-label="지역">
-            <button type="button" className={pick ? undefined : "on"} onClick={() => setPick(null)}>
-              전체 {all.length}
-            </button>
-            {regions.map((r) => (
-              <button key={r.slug} type="button" className={pick === r.slug ? "on" : undefined} onClick={() => setPick(pick === r.slug ? null : r.slug)}>
-                {r.short} {r.courses.length}
+            {rows.map((r) => (
+              <button
+                key={r.slug}
+                type="button"
+                className={pick === r.slug ? "on" : undefined}
+                aria-expanded={pick === r.slug}
+                aria-controls={r.slug}
+                onClick={() => setPick(pick === r.slug ? null : r.slug)}
+              >
+                {r.short} <small>{r.list.length}</small>
               </button>
             ))}
           </nav>
@@ -179,8 +185,8 @@ export function GolfFinder({ regions, today }: { regions: GolfRegionRow[]; today
           </p>
         )}
       </section>
-      {shown.map((r) => (
-        <section key={r.slug} id={r.slug} className="card" style={{ marginTop: 12 }}>
+      {rows.map((r) => (
+        <section key={r.slug} id={r.slug} className="card" style={{ marginTop: 12 }} hidden={r.slug !== pick || !r.list.length}>
           <h2 className="card-title">
             <Link href={`/golf/${r.slug}`}>{r.name} 골프장 날씨</Link>{" "}
             <span className="muted">{matches ? `${r.list.length}/${r.courses.length}곳` : `${r.courses.length}곳`}</span>
@@ -188,10 +194,10 @@ export function GolfFinder({ regions, today }: { regions: GolfRegionRow[]; today
           <GolfCards courses={r.list} matches={matches ?? undefined} longPeriod={longPeriod} />
         </section>
       ))}
-      {matches && !total && (
+      {matches && (picked ? !picked.list.length : !total) && (
         <section className="card" style={{ marginTop: 12 }}>
           <p className="muted" style={{ margin: 0 }}>
-            이 기간엔 조건에 맞는 골프장이 없어요. 날씨 칩을 하나 빼거나 날짜를 바꿔 보세요.
+            {picked ? `${picked.short}에는 ` : ""}이 기간에 조건에 맞는 골프장이 없어요. 날씨 칩을 하나 빼거나 날짜를 바꿔 보세요.
           </p>
         </section>
       )}

@@ -36,13 +36,13 @@ const inRegion = (x: { region: string }, r: string) => x.region.split("·").some
 /** 기온 칩은 산마다 고도가 달라 뺀다 */
 const FILTERS = GOLF_WEATHER_FILTERS.filter((f) => f.id !== "mild");
 
-function HikingCards({ list, note }: { list: HikingRow[]; note?: (slug: string) => string | undefined }) {
+function HikingCards({ list, note, show }: { list: HikingRow[]; note?: (slug: string) => string | undefined; /** 거짓이면 링크는 문서에 두고 숨긴다 */ show?: (p: HikingRow) => boolean }) {
   return (
     <nav className="ov-grid">
       {list.map((p) => {
         const n = note?.(p.slug);
         return (
-          <Link key={p.slug} href={`/weather/${p.slug}`} className="ov-card" title={`${p.name} 날씨`}>
+          <Link key={p.slug} href={`/weather/${p.slug}`} className="ov-card" title={`${p.name} 날씨`} hidden={show ? !show(p) : undefined}>
             <span className="ov-name">
               <b>{p.name}</b>
             </span>
@@ -101,7 +101,10 @@ export function HikingHome({ mountains, regions, title, serverToday }: { mountai
     }
     return out;
   }, [state, filters, mountains, days]);
-  const shown = mountains.filter((m) => (!region || inRegion(m, region)) && (!matches || matches[m.slug]));
+  const keep = (m: HikingRow) => !matches || !!matches[m.slug];
+  const total = mountains.filter(keep).length;
+  const show = (m: HikingRow) => region != null && inRegion(m, region) && keep(m);
+  const empty = region ? !mountains.some(show) : !total;
 
   return (
     <>
@@ -157,16 +160,16 @@ export function HikingHome({ mountains, regions, title, serverToday }: { mountai
           />
         </div>
         <h1 className="hub-h1">⛰️ {title}</h1>
+        <p className="sub" style={{ margin: "4px 0 12px" }}>
+          {mountains.length}곳 · 지역을 누르면 산이 나와요
+        </p>
         <section className="card golf-filter hub-gap">
           <div className="tf-row">
             <h3>지역</h3>
             <nav className="tf-chips golf-regions" aria-label="지역">
-              <button type="button" className={region ? undefined : "on"} onClick={() => setRegion(null)}>
-                전체 {mountains.length}
-              </button>
               {regions.map((r) => (
-                <button key={r} type="button" className={region === r ? "on" : undefined} onClick={() => setRegion(region === r ? null : r)}>
-                  {r} {mountains.filter((m) => inRegion(m, r)).length}
+                <button key={r} type="button" className={region === r ? "on" : undefined} aria-expanded={region === r} aria-controls="mountains" onClick={() => setRegion(region === r ? null : r)}>
+                  {r} <small>{mountains.filter((m) => inRegion(m, r) && keep(m)).length}</small>
                 </button>
               ))}
             </nav>
@@ -183,13 +186,19 @@ export function HikingHome({ mountains, regions, title, serverToday }: { mountai
           </div>
           {filters.length > 0 && (
             <p className="golf-count" aria-live="polite">
-              {!state ? "예보 불러오는 중…" : state.failed ? "예보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요." : `조건에 맞는 산 ${shown.length}곳`}
+              {!state ? "예보 불러오는 중…" : state.failed ? "예보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요." : `조건에 맞는 산 ${total}곳`}
             </p>
           )}
         </section>
-        {shown.length > 0 && (
+        {/* 지역을 고르면 그 지역 산만 펼친다. 나머지 링크도 문서에는 남긴다 */}
+        <section id="mountains" className="card hub-gap" hidden={!region || empty}>
+          <HikingCards list={mountains} show={show} note={matches ? (s) => (matches[s] ? `✓ ${matches[s]}` : undefined) : undefined} />
+        </section>
+        {matches && empty && (
           <section className="card hub-gap">
-            <HikingCards list={shown} note={matches ? (s) => `✓ ${matches[s]}` : undefined} />
+            <p className="muted" style={{ margin: 0 }}>
+              {region ? `${region}에는 ` : ""}이번 주말 조건에 맞는 산이 없어요. 날씨 칩을 하나 빼 보세요.
+            </p>
           </section>
         )}
       </div>

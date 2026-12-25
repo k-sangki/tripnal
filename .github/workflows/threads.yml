@@ -1,7 +1,7 @@
 name: Threads
 
 # Threads(@tripnalc.kr)에 글 1개 올리기 (collector/threads.py). 저절로 도는 시각 없음:
-# 매일 Claude 예약 작업이 그날 글을 써서 workflow_dispatch로 실행할 때만 올라간다 (하루 1개까지).
+# 매일 Claude 예약 작업이 그날 글을 써서 workflow_dispatch로 실행할 때만 올라간다 (아침·저녁 하루 2개까지).
 # 일본(@tripnalc.jp)·대만(@tripnalc.tw)은 SK가 손으로 올리므로 여기서 다루지 않는다.
 # 시크릿: THREADS_ACCESS_TOKEN(@tripnalc.kr 토큰), R2 시크릿.
 on:

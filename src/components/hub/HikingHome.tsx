@@ -28,6 +28,8 @@ export interface HikingRow {
   lat: number;
   lon: number;
   elevation?: number;
+  /** 100대 명산이 아니면 검색에만 나온다 */
+  extra?: boolean;
 }
 
 /** 산은 시·도 경계에 많다: "서울 강북구·경기 고양시"는 서울에도 경기에도 넣는다 */
@@ -59,19 +61,21 @@ function HikingCards({ list, note, show }: { list: HikingRow[]; note?: (slug: st
 }
 
 /** 등산 탭 홈(/hiking, SK 2026-12-25 "골프탭과 같은 방식으로"): 검색 → 내 산 → 주말 날씨 순위 → 지도 → 산 목록 → 접어 둔 16일 예보 */
-export function HikingHome({ mountains, regions, title, serverToday }: { mountains: HikingRow[]; regions: string[]; title: string; serverToday: string }) {
+export function HikingHome({ all, regions, title, serverToday }: { all: HikingRow[]; regions: string[]; title: string; serverToday: string }) {
+  /** 순위와 목록은 100대 명산만, 검색과 가까운 산은 전부 */
+  const mountains = useMemo(() => all.filter((m) => !m.extra), [all]);
   const router = useRouter();
   const today = useToday(serverToday);
   const [text, setText] = useState("");
-  const { near, locating, error, pick, locate, clear } = useNearby(mountains);
+  const { near, locating, error, pick, locate, clear } = useNearby(all);
   const found = useMemo(() => {
     if (!text.trim()) return null;
-    return mountains
+    return all
       .map((c) => ({ c, s: matchScore(text, [c.name, c.region, ...(c.aliases ?? [])]) }))
       .filter((x) => x.s != null)
       .sort((a, b) => a.s! - b.s!)
       .map((x) => x.c);
-  }, [text, mountains]);
+  }, [text, all]);
 
   const days = useMemo(() => weekendDays(today), [today]);
   const [chosen, setDate] = useState<string | null>(null);
@@ -161,7 +165,7 @@ export function HikingHome({ mountains, regions, title, serverToday }: { mountai
         </div>
         <h1 className="hub-h1">⛰️ {title}</h1>
         <p className="sub" style={{ margin: "4px 0 12px" }}>
-          {mountains.length}곳 · 지역을 누르면 산이 나와요
+          산림청 선정 · 지역을 누르면 산이 나와요
         </p>
         <section className="card golf-filter hub-gap">
           <div className="tf-row">

@@ -2,13 +2,14 @@ name: Golf days
 
 # 전국 골프장 보기(/golf) 날씨 필터용 골프장 1·2·3부 요약(R2 golf/days.json)만 따로 다시 만들 때 손으로 돌린다.
 # what=overseas면 해외홈 순위용 도시 요약(R2 overseas/days.json)만 만든다.
+# what=camping이면 캠핑홈 순위용 밤 요약(R2 camping/nights.json)만 만든다.
 # 평소에는 collect.yml의 golf 잡이 하루 두 번 만든다.
 on:
   workflow_dispatch:
     inputs:
       what:
         type: choice
-        options: [golf, overseas]
+        options: [golf, overseas, camping]
         default: golf
 
 concurrency: golf-days
@@ -28,4 +29,4 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-        run: python "collector/${{ inputs.what == 'overseas' && 'overseas_days' || 'golf_days' }}.py"
+        run: python "collector/${{ inputs.what == 'overseas' && 'overseas_days' || inputs.what == 'camping' && 'camp_nights' || 'golf_days' }}.py"

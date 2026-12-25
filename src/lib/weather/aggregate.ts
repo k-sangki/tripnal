@@ -121,6 +121,7 @@ export function aggregate(raw: RawForecast, now: Date = new Date()): Forecast {
         visibility: h.visibility ? round1(min(pick(h.visibility)) == null ? null : min(pick(h.visibility))! / 1000) : null,
         uv: h.uvIndex ? round1(max(pick(h.uvIndex))) : null,
         cape: h.cape ? max(pick(h.cape)) : null,
+        dew: h.dewPoint ? round1(h.dewPoint[i]) : null,
         wave: h.waveHeight ? round1(max(pick(h.waveHeight))) : null,
         windWave: h.windWaveHeight ? round1(max(pick(h.windWaveHeight))) : null,
         tide: h.seaLevel?.[i] != null ? Math.round(h.seaLevel[i]! * 100) / 100 : null,

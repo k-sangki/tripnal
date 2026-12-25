@@ -1,5 +1,6 @@
 import climate from "@/data/climate.json";
 import intro from "@/data/overseas-intro.json";
+import { clothesFor } from "@/lib/clothes";
 import { monthRanges } from "@/lib/months";
 import type { Destination } from "@/lib/overseas";
 
@@ -117,22 +118,6 @@ export function climateSummary(d: Destination): string[] {
 }
 
 /* ---------- 달별 여행 가이드 ---------- */
-
-const CLOTHES: [number, string][] = [
-  [28, "민소매·반팔, 반바지, 린넨 옷"],
-  [23, "반팔, 얇은 셔츠, 면바지"],
-  [20, "긴팔 티셔츠, 얇은 가디건"],
-  [17, "얇은 니트, 맨투맨, 가디건"],
-  [12, "자켓, 가디건, 청바지"],
-  [9, "트렌치코트, 야상, 니트"],
-  [5, "코트, 가죽자켓, 히트텍"],
-  [-5, "패딩, 두꺼운 코트, 목도리"],
-  [-Infinity, "롱패딩, 방한 내의, 방한화, 귀마개"],
-];
-
-export function clothesFor(t: number): string {
-  return CLOTHES.find(([min]) => t >= min)![1];
-}
 
 export interface MonthGuide {
   /** 낮·아침저녁 옷차림 */

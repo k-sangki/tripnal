@@ -3,8 +3,8 @@ import { AdSlot } from "@/components/AdSlot";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { TripFinder } from "@/components/TripFinder";
-import { OverseasRank } from "@/components/hub/OverseasRank";
-import { bestForMonth, CLIMATE_SOURCE } from "@/lib/climate";
+import { OverseasHome } from "@/components/overseas/OverseasHome";
+import { bestForMonth, CLIMATE_SOURCE, getNormals } from "@/lib/climate";
 import { parseQuery } from "@/lib/finder";
 import { DESTINATIONS, DESTINATION_GROUPS } from "@/lib/overseas";
 import { finderRows, SEOUL_HI } from "@/lib/season";
@@ -17,28 +17,18 @@ export function bestNames(m: number, n = 6) {
 }
 
 /** 해외 날씨·여행지 찾기 화면. /overseas(이번 달)와 /overseas/month/{m}(그 달)이 같이 쓴다 */
-export function OverseasFinder({ month: m, sp, home = false }: { month: number; sp: URLSearchParams; /** 해외 탭 첫 화면: 주말 날씨 순위를 함께 */ home?: boolean }) {
+export function OverseasFinder({ month: m, sp, home = false }: { month: number; sp: URLSearchParams; /** 해외 탭 첫 화면: 내 여행과 휴가 날짜 비교를 함께 */ home?: boolean }) {
   const top = bestNames(m, 5);
   const rows = finderRows(DESTINATIONS);
+  const finder = { rows, groups: DESTINATION_GROUPS, month: m, initial: parseQuery(sp, m), seoulHi: SEOUL_HI };
   return (
     <div className="shell">
       <SiteHeader overseasBanner={false} />
-      <TripFinder
-        rows={rows}
-        groups={DESTINATION_GROUPS}
-        month={m}
-        initial={parseQuery(sp, m)}
-        seoulHi={SEOUL_HI}
-        top={
-          home ? (
-            <OverseasRank
-              serverToday={kstDate()}
-              groups={DESTINATION_GROUPS}
-              cities={rows.map(({ slug, name, country, group, flight }) => ({ slug, name, country, group, flight }))}
-            />
-          ) : undefined
-        }
-      />
+      {home ? (
+        <OverseasHome {...finder} serverToday={kstDate()} wet={Object.fromEntries(rows.map((r) => [r.slug, getNormals(r.slug)!.map((n) => n.rainDays)]))} />
+      ) : (
+        <TripFinder {...finder} />
+      )}
 
       <div style={{ marginTop: 12 }}>
         <AdSlot slot={AD_SLOTS.afterSummary} />

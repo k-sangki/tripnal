@@ -95,6 +95,9 @@ export function wetDry(d: Destination): { wet: number[]; dry: number[] } | null 
 /** 서울 평년값 (기상청 1991~2020 평년, 낮 최고·아침 최저 °C). "서울보다 몇 도" 비교용 */
 export const SEOUL_HI = [1.6, 4.6, 10.6, 17.6, 23.2, 27.4, 29.0, 29.8, 25.9, 20.0, 11.6, 3.4];
 
+/** 여행 날짜의 서울 평년 낮 최고 (두 달에 걸치면 날짜 수만큼 나눠 셈) */
+export const seoulHiOn = (dates: string[]) => dates.reduce((a, d) => a + SEOUL_HI[Number(d.slice(5, 7)) - 1], 0) / dates.length;
+
 export interface FinderMonth {
   hi: number;
   lo: number;

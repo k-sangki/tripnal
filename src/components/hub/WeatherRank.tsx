@@ -66,10 +66,8 @@ export function WeatherRank({
   items,
   state,
   night = false,
-  base = "/weather",
-  all = "전국",
   inRegion = (x, r) => x.region.startsWith(r),
-  href = (x) => `${base}/${x.slug}`,
+  href = (x) => `/weather/${x.slug}`,
   temp = (x) => range(x.day.tMin, x.day.tMax),
   tags,
   children,
@@ -81,10 +79,6 @@ export function WeatherRank({
   items: RankItem[];
   state: "loading" | "failed" | "ready";
   night?: boolean;
-  /** 장소 페이지 주소 앞부분 */
-  base?: "/weather" | "/overseas";
-  /** 지역을 안 고른 칩 이름 */
-  all?: string;
   inRegion?: (x: RankItem, region: string) => boolean;
   href?: (x: RankItem) => string;
   /** 하늘 그림 옆 기온 글 */
@@ -102,7 +96,7 @@ export function WeatherRank({
     <section className="card hub-rank">
       <h2 className="card-title">{title}</h2>
       {children}
-      <ChipRow label="지역" chips={[{ id: null, label: all }, ...regions.map((r) => ({ id: r, label: r }))]} value={region} onChange={(r) => setRegion(r as string | null)} />
+      <ChipRow label="지역" chips={[{ id: null, label: "전국" }, ...regions.map((r) => ({ id: r, label: r }))]} value={region} onChange={(r) => setRegion(r as string | null)} />
       {state !== "ready" || !shown.length ? (
         <p className="hub-rank-empty" aria-live="polite">
           {state === "loading" ? "예보 불러오는 중…" : state === "failed" ? "예보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요." : "이 시간대 예보가 없어요."}

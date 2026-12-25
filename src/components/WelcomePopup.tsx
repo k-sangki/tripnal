@@ -6,7 +6,31 @@ import { useEffect, useState } from "react";
 const HIDE_KEY = "tripnal:welcome-hide-until";
 /** "닫기"는 이번 방문(탭)에서만 숨긴다 */
 const SESSION_KEY = "tripnal:welcome-closed";
+/** 이번 방문에서 장소나 날짜를 직접 골랐다 (장소를 고르면 다른 페이지로 넘어가기도 해서 저장해 둔다) */
+const PICKED_KEY = "tripnal:welcome-picked";
+const PICKED_EVENT = "tripnal:picked";
 const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+/** 고른 곳의 예보를 먼저 볼 시간 */
+const DELAY_MS = 3000;
+
+/**
+ * 방문자가 장소·날짜를 직접 골랐을 때 부른다. 이때부터 알림 안내를 띄울 수 있다.
+ * 마지막 장소·현재 위치를 자동으로 불러올 때는 부르지 않는다.
+ */
+export function markPicked() {
+  try {
+    sessionStorage.setItem(PICKED_KEY, "1");
+  } catch {}
+  window.dispatchEvent(new Event(PICKED_EVENT));
+}
+
+function picked(): boolean {
+  try {
+    return sessionStorage.getItem(PICKED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 function hidden(): boolean {
   try {
@@ -18,15 +42,28 @@ function hidden(): boolean {
   }
 }
 
-/** 처음 온 사람에게 날씨 변화 알림 기능을 알려 주는 안내 */
+/**
+ * 처음 온 사람에게 날씨 변화 알림 기능을 알려 주는 안내.
+ * 접속하자마자 띄우면 예보를 가리고, 구글이 보는 화면도 어둡게 덮인다(2026-12-25 서치콘솔 실제 URL 테스트로 확인).
+ * 그래서 장소나 날짜를 직접 고른 뒤에만 띄운다 (SK 2026-12-25).
+ */
 export function WelcomePopup() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (hidden()) return;
-    // 예보를 먼저 보여 주고 잠시 뒤에 띄운다
-    const t = setTimeout(() => setOpen(true), 1200);
-    return () => clearTimeout(t);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // 고르는 동안에는 미루고, 마지막으로 고른 뒤 잠시 지나서 띄운다
+    const schedule = () => {
+      clearTimeout(timer);
+      if (hidden()) return;
+      timer = setTimeout(() => setOpen(true), DELAY_MS);
+    };
+    if (picked()) schedule();
+    window.addEventListener(PICKED_EVENT, schedule);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener(PICKED_EVENT, schedule);
+    };
   }, []);
 
   function close(month: boolean) {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import type { RankItem } from "@/lib/hubRank";
+import { isSnow, rankSky, type RankItem } from "@/lib/hubRank";
 import { trackEvent } from "@/lib/track";
 import { codeIcon } from "@/lib/weather/codes";
 
@@ -37,27 +37,35 @@ export function WeatherRank({
   items,
   state,
   night = false,
+  base = "/weather",
+  all = "전국",
+  inRegion = (x, r) => x.region.startsWith(r),
   children,
 }: {
   title: string;
   kind: string;
-  /** region 앞 글자로 거르는 시·도 ("경기") */
+  /** 지역 칩 ("경기") */
   regions: string[];
   items: RankItem[];
   state: "loading" | "failed" | "ready";
   night?: boolean;
+  /** 장소 페이지 주소 앞부분 */
+  base?: "/weather" | "/overseas";
+  /** 지역을 안 고른 칩 이름 */
+  all?: string;
+  inRegion?: (x: RankItem, region: string) => boolean;
   /** 제목 아래 날짜·시간대 칩 */
   children?: ReactNode;
 }) {
   const [region, setRegion] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-  const list = region ? items.filter((x) => x.region.startsWith(region)) : items;
+  const list = region ? items.filter((x) => inRegion(x, region)) : items;
   const shown = list.slice(0, open ? MORE : FIRST);
   return (
     <section className="card hub-rank">
       <h2 className="card-title">{title}</h2>
       {children}
-      <ChipRow label="지역" chips={[{ id: null, label: "전국" }, ...regions.map((r) => ({ id: r, label: r }))]} value={region} onChange={(r) => setRegion(r as string | null)} />
+      <ChipRow label="지역" chips={[{ id: null, label: all }, ...regions.map((r) => ({ id: r, label: r }))]} value={region} onChange={(r) => setRegion(r as string | null)} />
       {state !== "ready" || !shown.length ? (
         <p className="hub-rank-empty" aria-live="polite">
           {state === "loading" ? "예보 불러오는 중…" : state === "failed" ? "예보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요." : "이 시간대 예보가 없어요."}
@@ -66,7 +74,7 @@ export function WeatherRank({
         <ol>
           {shown.map((x, i) => (
             <li key={x.slug}>
-              <Link href={`/weather/${x.slug}`} onClick={() => trackEvent("rank_click", { kind })}>
+              <Link href={`${base}/${x.slug}`} onClick={() => trackEvent("rank_click", { kind })}>
                 <span className="n">{i + 1}</span>
                 <span className="who">
                   <b>{x.name}</b>
@@ -74,10 +82,11 @@ export function WeatherRank({
                 </span>
                 <span className="wx">
                   <b>
-                    {codeIcon(x.day.code, !night)} {temp(x.day.tMin, x.day.tMax)}
+                    {codeIcon(rankSky(x.day), !night)} {temp(x.day.tMin, x.day.tMax)}
                   </b>
                   <small>
-                    {x.day.gust == null ? "" : `돌풍 ${Math.round(x.day.gust)} · `}비 {Math.round(x.day.prob ?? 0)}%
+                    {x.day.gust == null ? "" : `돌풍 ${Math.round(x.day.gust)} · `}
+                    {isSnow(x.day) ? "눈" : "비"} {Math.round(x.day.prob ?? 0)}%
                   </small>
                 </span>
               </Link>

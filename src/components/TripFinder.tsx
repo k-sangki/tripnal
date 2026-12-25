@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useMemo, useState, type MouseEvent } from "react";
+import { useMemo, useState, type MouseEvent, type ReactNode } from "react";
 import { trackShare } from "@/lib/track";
 import { stripUtm } from "@/lib/utm";
 import {
@@ -35,6 +35,7 @@ export function TripFinder({
   month,
   initial,
   seoulHi,
+  top,
 }: {
   rows: FinderRow[];
   groups: string[];
@@ -42,6 +43,8 @@ export function TripFinder({
   month: number;
   initial: FinderQuery;
   seoulHi: number[];
+  /** 해외홈(/overseas): 검색창 바로 아래에 둘 카드. 있으면 검색 → 카드 → 여행지 찾기 순서 */
+  top?: ReactNode;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -86,14 +89,17 @@ export function TripFinder({
     }
   };
 
-  return (
+  const head = (
     <>
-      <h1 style={{ fontSize: 24, letterSpacing: "-0.03em" }}>{finderTitle(q, results.length)}</h1>
+      <h1 className={top ? "hub-h1" : undefined} style={{ fontSize: 24, letterSpacing: "-0.03em" }}>{finderTitle(q, results.length)}</h1>
       <p className="muted" style={{ margin: "4px 0 12px" }}>
         해외 {rows.length}곳의 월별 날씨와 실시간 16일 날씨를 볼 수 있어요. 여러 달을 고르면 더 많은 달이 맞는 곳이 위로 오고, 간절기·비수기는 날씨는 조금 아쉬워도
         보통 항공권·숙소가 저렴한 시기예요.
       </p>
-
+    </>
+  );
+  const search = (
+    <>
       <input
         className="search-input ov-search"
         type="search"
@@ -127,6 +133,23 @@ export function TripFinder({
             </p>
           )}
         </section>
+      )}
+    </>
+  );
+
+  return (
+    <>
+      {top ? (
+        <>
+          {search}
+          {top}
+          {head}
+        </>
+      ) : (
+        <>
+          {head}
+          {search}
+        </>
       )}
 
       <nav className="tf-presets" aria-label="빠른 선택" style={{ marginTop: 12 }}>

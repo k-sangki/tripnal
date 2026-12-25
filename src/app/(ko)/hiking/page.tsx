@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
-import { TabPlacesPage } from "@/components/TabPlacesPage";
+import { HikingHome } from "@/components/hub/HikingHome";
+import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
+import { GOLF_REGIONS } from "@/lib/golf";
 import { GOOGLE_ONLY_NOINDEX } from "@/lib/indexing";
+import { PLACES } from "@/lib/places";
+import { kstDate } from "@/lib/time";
 
 export const metadata: Metadata = {
   title: "등산 날씨 · 명산 정상 기온·칼바람, 산 아래 날씨만 믿으면 큰일 나요",
@@ -11,5 +15,18 @@ export const metadata: Metadata = {
 };
 
 export default function HikingPage() {
-  return <TabPlacesPage leisure="hiking" title="전국 명산 날씨" />;
+  const mountains = PLACES.filter((p) => p.leisure === "hiking");
+  return (
+    <div className="shell">
+      {/* 탭 홈은 검색이 맨 위에 오게 머리 띠를 끈다 */}
+      <SiteHeader overseasBanner={false} />
+      <HikingHome
+        title="전국 명산 날씨"
+        serverToday={kstDate()}
+        regions={GOLF_REGIONS.map((r) => r.short).filter((r) => mountains.some((m) => m.region.split("·").some((s) => s.startsWith(r))))}
+        mountains={mountains.map(({ slug, name, region, aliases, lat, lon, elevation }) => ({ slug, name, region, aliases, lat, lon, elevation }))}
+      />
+      <SiteFooter pcAd />
+    </div>
+  );
 }

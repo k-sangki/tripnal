@@ -14,5 +14,5 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function OverseasIndex({ searchParams }: PageProps<"/overseas">) {
-  return <OverseasFinder month={localMonth(KST_OFFSET_MIN)} sp={await toParams(searchParams)} />;
+  return <OverseasFinder month={localMonth(KST_OFFSET_MIN)} sp={await toParams(searchParams)} home />;
 }

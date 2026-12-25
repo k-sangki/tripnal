@@ -10,7 +10,7 @@ import { LEVEL_RANK, weatherPenalty, type RankKind } from "@/lib/weatherPenalty"
  * 3) 그것도 같으면 가까운 곳
  * 점수 숫자나 "좋음/나쁨" 말은 화면에 쓰지 않고, 순서와 근거 숫자만 보여 준다.
  */
-export type NearbyKind = RankKind;
+export type NearbyKind = Exclude<RankKind, "travel">;
 
 export const NEARBY_KINDS: readonly NearbyKind[] = ["golf", "hiking", "fishing", "camping"];
 

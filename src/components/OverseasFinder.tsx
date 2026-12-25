@@ -3,10 +3,12 @@ import { AdSlot } from "@/components/AdSlot";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { TripFinder } from "@/components/TripFinder";
+import { OverseasRank } from "@/components/hub/OverseasRank";
 import { bestForMonth, CLIMATE_SOURCE } from "@/lib/climate";
 import { parseQuery } from "@/lib/finder";
 import { DESTINATIONS, DESTINATION_GROUPS } from "@/lib/overseas";
 import { finderRows, SEOUL_HI } from "@/lib/season";
+import { kstDate } from "@/lib/time";
 
 /** 그달 날씨가 특히 좋은 여행지 이름 (점수 순) */
 export function bestNames(m: number, n = 6) {
@@ -15,12 +17,28 @@ export function bestNames(m: number, n = 6) {
 }
 
 /** 해외 날씨·여행지 찾기 화면. /overseas(이번 달)와 /overseas/month/{m}(그 달)이 같이 쓴다 */
-export function OverseasFinder({ month: m, sp }: { month: number; sp: URLSearchParams }) {
+export function OverseasFinder({ month: m, sp, home = false }: { month: number; sp: URLSearchParams; /** 해외 탭 첫 화면: 주말 날씨 순위를 함께 */ home?: boolean }) {
   const top = bestNames(m, 5);
+  const rows = finderRows(DESTINATIONS);
   return (
     <div className="shell">
       <SiteHeader overseasBanner={false} />
-      <TripFinder rows={finderRows(DESTINATIONS)} groups={DESTINATION_GROUPS} month={m} initial={parseQuery(sp, m)} seoulHi={SEOUL_HI} />
+      <TripFinder
+        rows={rows}
+        groups={DESTINATION_GROUPS}
+        month={m}
+        initial={parseQuery(sp, m)}
+        seoulHi={SEOUL_HI}
+        top={
+          home ? (
+            <OverseasRank
+              serverToday={kstDate()}
+              groups={DESTINATION_GROUPS}
+              cities={rows.map(({ slug, name, country, group, flight }) => ({ slug, name, country, group, flight }))}
+            />
+          ) : undefined
+        }
+      />
 
       <div style={{ marginTop: 12 }}>
         <AdSlot slot={AD_SLOTS.afterSummary} />

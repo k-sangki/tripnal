@@ -29,6 +29,7 @@ import { krNormals, krYears, monthCityFor } from "@/lib/korea-month";
 import { getLeisure } from "@/lib/leisure";
 import { getPlace, nearbyPlaces } from "@/lib/places";
 import { placeAnswerLine, placeLiveDescription, placeSchemaType, placeSummaryRows, placeTitle, topic } from "@/lib/seo";
+import { campHeadline, campReport, nightLabel, parseNight } from "@/lib/campNight";
 import { headline, parseTee, roundReport, teeParam, teeShareTitle } from "@/lib/teeTime";
 import { KST_OFFSET_MIN, kstDate, shortDate } from "@/lib/time";
 import { verdictShareTitle } from "@/lib/verdict";
@@ -70,9 +71,17 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/wea
   const sp = await searchParams;
   // 티타임 링크(?tee=)는 미리보기에 티오프 시각과 그 시간 날씨를 넣는다. 검색용 제목·설명·canonical은 그대로
   const tee = place.leisure === "golf" && typeof sp.tee === "string" ? parseTee(sp.tee, kstDate()) : null;
-  const image = tee ? `/api/og?${new URLSearchParams({ slug: place.slug, tee: teeParam(tee) })}` : ogImage(place.slug, sp);
+  // 캠핑장 1박 링크(?night=)도 같다
+  const night = place.leisure === "camping" && typeof sp.night === "string" ? parseNight(sp.night, kstDate()) : null;
+  const trip: Record<string, string> | null = tee ? { tee: teeParam(tee) } : night ? { night } : null;
+  const image = trip ? `/api/og?${new URLSearchParams({ slug: place.slug, ...trip })}` : ogImage(place.slug, sp);
   // 판정 카드에서 보낸 링크는 미리보기 제목을 "○○, 11/7(토) 가도 될까?"로
-  const shareTitle = tee ? teeShareTitle(place.name, tee, shortDate(tee.date)) : verdictShareTitle(place.name, getLeisure(typeof sp.act === "string" ? sp.act : place.leisure).label, typeof sp.vd === "string" ? sp.vd : undefined);
+  const shareTitle = tee
+    ? teeShareTitle(place.name, tee, shortDate(tee.date))
+    : night
+      ? `${place.name} ${nightLabel(night)} 날씨`
+      : verdictShareTitle(place.name, getLeisure(typeof sp.act === "string" ? sp.act : place.leisure).label, typeof sp.vd === "string" ? sp.vd : undefined);
+  const tripLine = !forecast ? null : tee ? headline(roundReport(forecast.days, tee)) : night ? campHeadline(campReport(forecast.days, night, place.lat, place.lon)) : null;
   return {
     // 구글 결과 위에 사이트 이름(트립날씨)이 따로 나오니 뒤에 "| 트립날씨"를 붙이지 않는다
     title: { absolute: title },
@@ -90,7 +99,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/wea
     alternates: { canonical: url, ...(hasForeignPage(place.slug) ? { languages: languageAlternates(url) } : {}) },
     // 구글에는 개편(산행 길잡이 등)이 끝난 장소만 보여준다. 나머지는 구글에서만 noindex (src/lib/indexing.ts)
     ...(googleGraduated(place.slug, place.leisure) ? {} : { robots: GOOGLE_ONLY_NOINDEX }),
-    openGraph: { siteName: "트립날씨", locale: "ko_KR", title: shareTitle ?? title, description: tee && forecast ? headline(roundReport(forecast.days, tee)) : description, url, images: [{ url: image, width: 1200, height: 630 }] },
+    openGraph: { siteName: "트립날씨", locale: "ko_KR", title: shareTitle ?? title, description: tripLine ?? description, url, images: [{ url: image, width: 1200, height: 630 }] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
@@ -99,7 +108,7 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
   const place = getPlace((await params).slug);
   if (!place) notFound();
 
-  const { tee } = await searchParams;
+  const { tee, night } = await searchParams;
   const { forecast, error: forecastError } = await loadPlaceForecast(place.lat, place.lon, place.elevation);
   logForecastStatus({ route: "/weather/[slug]", slug: place.slug, forecast, error: forecastError });
 
@@ -202,7 +211,7 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
 
   return (
     <div className="shell">
-      <SiteHeader overseasBanner={false} tab={golf ? "golf" : undefined} />
+      <SiteHeader overseasBanner={false} tab={golf ? "golf" : place.leisure === "camping" ? "camping" : undefined} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* 예보를 못 그린 판이나 최근 정상 폴백 판은 정상 엣지 캐시에 넣지 않는다 (src/lib/edgePageCache.ts) */}
       {!forecast && <div hidden data-forecast-missing="" />}
@@ -214,6 +223,7 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
         headingSuffix="16일 날씨"
         answerLine={forecast ? placeAnswerLine(place, forecast) : null}
         initialTee={golf && typeof tee === "string" ? tee : null}
+        initialNight={place.leisure === "camping" && typeof night === "string" ? night : null}
       />
 
       {intro && (

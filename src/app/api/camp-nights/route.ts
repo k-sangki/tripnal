@@ -1,19 +1,12 @@
 import { nightRows, type CampNightsData } from "@/lib/campNight";
+import { readCampData } from "@/lib/campStore";
 import { PLACES } from "@/lib/places";
 import { getForecast } from "@/lib/weather";
 
 /** 캠핑홈 밤 날씨 순위용: 캠핑장별 앞으로의 밤 요약. 수집 작업(collector/camp_nights.py)이 올린 R2 자료를 읽는다 */
 async function load(): Promise<CampNightsData | null> {
-  try {
-    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-    const env = (await getCloudflareContext({ async: true })).env as unknown as {
-      DATA?: { get(key: string): Promise<{ json<T>(): Promise<T> } | null> };
-    };
-    const o = await env.DATA?.get("camping/nights.json");
-    if (o) return await o.json<CampNightsData>();
-  } catch {
-    // 바인딩 없는 개발 환경
-  }
+  const data = await readCampData<CampNightsData>("camping/nights.json");
+  if (data) return data;
   if (process.env.WEATHER_PROVIDER !== "mock") return null;
   const places: CampNightsData["places"] = {};
   let dates: string[] = [];

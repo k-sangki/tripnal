@@ -72,6 +72,9 @@ export interface CampNightsData {
   /** 자는 날 */
   dates: string[];
   places: Record<string, (NightRow | null)[]>;
+  /** 고캠핑 목록용: 0.05° 칸(src/lib/camps.ts cellKey)마다 cellDates(금·토) 순서의 밤 */
+  cellDates?: string[];
+  cells?: Record<string, (NightRow | null)[]>;
 }
 
 const round = (x: number | null) => (x == null ? null : Math.round(x));

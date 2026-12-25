@@ -5734,3 +5734,35 @@ button.cc-col.on {
     display: none;
   }
 }
+/* 캠핑장 목록: 순위 줄과 같은 모양에 번호만 없다 */
+.hub-rank.plain li a {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.hub-rank.plain li:first-child a {
+  border-top: 0;
+}
+.hub-rank.plain .who i {
+  margin: 0 0 0 6px;
+}
+.camp-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.camp-links a {
+  flex: 1 1 auto;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: var(--chip);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.camp-links a:first-child {
+  background: var(--pine);
+  color: #fff;
+}

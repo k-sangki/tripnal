@@ -5,6 +5,7 @@ import { getLeisure } from "@/lib/leisure";
 import { clampPeriod, inPeriod, periodLabel } from "@/lib/period";
 import { destinationOffset, getDestination } from "@/lib/overseas";
 import { getPlace } from "@/lib/places";
+import { loadCampPlace } from "@/lib/campStore";
 import { addDays, kstDate, weekday, weekdayKo, weekdayName } from "@/lib/time";
 import { getForecast, isInKorea } from "@/lib/weather";
 import { codeIcon } from "@/lib/weather/codes";
@@ -138,7 +139,7 @@ export async function GET(request: Request) {
   const sp = new URL(request.url).searchParams;
   const langParam = sp.get("lang") ?? "";
   const l: Locale = isForeignLocale(langParam) ? langParam : "ko";
-  const slugPlace = sp.get("slug") ? getPlace(sp.get("slug")!) : undefined;
+  const slugPlace = sp.get("slug") ? (getPlace(sp.get("slug")!) ?? (await loadCampPlace(sp.get("slug")!)) ?? undefined) : undefined;
   // 해외 여행지는 현지 날짜로
   const dest = sp.get("slug") && !slugPlace ? getDestination(sp.get("slug")!) : undefined;
   const offset = dest ? destinationOffset(dest) : undefined;

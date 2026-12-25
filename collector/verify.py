@@ -198,6 +198,13 @@ def num(x):
         return None
 
 
+# 기상청 API가 느린 날 관측값 단계가 잡 시간 제한(30분)을 넘겨 뒤 단계(기온 보정·정확도 집계)까지 취소됐다.
+# 이 시간이 지나면 남은 요청은 하지 않고 다음 실행 때 다시 받는다
+OBS_BUDGET_S = 12 * 60
+OBS_TIMEOUT_S = 30
+_obs_deadline = float("inf")
+
+
 def asos_day(key, stn, day):
     q = urllib.parse.urlencode(
         {
@@ -214,8 +221,10 @@ def asos_day(key, stn, day):
         }
     )
     for attempt in range(4):
+        if time.monotonic() > _obs_deadline:
+            return None
         try:
-            with urllib.request.urlopen(f"{ASOS}?serviceKey={key}&{q}", timeout=60) as r:
+            with urllib.request.urlopen(f"{ASOS}?serviceKey={key}&{q}", timeout=OBS_TIMEOUT_S) as r:
                 d = json.load(r)
             items = d["response"]["body"]["items"]["item"]
             break
@@ -237,6 +246,8 @@ def asos_day(key, stn, day):
 
 
 def archive_obs(s3, dry):
+    global _obs_deadline
+    _obs_deadline = time.monotonic() + OBS_BUDGET_S
     raw = os.environ.get("KHOA_API_KEY")
     if not raw:
         sys.exit("KHOA_API_KEY 없음")
@@ -248,6 +259,9 @@ def archive_obs(s3, dry):
         if exists(s3, dest):
             print("이미 있음", dest, flush=True)
             continue
+        if time.monotonic() > _obs_deadline:
+            print(f"::warning::관측값 받기 {OBS_BUDGET_S // 60}분 넘김, {day}부터는 다음 실행 때 받음", flush=True)
+            break
         stations = {}
         with cf.ThreadPoolExecutor(6) as ex:
             for st, hours in zip(STATIONS, ex.map(lambda st: asos_day(key, st["id"], day), STATIONS)):

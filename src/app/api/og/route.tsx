@@ -1,3 +1,4 @@
+import { headline, hm, parseTee, roundReport, type RoundReport } from "@/lib/teeTime";
 import { ImageResponse } from "next/og";
 import { getLeisure } from "@/lib/leisure";
 import { clampPeriod, inPeriod, periodLabel } from "@/lib/period";
@@ -23,6 +24,7 @@ import { dayVerdict, pickVerdictDate, signalWindow, stripEmoji, verdictDay, verd
  * 장소·기간의 날짜별 날씨를 요약해 그린다. 주소: /api/og?lat&lon&name&from&to&act 또는 /api/og?slug&from&to&act
  * lang=en|ja|zh 를 붙이면 영어·일본어·중국어 그림 (영어는 바람 km/h)
  * 국내 한국어 그림은 "가도 될까?" 판정 그림: vd=YYYY-MM-DD 가 있으면 그날, 없으면 기간 안의 다가오는 토요일.
+ * 골프장 티타임 링크는 tee=YYYY-MM-DDTHH:mm: 티오프 시각과 전반·후반 날씨 그림.
  * 판정 아래에 예측 가능성과 7일 신호등 한 줄을 같이 그린다. 해외·외국어 그림은 날짜별 날씨 칸 그대로.
  */
 
@@ -146,11 +148,16 @@ export async function GET(request: Request) {
   // 기간 없이 공유한 장소 페이지는 앞으로 7일을 보여 준다
   const period = sp.get("from") ? clampPeriod(sp.get("from"), sp.get("to"), today) : { from: today, to: addDays(today, MAX_COLS - 1) };
 
+  // 골프장 티타임 링크(?tee=): 티오프 시각과 전반·후반 날씨 그림
+  const tee = l === "ko" && slugPlace?.leisure === "golf" ? parseTee(sp.get("tee"), today) : null;
+  let round: { report: RoundReport; issued: string } | undefined;
+
   let days: DayForecast[] = [];
   let verdict: { day: DayForecast; row: DayForecast[]; issued: string } | undefined;
   if (Number.isFinite(lat) && Number.isFinite(lon) && (dest || isInKorea(lat, lon))) {
     try {
       const f = await getForecast(lat, lon, slugPlace?.elevation ?? dest?.elevation, undefined, offset);
+      if (tee) round = { report: roundReport(f.days, tee), issued: issuedLabel(f.generatedAt) };
       days = f.days.filter((d) => inPeriod(d.date, period)).slice(0, MAX_COLS);
       if (l === "ko" && !dest) {
         const ahead = f.days.filter((d) => d.date >= today);
@@ -186,6 +193,7 @@ export async function GET(request: Request) {
   const dealLabel = l === "ja" ? "韓国旅行のお得情報" : l === "zh" ? "韓國旅遊優惠" : "Korea travel deals";
   const narrow = days.length > 5;
 
+  if (round) return roundImage(round.report, round.issued, name);
   if (verdict) return verdictImage(verdict.day, verdict.row, verdict.issued, name, leisure.id, leisure.label, leisure.group);
 
   // 혜택이 주인공(크게), 날씨는 아래 작은 띠 (SK 12/8: "혜택을 크게 날씨는 비교적 작게")
@@ -298,6 +306,82 @@ function predictText(p: number): { text: string; bg: string; fg: string } {
 }
 
 const md = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
+
+/** 골프장 티타임 그림: 티오프·종료 예상 시각, 한 줄, 전반·후반 날씨 */
+async function roundImage(r: RoundReport, issued: string, name: string) {
+  const family = "Noto Sans KR";
+  const when = `${md(r.tee.date)}(${weekdayKo(r.tee.date)}) ${hm(r.tee.min)} 티오프`;
+  const line = headline(r);
+  const end = `${hm(r.finish)}쯤 종료 예상`;
+  const range = (a: number | null, b: number | null) => (a == null || b == null ? "-" : a === b ? `${a}°` : `${a}~${b}°`);
+  const halves = [
+    { label: "전반", span: r.plan.front, w: r.front },
+    { label: "후반", span: r.plan.back, w: r.back },
+  ].map(({ label, span, w }) => ({
+    label,
+    time: `${hm(span.from)}~${hm(span.to)}`,
+    icon: w ? (ICONS[codeIcon(w.code, w.isDay).replace("\uFE0F", "")] ?? ICONS["☁"]) : null,
+    temp: w ? range(w.tMin, w.tMax) : "예보 없음",
+    feels: w ? `체감 ${range(w.feelsMin, w.feelsMax)}` : "",
+    rain: w ? `${w.snow ? "눈" : "비"} ${w.prob == null ? `${w.rain}mm` : `${Math.round(w.prob)}%`}` : "",
+    gust: w?.gust == null ? "" : `돌풍 ${w.gust}m/s`,
+    wet: !!w && ((w.prob ?? 0) >= 60 || w.rain >= 1),
+  }));
+  const element = (
+    <div style={{ width: W, height: H, display: "flex", flexDirection: "column", background: "#fff", fontFamily: family }}>
+      <div style={{ display: "flex", flexDirection: "column", background: DARK, color: "#fff", padding: "30px 48px 26px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ fontSize: name.length > 14 ? 44 : 54, fontWeight: 700 }}>{name}</div>
+          <div style={{ display: "flex", fontSize: 28, fontWeight: 700, background: "#3ddba0", color: DARK, borderRadius: 999, padding: "8px 24px", whiteSpace: "nowrap" }}>{end}</div>
+        </div>
+        <div style={{ fontSize: 46, fontWeight: 700, color: "#7ff0bd", marginTop: 4 }}>{when}</div>
+        <div style={{ fontSize: line.length > 40 ? 26 : 30, marginTop: 10 }}>{line}</div>
+      </div>
+      <div style={{ flex: 1, display: "flex", padding: "24px 36px" }}>
+        {halves.map((h) => (
+          <div key={h.label} style={{ flex: 1, display: "flex", alignItems: "center", background: "#f5f7f8", borderRadius: 26, margin: "0 12px", padding: "0 30px" }}>
+            {h.icon && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={h.icon} width={120} height={120} alt="" />
+            )}
+            <div style={{ display: "flex", flexDirection: "column", marginLeft: 26 }}>
+              <div style={{ display: "flex", alignItems: "baseline" }}>
+                <span style={{ fontSize: 34, fontWeight: 700 }}>{h.label}</span>
+                <span style={{ fontSize: 24, color: "#6b7684", marginLeft: 12 }}>{h.time}</span>
+              </div>
+              <div style={{ display: "flex", fontSize: 46, fontWeight: 700 }}>{h.temp}</div>
+              <div style={{ display: "flex", fontSize: 28, color: "#4e5968" }}>{h.feels}</div>
+              <div style={{ display: "flex", fontSize: 28, fontWeight: 700, color: "#4e5968", marginTop: 4 }}>
+                <span style={{ color: h.wet ? BLUE : "#4e5968", marginRight: 18 }}>{h.rain}</span>
+                <span>{h.gust}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", borderTop: "2px solid #e5e8eb", padding: "12px 48px 16px", fontSize: 24, color: "#556" }}>
+        <OgSource text={`${TEXT.ko.source} · ${issued}`} />
+        <span style={{ fontWeight: 700, color: DARK }}>{SLOGAN} · tripnalc.com</span>
+      </div>
+    </div>
+  );
+  const glyphs = [name, when, line, end, issued, ...halves.flatMap((h) => [h.label, h.time, h.temp, h.feels, h.rain, h.gust]), TEXT.ko.source, SLOGAN, "tripnalc.com", "0123456789/°-%.,()~:ms·"].join("");
+  try {
+    const [regular, bold] = await Promise.all([loadFont(glyphs, 400, family), loadFont(glyphs, 700, family)]);
+    return new ImageResponse(element, {
+      width: W,
+      height: H,
+      fonts: [
+        { name: family, data: regular, weight: 400, style: "normal" },
+        { name: family, data: bold, weight: 700, style: "normal" },
+      ],
+      headers: { "Cache-Control": "public, max-age=1800, s-maxage=1800" },
+    });
+  } catch (e) {
+    console.error(e);
+    return new Response("미리보기 이미지를 만들지 못했습니다.", { status: 500 });
+  }
+}
 
 /** 판정 그림: 장소·날짜 제목, 날씨 아이콘, 한 줄 판정, 근거 숫자, 예측 가능성, 7일 신호등 */
 async function verdictImage(

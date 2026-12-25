@@ -5,13 +5,24 @@ import { useT } from "./LocaleContext";
 import { KAKAO_JS_KEY as KEY, loadSdk, type KLatLng, type KMap, type KMarker, type KakaoMaps } from "@/lib/kakaoSdk";
 
 /** 위치 확인·선택용 지도. 지도를 누르면 "이 위치의 예보 보기" 버튼이 뜨고, 누르면 그 지점의 날씨로 바뀐다. */
-export function KakaoMap({ lat, lon, onPick }: { lat: number; lon: number; onPick: (lat: number, lon: number) => void }) {
+export function KakaoMap({
+  lat,
+  lon,
+  onPick,
+  label,
+}: {
+  lat: number;
+  lon: number;
+  onPick: (lat: number, lon: number) => void;
+  /** 누른 지점에 띄우는 버튼 글자 (기본: 이 위치의 예보 보기) */
+  label?: string;
+}) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<{ map: KMap; marker: KMarker; maps: KakaoMaps } | null>(null);
   const pickRef = useRef(onPick);
   const [failed, setFailed] = useState<string | null>(null);
   const t = useT();
-  const pickLabel = useRef(t("이 위치의 예보 보기"));
+  const pickLabel = useRef(label ?? t("이 위치의 예보 보기"));
 
   useEffect(() => {
     pickRef.current = onPick;

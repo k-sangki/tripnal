@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GolfFinder } from "@/components/GolfFinder";
-import { WeatherApp } from "@/components/WeatherApp";
+import { GolfHome } from "@/components/golf/GolfHome";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { GOLF_COURSES, activeGolfRegions, coursesIn } from "@/lib/golf";
+import { kstDate } from "@/lib/time";
 import { Flag } from "@/components/Flag";
 
 export const metadata: Metadata = {
@@ -26,19 +26,14 @@ export default function GolfIndex() {
   };
   return (
     <div className="shell">
-      {/* 예보 화면 안에 홍보 띠가 있어 머리 띠는 끈다 (메인과 같게) */}
+      {/* 탭 홈은 검색이 맨 위에 오게 머리 띠를 끈다 */}
       <SiteHeader overseasBanner={false} />
-      {/* 상단 골프 탭: 메인과 같은 예보 화면을 골프 기준으로 (SK 2026-12-17) */}
-      <WeatherApp initialPlace={null} initialLeisure="golf" tabMode lockLeisure />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <h1 style={{ fontSize: 24, letterSpacing: "-0.03em" }}>⛳ 전국 골프장 보기</h1>
-      <p className="sub" style={{ margin: "4px 0 12px" }}>
-        {GOLF_COURSES.length}곳 · 지역·날씨로 골라 보고, 누르면 3시간 간격 예보를 볼 수 있어요
-      </p>
-      <GolfFinder
+      <GolfHome
+        serverToday={kstDate()}
         regions={regions.map((r) => ({
           ...r,
-          courses: coursesIn(r).map(({ slug, name, region, aliases }) => ({ slug, name, region, aliases })),
+          courses: coursesIn(r).map(({ slug, name, region, aliases, lat, lon, elevation }) => ({ slug, name, region, aliases, lat, lon, elevation })),
         }))}
       />
       <section className="card seo-text" style={{ marginTop: 16 }}>

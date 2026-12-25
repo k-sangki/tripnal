@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { GOOGLE_ONLY_NOINDEX, golfRegionGoogleIndexed } from "@/lib/indexing";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { GolfCards } from "@/components/GolfFinder";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { activeGolfRegions, centerOf, coursesIn, getGolfRegion } from "@/lib/golf";
+import { getPlace } from "@/lib/places";
 import { placeSummary } from "@/lib/seo";
 import { getForecast, logForecastStatus } from "@/lib/weather";
 import type { Forecast } from "@/lib/weather/types";
@@ -33,8 +34,14 @@ export async function generateMetadata({ params }: PageProps<"/golf/[region]">):
   };
 }
 
-export default async function GolfRegionPage({ params }: PageProps<"/golf/[region]">) {
-  const r = getGolfRegion((await params).region);
+export default async function GolfRegionPage({ params, searchParams }: PageProps<"/golf/[region]">) {
+  const slug = (await params).region;
+  const r = getGolfRegion(slug);
+  // /golf/{골프장}으로 들어오면 그 골프장 날씨 주소로 보낸다 (티타임은 그대로)
+  if (!r && getPlace(slug)?.leisure === "golf") {
+    const tee = (await searchParams).tee;
+    permanentRedirect(`/weather/${slug}${typeof tee === "string" ? `?tee=${encodeURIComponent(tee)}` : ""}`);
+  }
   const list = r ? coursesIn(r) : [];
   if (!r || !list.length) notFound();
 

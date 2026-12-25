@@ -1,0 +1,95 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type ReactNode } from "react";
+import type { RankItem } from "@/lib/hubRank";
+import { trackEvent } from "@/lib/track";
+import { codeIcon } from "@/lib/weather/codes";
+
+const FIRST = 5;
+const MORE = 20;
+
+export interface Chip<T> {
+  id: T;
+  label: string;
+}
+
+export function ChipRow<T extends string | number | null>({ label, chips, value, onChange, children }: { label: string; chips: Chip<T>[]; value: T; onChange: (id: T) => void; children?: ReactNode }) {
+  return (
+    <nav className="hub-chips" aria-label={label}>
+      {chips.map((c) => (
+        <button key={String(c.id)} type="button" className={c.id === value ? "on" : undefined} aria-pressed={c.id === value} onClick={() => onChange(c.id)}>
+          {c.label}
+        </button>
+      ))}
+      {children}
+    </nav>
+  );
+}
+
+const temp = (a: number | null, b: number | null) => (a == null || b == null ? "" : a === b ? `${Math.round(a)}°` : `${Math.round(a)}~${Math.round(b)}°`);
+
+/** 날씨가 나은 순 목록: 5곳을 먼저 보여 주고 더 보기로 20곳까지. items는 이미 순서대로 */
+export function WeatherRank({
+  title,
+  kind,
+  regions,
+  items,
+  state,
+  night = false,
+  children,
+}: {
+  title: string;
+  kind: string;
+  /** region 앞 글자로 거르는 시·도 ("경기") */
+  regions: string[];
+  items: RankItem[];
+  state: "loading" | "failed" | "ready";
+  night?: boolean;
+  /** 제목 아래 날짜·시간대 칩 */
+  children?: ReactNode;
+}) {
+  const [region, setRegion] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const list = region ? items.filter((x) => x.region.startsWith(region)) : items;
+  const shown = list.slice(0, open ? MORE : FIRST);
+  return (
+    <section className="card hub-rank">
+      <h2 className="card-title">{title}</h2>
+      {children}
+      <ChipRow label="지역" chips={[{ id: null, label: "전국" }, ...regions.map((r) => ({ id: r, label: r }))]} value={region} onChange={(r) => setRegion(r as string | null)} />
+      {state !== "ready" || !shown.length ? (
+        <p className="hub-rank-empty" aria-live="polite">
+          {state === "loading" ? "예보 불러오는 중…" : state === "failed" ? "예보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요." : "이 시간대 예보가 없어요."}
+        </p>
+      ) : (
+        <ol>
+          {shown.map((x, i) => (
+            <li key={x.slug}>
+              <Link href={`/weather/${x.slug}`} onClick={() => trackEvent("rank_click", { kind })}>
+                <span className="n">{i + 1}</span>
+                <span className="who">
+                  <b>{x.name}</b>
+                  <small>{x.region}</small>
+                </span>
+                <span className="wx">
+                  <b>
+                    {codeIcon(x.day.code, !night)} {temp(x.day.tMin, x.day.tMax)}
+                  </b>
+                  <small>
+                    {x.day.gust == null ? "" : `돌풍 ${Math.round(x.day.gust)} · `}비 {Math.round(x.day.prob ?? 0)}%
+                  </small>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
+      {state === "ready" && list.length > FIRST && (
+        <button type="button" className="hub-more" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          {open ? "접기 ▴" : "더 보기 ▾"}
+        </button>
+      )}
+    </section>
+  );
+}

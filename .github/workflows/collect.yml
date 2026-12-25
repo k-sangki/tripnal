@@ -266,9 +266,20 @@ jobs:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
         run: python collector/overseas_days.py
-      - name: 캠핑장 밤 요약 (캠핑홈 주말 밤 날씨 순위)
-        if: always()
-        env:
+
+  # 캠핑장 밤 요약 (캠핑홈 주말 밤 날씨 순위): 전국 캠핑장 1,500여 칸이라 30분쯤 걸려 골프 뒤에 따로 돈다
+  camping:
+    needs: [gate, golf]
+    if: always() && needs.gate.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install boto3
+      - env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

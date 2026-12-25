@@ -1,11 +1,13 @@
 """
 캠핑홈(/camping) "밤 날씨 순위"용: 캠핑장마다 앞으로의 밤(18시~다음 날 9시) 요약을 R2 camping/nights.json에 올린다.
-캠핑장 목록은 src/lib/places.ts, 예보는 사이트의 /api/forecast로 받는다 (장소 페이지와 같은 값).
+places: 직접 고른 캠핑장(src/lib/places.ts)마다 모든 밤.
+cells: 고캠핑 목록(R2 camping/camps.json, gocamping.py)을 0.05° 칸으로 묶어, 칸마다 가운데에 가장 가까운 캠핑장 한 곳의 금·토 밤만 (cellDates).
+예보는 사이트의 /api/forecast로 받는다 (장소 페이지와 같은 값).
 요약 기준은 src/lib/campNight.ts nightRow와 같다:
   밤 하나 = [가장 나쁜 날씨 코드, 강수 합 mm, 강수확률 최대 %, 돌풍 최대 m/s, 최저기온, 최저 체감, 평균 구름 %, 평균 바람 m/s, 최소 (기온-이슬점)]
 
 환경 변수: CLOUDFLARE_ACCOUNT_ID·R2_ACCESS_KEY_ID·R2_SECRET_ACCESS_KEY, R2_BUCKET(기본 tripnal-data), SITE_URL(기본 https://tripnalc.com)
-사용: python collector/camp_nights.py [--dry-run]
+사용: python collector/camp_nights.py [--dry-run] [--limit 칸 수]
 """
 
 import argparse
@@ -15,6 +17,7 @@ import json
 import os
 import re
 import sys
+import time
 
 from golf_days import KST, forecast
 
@@ -28,6 +31,27 @@ def camps():
     if len(out) < 20:
         sys.exit(f"캠핑장을 {len(out)}곳만 읽음: places.ts 형식이 바뀌었는지 확인")
     return out
+
+
+def cell_key(lat, lon):
+    """src/lib/camps.ts cellKey와 같다"""
+    return f"{half_up(lat * 20)}_{half_up(lon * 20)}"
+
+
+def cells(camp_list):
+    """{칸: 예보를 받을 (위도, 경도)}"""
+    groups = {}
+    for _, _, _, lat, lon, _ in camp_list:
+        groups.setdefault(cell_key(lat, lon), []).append((lat, lon))
+    out = {}
+    for key, pts in groups.items():
+        mid = [sum(xs) / len(pts) for xs in zip(*pts)]
+        out[key] = min(pts, key=lambda p: ((p[0] - mid[0]) ** 2 + ((p[1] - mid[1]) * 0.8) ** 2, p))
+    return out
+
+
+def weekend(date):
+    return dt.date.fromisoformat(date).weekday() in (4, 5)
 
 
 def half_up(x):
@@ -65,31 +89,58 @@ def summarize(fc):
     return {a["date"]: night_row(a.get("slots") or [], b.get("slots") or []) for a, b in zip(days, days[1:])}
 
 
+def fetch_all(points):
+    """{이름: (위도, 경도)} → {이름: {날짜: 밤 요약}}"""
+    out = {}
+    with cf.ThreadPoolExecutor(4) as ex:
+        futs = {ex.submit(forecast, *at): name for name, at in points.items()}
+        for fut in cf.as_completed(futs):
+            try:
+                out[futs[fut]] = summarize(fut.result())
+            except Exception as e:  # 한두 곳 실패는 건너뛴다
+                print("실패", futs[fut], e, flush=True)
+    return out
+
+
+def load_camps():
+    from upload import client
+
+    try:
+        o = client().get_object(Bucket=os.environ.get("R2_BUCKET", "tripnal-data"), Key="camping/camps.json")
+        return json.loads(o["Body"].read())["camps"]
+    except Exception as e:  # 목록이 아직 없으면 직접 고른 캠핑장만
+        print("고캠핑 목록을 읽지 못함:", type(e).__name__, flush=True)
+        return []
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--limit", type=int, default=0, help="칸을 이만큼만 (시험용)")
     a = ap.parse_args()
 
     today = dt.datetime.now(KST).date().isoformat()
     cs = camps()
-    by_slug = {}
-    with cf.ThreadPoolExecutor(3) as ex:
-        futs = {ex.submit(forecast, c["lat"], c["lon"]): c["slug"] for c in cs}
-        for fut in cf.as_completed(futs):
-            try:
-                by_slug[futs[fut]] = summarize(fut.result())
-            except Exception as e:  # 한두 곳 실패는 건너뛴다
-                print("실패", futs[fut], e, flush=True)
+    by_slug = fetch_all({c["slug"]: (c["lat"], c["lon"]) for c in cs})
     dates = sorted({d for s in by_slug.values() for d in s if d >= today})
-    out = {slug: [s.get(d) for d in dates] for slug, s in by_slug.items()}
-    dew = sum(1 for rows in out.values() for r in rows if r and r[8] is not None)
-    print(f"캠핑장 {len(out)}/{len(cs)}곳 · {dates[:1]}~{dates[-1:]} · 이슬점 있는 밤 {dew}", flush=True)
-    if len(out) < len(cs) * 0.8:
+    places = {slug: [s.get(d) for d in dates] for slug, s in by_slug.items()}
+    dew = sum(1 for rows in places.values() for r in rows if r and r[8] is not None)
+    print(f"캠핑장 {len(places)}/{len(cs)}곳 · {dates[:1]}~{dates[-1:]} · 이슬점 있는 밤 {dew}", flush=True)
+    if len(places) < len(cs) * 0.8:
         sys.exit("모은 캠핑장이 너무 적어 올리지 않음")
+    out = {"generated": dt.datetime.now(KST).isoformat(timespec="minutes"), "dates": dates, "places": places}
 
-    body = json.dumps(
-        {"generated": dt.datetime.now(KST).isoformat(timespec="minutes"), "dates": dates, "places": out}, ensure_ascii=False, separators=(",", ":")
-    ).encode()
+    points = dict(sorted(cells(load_camps()).items())[: a.limit or None])
+    if points:
+        t = time.time()
+        by_cell = fetch_all(points)
+        cell_dates = [d for d in dates if weekend(d)]
+        print(f"칸 {len(by_cell)}/{len(points)} · {cell_dates} · {time.time() - t:.0f}초", flush=True)
+        if len(by_cell) >= len(points) * 0.8:
+            out["cellDates"] = cell_dates
+            out["cells"] = {k: [s.get(d) for d in cell_dates] for k, s in sorted(by_cell.items())}
+
+    body = json.dumps(out, ensure_ascii=False, separators=(",", ":")).encode()
     if a.dry_run:
         print(len(body), "bytes", body[:600].decode(errors="ignore"))
         return

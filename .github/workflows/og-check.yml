@@ -9,8 +9,10 @@ jobs:
       - run: |
           set +e; mkdir -p fetched
           A="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          curl -sL -m 40 -A "$A" "https://image.newdaily.co.kr/site/data/img/2026/12/23/2026122350142_0.jpg?u=20261223110544" -o fetched/md_poster.jpg
-          curl -sL -m 40 -A "$A" "https://cphoto.asiae.co.kr/listimglink/1/2026122313122156532_1797999141.jpg" -o fetched/md_asiae.jpg
-          for u in https://www.narafestival.com/ https://www.narafestival.com/jp/ https://www.narafestival.com/ch/ https://www.narafestival.com/en/ https://japanese.visitkorea.or.kr/jpn/ATR/SI_JPN_3_2_1.jsp?cid=507599 https://chinese.visitkorea.or.kr/chs/ATR/SI_CHS_3_2_1.jsp?cid=507599; do n=$(echo "$u" | md5sum | cut -c1-6); echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; done
+          curl -sL -m 40 -A "$A" "https://tong.visitkorea.or.kr/cms/resource/45/4071245_image2_1.jpg" -o fetched/hc_4071245.jpg
+          curl -sL -m 40 -A "$A" "https://tong.visitkorea.or.kr/cms/resource/46/4071246_image2_1.jpg" -o fetched/hc_4071246.jpg
+          curl -sL -m 40 -A "$A" "https://tong.visitkorea.or.kr/cms/resource/47/4071247_image2_1.JPG" -o fetched/hc_4071247.jpg
+          curl -sL -m 40 -A "$A" "https://tong.visitkorea.or.kr/cms/resource/48/4071248_image2_1.JPG" -o fetched/hc_4071248.jpg
+          for u in "https://japanese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=97965" "https://chinese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=97965" "https://chinese.visitkorea.or.kr/cht/index.do"; do n=$(echo "$u" | md5sum | cut -c1-6); sleep 3; echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; done
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add fetched && git commit -qm "temp: fetched [skip ci]" && git push -q

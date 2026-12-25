@@ -1,6 +1,0 @@
-https://www.narafestival.com/ 266752 000 https://www.narafestival.com/
-https://www.narafestival.com/jp/ ccb9b8 000 https://www.narafestival.com/jp/
-https://www.narafestival.com/ch/ d9c388 000 https://www.narafestival.com/ch/
-https://www.narafestival.com/en/ 6df331 000 https://www.narafestival.com/en/
-https://japanese.visitkorea.or.kr/jpn/ATR/SI_JPN_3_2_1.jsp?cid=507599 3ff7d4 200 https://japanese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=97965
-https://chinese.visitkorea.or.kr/chs/ATR/SI_CHS_3_2_1.jsp?cid=507599 5d5fca 200 https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=97965

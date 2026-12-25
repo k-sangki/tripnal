@@ -28,8 +28,8 @@ export interface HikingRow {
   lat: number;
   lon: number;
   elevation?: number;
-  /** 100대 명산이 아니면 검색에만 나온다 */
-  extra?: boolean;
+  /** 산림청 100대 명산 */
+  top100?: boolean;
 }
 
 /** 산은 시·도 경계에 많다: "서울 강북구·경기 고양시"는 서울에도 경기에도 넣는다 */
@@ -61,21 +61,19 @@ function HikingCards({ list, note, show }: { list: HikingRow[]; note?: (slug: st
 }
 
 /** 등산 탭 홈(/hiking, SK 2026-12-25 "골프탭과 같은 방식으로"): 검색 → 내 산 → 주말 날씨 순위 → 지도 → 산 목록 → 접어 둔 16일 예보 */
-export function HikingHome({ all, regions, title, serverToday }: { all: HikingRow[]; regions: string[]; title: string; serverToday: string }) {
-  /** 순위와 목록은 100대 명산만, 검색과 가까운 산은 전부 */
-  const mountains = useMemo(() => all.filter((m) => !m.extra), [all]);
+export function HikingHome({ mountains, regions, title, serverToday }: { mountains: HikingRow[]; regions: string[]; title: string; serverToday: string }) {
   const router = useRouter();
   const today = useToday(serverToday);
   const [text, setText] = useState("");
-  const { near, locating, error, pick, locate, clear } = useNearby(all);
+  const { near, locating, error, pick, locate, clear } = useNearby(mountains);
   const found = useMemo(() => {
     if (!text.trim()) return null;
-    return all
+    return mountains
       .map((c) => ({ c, s: matchScore(text, [c.name, c.region, ...(c.aliases ?? [])]) }))
       .filter((x) => x.s != null)
       .sort((a, b) => a.s! - b.s!)
       .map((x) => x.c);
-  }, [text, all]);
+  }, [text, mountains]);
 
   const days = useMemo(() => weekendDays(today), [today]);
   const [chosen, setDate] = useState<string | null>(null);
@@ -92,6 +90,8 @@ export function HikingHome({ all, regions, title, serverToday }: { all: HikingRo
   }, [state, mountains, date]);
 
   const [region, setRegion] = useState<string | null>(null);
+  /** 켜면 지역·날씨 칩이 100대 명산 안에서만 고른다 */
+  const [only100, setOnly100] = useState(false);
   const [filters, setFilters] = useState<GolfWeatherFilter[]>([]);
   const toggle = (f: GolfWeatherFilter) => setFilters((xs) => (xs.includes(f) ? xs.filter((x) => x !== f) : [...xs, f]));
   /** 날씨 칩을 켰을 때 slug → 조건에 맞는 주말 요일 ("토·일") */
@@ -105,7 +105,7 @@ export function HikingHome({ all, regions, title, serverToday }: { all: HikingRo
     }
     return out;
   }, [state, filters, mountains, days]);
-  const keep = (m: HikingRow) => !matches || !!matches[m.slug];
+  const keep = (m: HikingRow) => (!only100 || !!m.top100) && (!matches || !!matches[m.slug]);
   const total = mountains.filter(keep).length;
   const show = (m: HikingRow) => region != null && inRegion(m, region) && keep(m);
   const empty = region ? !mountains.some(show) : !total;
@@ -165,9 +165,16 @@ export function HikingHome({ all, regions, title, serverToday }: { all: HikingRo
         </div>
         <h1 className="hub-h1">⛰️ {title}</h1>
         <p className="sub" style={{ margin: "4px 0 12px" }}>
-          산림청 선정 · 지역을 누르면 산이 나와요
+          {mountains.length}곳 · 지역을 누르면 산이 나와요
         </p>
         <section className="card golf-filter hub-gap">
+          <div className="tf-row">
+            <div className="tf-chips">
+              <button type="button" className={only100 ? "on" : undefined} aria-pressed={only100} title="산림청 선정 100대 명산" onClick={() => setOnly100((x) => !x)}>
+                100대 명산
+              </button>
+            </div>
+          </div>
           <div className="tf-row">
             <h3>지역</h3>
             <nav className="tf-chips golf-regions" aria-label="지역">

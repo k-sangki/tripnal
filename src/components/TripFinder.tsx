@@ -27,6 +27,8 @@ import { matchScore } from "@/lib/fuzzy";
 import type { FinderRow, SeasonKind } from "@/lib/season";
 
 const PAGE = 40;
+/** 해외홈에서 지역 없이 조건만 골랐을 때 먼저 보일 수 */
+const HOME_PAGE = 10;
 
 /** 해외 여행지 찾기: 달(여러 개)·시즌·지역·비행시간·기온·시차로 고르고, 조건은 주소에 남긴다 */
 export function TripFinder({
@@ -43,17 +45,27 @@ export function TripFinder({
   month: number;
   initial: FinderQuery;
   seoulHi: number[];
-  /** 해외홈(/overseas): 검색창 바로 아래에 둘 카드. 있으면 검색 → 카드 → 여행지 찾기 순서 */
+  /** 해외홈(/overseas): 검색창 바로 아래에 둘 카드. 있으면 검색 → 카드 → 여행지 찾기 순서이고,
+   *  목록은 지역이나 조건을 고르기 전까지 접어 둔다 (골프홈·등산홈과 같은 방식, SK 2026-12-25) */
   top?: ReactNode;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const [q, setQ] = useState(initial);
   const [more, setMore] = useState(Boolean(initial.flight || initial.temp || initial.nearTz || initial.sort !== "weather"));
-  const [shown, setShown] = useState(PAGE);
+  const pageSize = (x: FinderQuery) => (top && !x.groups.length ? HOME_PAGE : PAGE);
+  const [shown, setShown] = useState(() => pageSize(initial));
   const [copied, setCopied] = useState(false);
   const [text, setText] = useState("");
   const results = useMemo(() => runFinder(rows, q), [rows, q]);
+  /** 지역 칩에 적을 수: 지역만 빼고 지금 조건에 맞는 여행지 */
+  const byGroup = useMemo(() => {
+    const n: Record<string, number> = {};
+    for (const x of runFinder(rows, { ...q, groups: [] })) n[x.row.group] = (n[x.row.group] ?? 0) + 1;
+    return n;
+  }, [rows, q]);
+  /** 해외홈 첫 화면은 목록을 숨긴다. 링크는 문서에 남긴다 */
+  const folded = top != null && toSearch(q, month) === "";
   // 검색어가 있으면 필터와 상관없이 234곳 전체에서 이름으로 찾는다
   const found = useMemo(() => {
     if (!text.trim()) return null;
@@ -66,7 +78,7 @@ export function TripFinder({
 
   const update = (next: FinderQuery) => {
     setQ(next);
-    setShown(PAGE);
+    setShown(pageSize(next));
     router.replace(`${pathname}${toSearch(next, month)}`, { scroll: false });
   };
   const toggle = <T,>(arr: T[], v: T, keepOne = false) => {
@@ -93,8 +105,9 @@ export function TripFinder({
     <>
       <h1 className={top ? "hub-h1" : undefined} style={{ fontSize: 24, letterSpacing: "-0.03em" }}>{finderTitle(q, results.length)}</h1>
       <p className="muted" style={{ margin: "4px 0 12px" }}>
-        해외 {rows.length}곳의 월별 날씨와 실시간 16일 날씨를 볼 수 있어요. 여러 달을 고르면 더 많은 달이 맞는 곳이 위로 오고, 간절기·비수기는 날씨는 조금 아쉬워도
-        보통 항공권·숙소가 저렴한 시기예요.
+        {top
+          ? "지역을 누르면 여행지가 나와요"
+          : `해외 ${rows.length}곳의 월별 날씨와 실시간 16일 날씨를 볼 수 있어요. 여러 달을 고르면 더 많은 달이 맞는 곳이 위로 오고, 간절기·비수기는 날씨는 조금 아쉬워도 보통 항공권·숙소가 저렴한 시기예요.`}
       </p>
     </>
   );
@@ -172,6 +185,21 @@ export function TripFinder({
       </nav>
 
       <section className="card tf-filters" style={{ marginTop: 12 }}>
+        {top && (
+          <div className="tf-row">
+            <h3>지역</h3>
+            <nav className="tf-chips golf-regions wide" aria-label="지역">
+              {groups.map((g) => {
+                const on = q.groups.includes(g);
+                return (
+                  <button key={g} type="button" className={on ? "on" : undefined} aria-expanded={on} aria-controls="trips" onClick={() => update({ ...q, groups: on ? [] : [g] })}>
+                    {g} <small>{byGroup[g] ?? 0}</small>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+        )}
         <div className="tf-row">
           <h3>언제</h3>
           <div className="month-chips">
@@ -204,25 +232,27 @@ export function TripFinder({
             ))}
           </div>
         </div>
-        <div className="tf-row">
-          <h3>어디</h3>
-          <div className="tf-chips">
-            <button type="button" className={q.groups.length ? undefined : "on"} onClick={() => update({ ...q, groups: [] })}>
-              전체
-            </button>
-            {groups.map((g) => (
-              <button
-                key={g}
-                type="button"
-                className={q.groups.includes(g) ? "on" : undefined}
-                aria-pressed={q.groups.includes(g)}
-                onClick={() => update({ ...q, groups: toggle(q.groups, g) })}
-              >
-                {g}
+        {!top && (
+          <div className="tf-row">
+            <h3>어디</h3>
+            <div className="tf-chips">
+              <button type="button" className={q.groups.length ? undefined : "on"} onClick={() => update({ ...q, groups: [] })}>
+                전체
               </button>
-            ))}
+              {groups.map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  className={q.groups.includes(g) ? "on" : undefined}
+                  aria-pressed={q.groups.includes(g)}
+                  onClick={() => update({ ...q, groups: toggle(q.groups, g) })}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {more && (
           <>
@@ -285,7 +315,7 @@ export function TripFinder({
         </div>
       </section>
 
-      <div className="tf-head">
+      <div className="tf-head" hidden={folded}>
         <b>{results.length}곳</b>
         <button type="button" onClick={share}>
           {copied ? "주소를 복사했어요" : "🔗 이 조건 공유"}
@@ -294,12 +324,12 @@ export function TripFinder({
 
       {results.length ? (
         <>
-          <nav className="tf-grid">
-            {results.slice(0, shown).map((r) => (
+          <nav id="trips" className="tf-grid" hidden={folded}>
+            {results.slice(0, folded ? PAGE : shown).map((r) => (
               <ResultCard key={r.row.slug} r={r} total={q.months.length} seoulHi={seoulHi} />
             ))}
           </nav>
-          {results.length > shown && (
+          {!folded && results.length > shown && (
             <button type="button" className="tf-showmore" onClick={() => setShown(shown + PAGE)}>
               {results.length - shown}곳 더 보기
             </button>

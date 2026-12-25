@@ -32,6 +32,10 @@ class QuotaExceeded(Exception):
     pass
 
 
+class NoData(Exception):
+    """그 날짜 예보가 아직(또는 더 이상) 없음 (resultCode 03). 서버 고장이 아니라 실패로 세지 않는다"""
+
+
 def fetch_day(key, code, day):
     """관측소 하나의 하루치 만조·간조"""
     url = API + "?" + urllib.parse.urlencode({"serviceKey": key, "obsCode": code, "reqDate": day.replace("-", ""), "type": "json", "numOfRows": 20})
@@ -49,6 +53,8 @@ def fetch_day(key, code, day):
         # 22: 하루 호출 한도 초과
         if head.get("resultCode") == "22":
             raise QuotaExceeded(head.get("resultMsg"))
+        if head.get("resultCode") == "03":
+            raise NoData(f"{code} {day}")
         raise RuntimeError(f"{code} {day}: {head}")
     items = (body.get("body", {}).get("items") or {}).get("item") or []
     items = items if isinstance(items, list) else [items]
@@ -95,6 +101,7 @@ def main():
 
     stop = False
     errors = 0
+    nodata = []
 
     def run(job):
         nonlocal stop, errors
@@ -105,6 +112,8 @@ def main():
         except QuotaExceeded as e:
             stop = True
             print(f"::warning::호출 한도 초과, 나머지는 다음에 받음: {e}", flush=True)
+        except NoData as e:
+            nodata.append(str(e))
         except Exception as e:
             errors += 1
             print(f"::warning::{job}: {type(e).__name__}: {e}", flush=True)
@@ -114,8 +123,12 @@ def main():
         for (code, d), events in ex.map(run, jobs):
             if events is not None:
                 have[code][d] = events
-    if errors > len(jobs) // 2 and jobs:
-        raise SystemExit(f"요청 {len(jobs)}건 중 {errors}건 실패")
+    if nodata:
+        print(f"::warning::자료 없음 {len(nodata)}건 (다음 실행 때 다시 받음): {', '.join(sorted(nodata)[:10])}", flush=True)
+    # 자료 없음은 빼고, 실제로 물어본 요청 중 절반 넘게 실패하면 멈춘다
+    asked = len(jobs) - len(nodata)
+    if errors > asked // 2 and asked:
+        raise SystemExit(f"요청 {asked}건 중 {errors}건 실패")
 
     folder = os.path.join(a.out, "tide")
     os.makedirs(folder, exist_ok=True)

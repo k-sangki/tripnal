@@ -86,7 +86,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/wea
     // 영어·일본어판이 있는 장소는 서로 가리킨다 (hreflang)
     alternates: { canonical: url, ...(hasForeignPage(place.slug) ? { languages: languageAlternates(url) } : {}) },
     // 구글에는 개편(산행 길잡이 등)이 끝난 장소만 보여준다. 나머지는 구글에서만 noindex (src/lib/indexing.ts)
-    ...(googleGraduated(place.slug) ? {} : { robots: GOOGLE_ONLY_NOINDEX }),
+    ...(googleGraduated(place.slug, place.leisure) ? {} : { robots: GOOGLE_ONLY_NOINDEX }),
     openGraph: { siteName: "트립날씨", locale: "ko_KR", title: shareTitle ?? title, description, url, images: [{ url: image, width: 1200, height: 630 }] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };

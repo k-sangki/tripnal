@@ -8,7 +8,7 @@ import { GUIDES } from "@/data/guides";
 import LASTMOD from "@/data/lastmod.json";
 import { HREFLANG_ENABLED } from "@/lib/i18n";
 import { INDEXED_LOCALES, foreignPageIndexed, golfRegionGoogleIndexed, googleGraduated, overseasGoogleIndexed } from "@/lib/indexing";
-import { PLACES } from "@/lib/places";
+import { PLACES, getPlace } from "@/lib/places";
 import { placeTitle } from "@/lib/seo";
 import { SITE_BASE, sitemapPages, toSitemap } from "@/lib/sitemap";
 import { NO_FORECAST_MARK } from "@/lib/edgePageCache";
@@ -330,7 +330,7 @@ export function runStaticRepoAudit(): AuditSummary {
 
     // 경로별 구글 색인 정책 일치 검증
     const weatherMatch = page.path.match(/^\/weather\/([a-z0-9-]+)$/);
-    if (weatherMatch && page.google !== googleGraduated(weatherMatch[1])) {
+    if (weatherMatch && page.google !== googleGraduated(weatherMatch[1], getPlace(weatherMatch[1])?.leisure)) {
       issues.push({ code: "SITEMAP_POLICY_MISMATCH", message: `장소 google 정책 불일치: ${page.path}` });
     }
     const overseasMatch = page.path.match(/^\/overseas\/([a-z0-9-]+)$/);
@@ -338,7 +338,7 @@ export function runStaticRepoAudit(): AuditSummary {
       issues.push({ code: "SITEMAP_POLICY_MISMATCH", message: `해외 도시 google 정책 불일치: ${page.path}` });
     }
     const golfRegionMatch = page.path.match(/^\/golf\/([a-z0-9-]+)$/);
-    if (golfRegionMatch && page.google !== golfRegionGoogleIndexed(golfRegionMatch[1])) {
+    if (golfRegionMatch && page.google !== golfRegionGoogleIndexed()) {
       issues.push({ code: "SITEMAP_POLICY_MISMATCH", message: `골프 시·도 google 정책 불일치: ${page.path}` });
     }
 

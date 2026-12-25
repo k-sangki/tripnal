@@ -1,0 +1,109 @@
+
+
+
+
+
+
+
+
+
+
+
+<!doctype html>
+<html lang="zh_CN">
+<head>
+	<meta name="viewport" content="width=device-width, maximum-scale=1, initial-scale=1.0"/>
+	<title>404 Error</title>
+	<link rel="stylesheet" href="/static/front/css/index.css" />
+	<script src="/static/jquery/jquery.min.js"></script>
+	<script type="text/javascript" src="https://vr.visitkorea.or.kr/vk/assets/js/error.js?d=1797485170879" ></script>
+	<script>
+
+		function goMain() {
+			location.replace("/");
+		}
+
+      	$(function () {
+
+			
+			
+			setTimeout(goMain, 10000);
+			
+
+      	});
+		
+	</script>
+</head>
+<body>
+<div class="wrap">
+
+	<!-- s: contents -->
+	<div class="container">
+
+		<div class="common-inner">
+			<div class="contents">
+				<div class="errorPage__section">
+					<div class="errorPage__tit">
+						<strong>404</strong>
+						<p>
+							
+								
+									Not found
+								
+								
+							
+						</p>
+					</div>
+
+					<div class="errorPage__img">
+						<img src="/static/front/images/ico/ico_error_668x356.svg" alt="썸네일">
+					</div>
+
+					<div class="errorPage__group">
+
+						<div class="errorPage__group__tit">
+							
+								
+									<p>找不到</p><strong>您想访问</strong><p>的页面</p><!-- error.page.not.found.title -->
+								
+								
+							
+						</div>
+
+						<p class="errorPage__group__txt">
+							
+								
+									页面不存在或者无法访问，<br/>请再次确认您所输入的地址是否正确。<br/><!-- error.page.not.found.txt -->
+								
+								
+							
+								<br/>
+								10秒后将自动跳转至首页<!-- error.page.move.txt -->
+						</p>
+					</div>
+
+					<!-- 사진 제거 -->
+					<div class="errorPage__img__group">
+
+
+
+
+
+
+					</div>
+
+					<div class="btn__group">
+						<button type="button" class="btn__default" onclick="goMain()">
+							<span class="txt">跳转至首页<!-- error.page.move.button --></span>
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- e: contetns -->
+
+	<div id="quieck" class="quieck__section js-quieck"></div>
+</div>
+</body>
+</html>

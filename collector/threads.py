@@ -9,6 +9,7 @@ Threads(@tripnalc.kr) 게시. 매일 Claude 예약 작업이 그날 글을 써�
 - 남의 글에 좋아요·댓글은 하지 않는다 (Meta 약관).
 
 환경 변수: THREADS_ACCESS_TOKEN, THREADS_TEXT(글), THREADS_IMAGE(장소 slug 또는 https 주소, 선택),
+          THREADS_LINK(미리보기 카드로 붙일 tripnalc.com 주소, 선택. 그림과 같이 쓸 수 없음: Threads는 글만 있는 게시물에만 미리보기를 보여 준다),
           CLOUDFLARE_ACCOUNT_ID·R2_ACCESS_KEY_ID·R2_SECRET_ACCESS_KEY, R2_BUCKET(기본 tripnal-data)
 사용: python collector/threads.py --action check|post|replies [--dry-run]
       check = 토큰 계정 이름만 확인, replies = 내 글에 달린 댓글에 한 번씩 답글
@@ -115,8 +116,10 @@ def token(s3):
     return tok
 
 
-def publish(tok, text, reply_to=None, image=None):
+def publish(tok, text, reply_to=None, image=None, link=None):
     params = {"media_type": "IMAGE", "image_url": image, "text": text} if image else {"media_type": "TEXT", "text": text}
+    if link:
+        params["link_attachment"] = link
     if reply_to:
         params["reply_to_id"] = reply_to
     c = call("POST", "me/threads", tok, **params)
@@ -177,21 +180,25 @@ def image_url(image):
     return f"{SITE}/og?slug={urllib.parse.quote(image)}"
 
 
-def post(tok, state, text, image, now, dry):
+def post(tok, state, text, image, link, now, dry):
     if not text:
         sys.exit("올릴 글(THREADS_TEXT)이 비어 있음")
     if len(text) > 500:
         sys.exit(f"Threads 글은 500자까지: {len(text)}자")
+    if link and image:
+        sys.exit("그림을 붙이면 링크 미리보기가 안 뜸. THREADS_IMAGE와 THREADS_LINK 중 하나만")
+    if link and not link.startswith(f"{SITE}/"):
+        sys.exit(f"THREADS_LINK는 {SITE}/ 주소만")
     today = now.date().isoformat()
     if sum(p["at"].startswith(today) for p in state.get("posts", [])) >= DAILY_LIMIT:
         sys.exit(f"오늘({today})은 이미 {DAILY_LIMIT}개 올림")
-    print(f"{text}\n(그림: {image})", flush=True)
+    print(f"{text}\n(그림: {image}, 미리보기: {link})", flush=True)
     if dry:
         return
-    pid = publish(tok, text, image=image)
+    pid = publish(tok, text, image=image, link=link)
     state["posts"] = (state.get("posts", []) + [{"id": pid, "at": now.isoformat(timespec="minutes")}])[-200:]
     m = re.search(r"https://tripnalc\.com\S*", text)
-    state.setdefault("links", {})[pid] = m.group(0) if m else SITE
+    state.setdefault("links", {})[pid] = link or (m.group(0) if m else SITE)
     state["links"] = dict(list(state["links"].items())[-30:])
     print("게시함", pid, flush=True)
 
@@ -212,7 +219,7 @@ def main():
         return
     state = r2_get(s3, STATE_KEY) or {}
     if a.action == "post":
-        post(tok, state, os.environ.get("THREADS_TEXT", "").strip(), image_url(os.environ.get("THREADS_IMAGE", "").strip()), dt.datetime.now(KST), a.dry_run)
+        post(tok, state, os.environ.get("THREADS_TEXT", "").strip(), image_url(os.environ.get("THREADS_IMAGE", "").strip()), os.environ.get("THREADS_LINK", "").strip() or None, dt.datetime.now(KST), a.dry_run)
     else:
         answer_replies(tok, state, me, a.dry_run)
     if not a.dry_run:

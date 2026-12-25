@@ -32,7 +32,7 @@ export function cacheTtl(pathname: string): number | null {
   if (["/sitemap.xml", "/sitemap-google.xml", "/robots.txt", "/rss.xml", "/llms.txt", "/manifest.webmanifest", "/ads.txt"].includes(pathname)) return 6 * HOUR;
   if (/^(\/(en|ja|zh))?\/(about|privacy|contact)$/.test(pathname)) return 24 * HOUR;
   // 한국 여행 혜택 (곧 시작·진행 중이 날짜로 바뀐다)
-  if (/^\/(ja|zh)\/deals$/.test(pathname)) return HOUR;
+  if (/^\/(en|ja|zh)\/deals$/.test(pathname)) return HOUR;
   return null;
 }
 
@@ -112,6 +112,18 @@ export function fromStored(res: Response): Response {
 }
 
 /**
+ * 주소 두 개가 줄바꿈 없이 붙어 퍼진 링크(예: /weather/sinan-cchttps:/tripnalc.com/guide/golf-weather,
+ * 2026-12-23 서치콘솔 소프트 404)를 앞쪽 주소로 돌려보낸다. 경로 안에 http(s): 가 나오면 그 앞까지만 쓴다.
+ * 브라우저·로봇이 //를 /로 줄이거나 :를 %3A로 바꿔 보내는 경우도 잡는다. 해당 없으면 null.
+ */
+export function gluedUrlTarget(pathname: string): string | null {
+  const m = /https?(?::|%3A)/i.exec(pathname);
+  if (!m || m.index === 0) return null;
+  const head = pathname.slice(0, m.index).replace(/\/+$/, "");
+  return head || "/";
+}
+
+/**
  * www·http는 Next를 거치지 않고 바로 https://tripnalc.com으로 보낸다 (next.config.ts redirects와 같은 규칙).
  * 예전 주소 tripnal.com은 쓰지 않아 연결을 끊었다(SK 2026-11-19). 혹시 아직 연결돼 있어도
  * 같은 내용이 중복으로 잡히지 않게 404로 답한다.
@@ -120,6 +132,8 @@ export function fromStored(res: Response): Response {
 export function canonicalRedirect(request: Request): Response | null {
   const url = new URL(request.url);
   if (/^(www\.)?tripnal\.com$/.test(url.hostname)) return new Response("Not Found", { status: 404 });
+  const glued = gluedUrlTarget(url.pathname);
+  if (glued) return Response.redirect(`https://tripnalc.com${glued}`, 301);
   const oldHost = url.hostname === "www.tripnalc.com";
   const plainHttp = url.hostname === "tripnalc.com" && url.protocol === "http:";
   if (!oldHost && !plainHttp) return null;

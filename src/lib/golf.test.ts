@@ -13,7 +13,7 @@ describe("golf", () => {
 
   it("제목·구조화 데이터", () => {
     const p = { slug: "x-cc", name: "해변CC", region: "경기 용인시", lat: 37, lon: 127, leisure: "golf" as const };
-    expect(placeTitle(p)).toMatch(/^해변CC 날씨 · .*라운딩/);
+    expect(placeTitle(p)).toMatch(/^해변CC 날씨 · 티오프 시간별 바람·강수/);
     expect(placeTitle(p)).not.toMatch(/16일/);
     expect(placeSchemaType(p)).toBe("GolfCourse");
   });

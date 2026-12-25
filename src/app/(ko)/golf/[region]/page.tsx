@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/golf/[region]">):
   if (!r) return {};
   const n = coursesIn(r).length;
   if (!n) return {};
-  const title = `${r.name} 골프장 날씨 · ${r.short} CC ${n}곳 이번주·주말 날씨, 비 피해서 칠 곳 찾기`;
+  const title = `${r.name} 골프장 날씨 · CC ${n}곳 티오프 시간별 바람·강수 비교`;
   const description = `${r.name} 골프장 ${n}곳의 이번주·주말 날씨. ${coursesIn(r)
     .slice(0, 4)
     .map((p) => p.name)

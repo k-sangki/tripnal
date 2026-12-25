@@ -7,8 +7,8 @@ import { GOLF_COURSES, activeGolfRegions, coursesIn } from "@/lib/golf";
 import { Flag } from "@/components/Flag";
 
 export const metadata: Metadata = {
-  title: { absolute: "전국 골프장 날씨 · 지역별 CC 이번주·주말 날씨, 비 오는 날 그린피는 아깝잖아요" },
-  description: `전국 ${GOLF_COURSES.length}곳 골프장(CC) 날씨를 경기·강원·충청·전라·경상·제주 지역별로. 라운딩 날 티오프 시간대 비·낙뢰·바람(돌풍)·체감온도를 3시간 간격으로 확인하세요.`,
+  title: { absolute: "전국 골프장 날씨 · 티오프 시간별 바람·강수 · 지역별 CC 이번주·주말" },
+  description: `전국 ${GOLF_COURSES.length}곳 골프장(CC) 날씨를 경기·강원·충청·전라·경상·제주 지역별로. 티오프 시간대(1·2·3부) 바람 세기·방향·돌풍, 강수량·강수확률, 낙뢰, 체감온도를 3시간 간격으로 확인하세요.`,
   keywords: ["골프장 날씨", "전국 골프장 날씨", "CC 날씨", "라운딩 날씨", "골프 날씨", "주말 골프장 날씨"],
   alternates: { canonical: "/golf" },
   openGraph: { siteName: "트립날씨", locale: "ko_KR", url: "/golf" },

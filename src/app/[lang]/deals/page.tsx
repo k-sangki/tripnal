@@ -22,9 +22,15 @@ const DOC: Record<DealLocale, { title: string; description: string; h1: string; 
     h1: "韓國旅遊優惠情報",
     lead: "整理韓國政府、觀光公社與地方政府為外國旅客推出的優惠，內容皆以官方公告確認。優惠可能變動，使用前請再確認官方活動頁與資料來源。",
   },
+  en: {
+    title: "Korea Travel Deals for Foreign Visitors | Discounts, Passes & Free Events",
+    description: "Korea Grand Sale, the Climate Card short-term pass, K-Tour Pass, free festivals and more — discounts foreign travelers can use in Korea, checked against official announcements, with dates and tips.",
+    h1: "Korea travel deals",
+    lead: "Discounts and free events for foreign travelers from Korea's government, tourism organization and cities, each checked against the official announcement. Details can change, so check the official page and source before you go.",
+  },
 };
 
-const isDealLocale = (s: string): s is DealLocale => s === "ja" || s === "zh";
+const isDealLocale = (s: string): s is DealLocale => s === "ja" || s === "zh" || s === "en";
 
 /**
  * 공유 미리보기 그림: ?d={혜택 id}면 그 혜택 제목·도시 예보 카드, 아니면 서울 카드.
@@ -36,7 +42,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[la
   const d = DOC[lang];
   const q = (await searchParams).d;
   const deal = DEALS.find((x) => x.id === q && x.text[lang]);
-  const title = deal ? `${deal.text[lang]!.title}｜${d.h1}` : d.title;
+  const title = deal ? `${deal.text[lang]!.title}${lang === "en" ? " | " : "｜"}${d.h1}` : d.title;
   const description = deal ? deal.text[lang]!.save : d.description;
   const image = `/og?slug=${deal?.weather ?? "seoul"}&lang=${lang}${deal ? `&deal=${deal.id}` : ""}`;
   return {
@@ -56,7 +62,7 @@ export default async function Deals({ params }: PageProps<"/[lang]/deals">) {
   const d = DOC[lang];
   return (
     <div className="shell deals-shell">
-      <ForeignHeader locale={lang} path="/deals" koPath="/" langPaths={{ en: "/en" }} />
+      <ForeignHeader locale={lang} path="/deals" koPath="/" />
       <section className="deals-head">
         <h1>{d.h1}</h1>
         <p>{d.lead}</p>

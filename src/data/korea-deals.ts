@@ -10,8 +10,10 @@
  * 3. 클릭 가능한 실제 공식 행사 페이지 주소(`officialUrl`)를 반드시 채운다(단순 텍스트 주소 금지).
  * 4. 카드 파스텔톤(`tone`)은 인접 카드와 겹치지 않게 10종 팔레트에서 고른다.
  * 5. start/end: KST 날짜(YYYY-MM-DD). end 없음 = 상시(종료 발표 전). checked: 마지막 확인일.
+ * 6. 영어판(/en/deals, 2026-12-24 SK "영어도 일어·중국어와 싱크"): 일본 출발 노선처럼 특정 나라 사람만 쓰는 혜택이 아니면
+ *    text.en·imageCredit.en도 함께 적는다. 출처 이름이 새로 나오면 SOURCE_NAMES에 중국어·영어 이름을 넣는다.
  */
-export type DealLocale = "ja" | "zh";
+export type DealLocale = "ja" | "zh" | "en";
 
 export type DealImageSourceType = "official" | "ai-fallback";
 
@@ -68,43 +70,131 @@ export type Deal = {
 
 export function resolveOfficialUrl(d: Deal, locale: DealLocale): string {
   if (typeof d.officialUrl === "string") return d.officialUrl;
-  return d.officialUrl[locale] ?? d.officialUrl.ja ?? d.officialUrl.zh ?? d.source.url;
+  // 영어 공식 페이지가 따로 없으면 번체 → 일본어 페이지 순
+  return d.officialUrl[locale] ?? (locale === "en" ? d.officialUrl.zh : undefined) ?? d.officialUrl.ja ?? d.officialUrl.zh ?? d.source.url;
+}
+
+/** 출처 이름(데이터엔 일본어로 적음)의 중국어·영어 이름 */
+const SOURCE_NAMES: Record<string, { zh: string; en: string }> = {
+  "VISITKOREA（韓国観光公社）": { zh: "VISITKOREA（韓國觀光公社）", en: "VISITKOREA (Korea Tourism Organization)" },
+  "法務部（K-ETA公式サイトのお知らせ）": { zh: "法務部（K-ETA官網公告）", en: "Ministry of Justice (K-ETA official notice)" },
+  "LCCjp（エアプサン発表）": { zh: "LCCjp（釜山航空公告）", en: "LCCjp (Air Busan announcement)" },
+  "LCCjp（ジンエアー発表）": { zh: "LCCjp（真航空公告）", en: "LCCjp (Jin Air announcement)" },
+  "釜山広域市・水営区（広安里Mドローンショー公式）": { zh: "釜山廣域市・水營區（廣安里M無人機秀官方）", en: "Busan City & Suyeong-gu (Gwangalli M Drone Show official)" },
+  釜山広域市: { zh: "釜山廣域市", en: "Busan Metropolitan City" },
+  "釜山広域市・スペシャルタイムス": { zh: "釜山廣域市・Special Times", en: "Busan City & Special Times" },
+  "慶州市 観光サイト": { zh: "慶州市觀光網站", en: "Gyeongju City tourism site" },
+  "ソウル市（漢江公園・メディアハブ）": { zh: "首爾市（漢江公園・Media Hub）", en: "Seoul City (Hangang Parks & Media Hub)" },
+  ソウル市: { zh: "首爾市", en: "Seoul Metropolitan Government" },
+  "スペシャルタイムス（主催：京郷新聞）": { zh: "Special Times（主辦：京鄉新聞）", en: "Special Times (organizer: Kyunghyang Shinmun)" },
+  "セブンイレブン（聯合ニュース）": { zh: "7-ELEVEN（韓聯社）", en: "7-Eleven (Yonhap News)" },
+};
+
+export function sourceName(d: Deal, locale: DealLocale): string {
+  return locale === "ja" ? d.source.name : (SOURCE_NAMES[d.source.name]?.[locale] ?? d.source.name);
 }
 
 export const DEALS: Deal[] = [
   {
     id: "korea-grand-sale-2027",
+    photoCredit: "写真：韓国訪問委員会",
     start: "2026-12-23",
     end: "2027-02-13",
     region: "all",
     tone: "apricot",
     image: "/deals/korea-grand-sale-2027.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "公式写真：韓国訪問委員会", zh: "官方照片：韓國訪問委員會" },
+    imageCredit: { ja: "公式写真：韓国訪問委員会", zh: "官方照片：韓國訪問委員會", en: "Official photo: Visit Korea Committee" },
     officialUrl: {
       ja: "https://jp.koreagrandsale.co.kr/",
       zh: "https://tw.koreagrandsale.co.kr/",
+      en: "https://en.koreagrandsale.co.kr/",
     },
     weather: "seoul",
-    source: { name: "MCST / Korea Herald", url: "https://biz.heraldcorp.com/article/10890002", date: "2026-10-01" },
-    checked: "2026-12-07",
+    source: { name: "VISITKOREA（韓国観光公社）", url: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=61248", date: "2026-12-21" },
+    checked: "2026-12-22",
     text: {
       ja: {
         title: "コリアグランドセール 2027",
         save: "航空・ホテル・買い物・体験の割引がまとめて出る冬のセール",
+        og: { big: "明洞の特典センター 12/23〜", small: "毎日11〜20時・入場無料　クーポンブック・レシート特典" },
         points: [
           "期間：2026/12/23〜2027/2/13（53日間）",
           "対象：韓国を訪れる外国人旅行者",
-          "今回の割引内容は公式発表待ち。前回（2025/12〜2026/2）は韓国の航空会社10社の韓国行き路線セール（最大96%）、Olive Youngなどのブランド割引、UnionPay・WOWPASSの即時割引・キャッシュバック（最大15%）があった",
+          "明洞ウェルカムセンター：ヌーンスクエア1階ロビー（明洞キル14）、毎日11〜20時、入場無料",
+          "センターでは限定クーポンブック・記念品、近くのお店のレシートで参加できる特典、ラッキードローを用意",
+          "今回のテーマは「韓国グルメ」。江原・慶南などには移動式ウェルカムセンターも回る予定（日程は地域ごと）",
+          "航空・旅行サイト・人気ブランドの割引は企画ごとに期間が違うので、公式サイトで確認を",
         ],
       },
       zh: {
         title: "韓國購物觀光節（Korea Grand Sale）2027",
         save: "機票、住宿、購物、體驗優惠一次推出的冬季活動",
+        og: { big: "明洞優惠中心 12/23起", small: "每天11～20點・免費入場　優惠券手冊・收據回饋" },
         points: [
           "期間：2026/12/23～2027/2/13（共53天）",
           "對象：訪韓外國旅客",
-          "本屆優惠內容尚待官方公布。上一屆（2025/12～2026/2）有韓國10家航空公司飛韓航線特價（最高96%折扣）、Olive Young等品牌折扣，以及UnionPay・WOWPASS即時折扣與回饋（最高15%）",
+          "明洞歡迎中心：Noon Square 1樓大廳（明洞街14），每天11～20點，免費入場",
+          "中心提供限定優惠券手冊與紀念品、憑附近店家收據參加的回饋活動、幸運抽獎",
+          "本屆主題是「韓國美食」。江原、慶南等地也會有移動式歡迎中心（各地日期不同）",
+          "機票、旅遊網站、人氣品牌折扣各有不同期間，請以官網為準",
+        ],
+      },
+      en: {
+        title: "Korea Grand Sale 2027",
+        save: "Winter sale with discounts on flights, hotels, shopping and experiences",
+        og: { big: "Myeong-dong benefit center from 12/23", small: "11:00–20:00 daily · free entry · coupon book & receipt rewards" },
+        points: [
+          "Dates: Dec 23, 2026 – Feb 13, 2027 (53 days)",
+          "For: foreign travelers visiting Korea",
+          "Myeong-dong Welcome Center: Noon Square 1F lobby (14 Myeongdong-gil), 11:00–20:00 daily, free entry",
+          "Limited coupon books, souvenirs, rewards for receipts from nearby shops, and a lucky draw at the center",
+          "This year's theme is Korean food. Pop-up welcome centers will also tour Gangwon, Gyeongnam and other regions (dates vary)",
+          "Airline, travel site and brand discounts each run on their own dates, so check the official site",
+        ],
+      },
+    },
+  },
+  {
+    id: "oliveyoung-grand-sale-2027",
+    photoCredit: "写真：CJオリーブヤング",
+    start: "2026-12-23",
+    end: "2027-02-13",
+    region: "all",
+    tone: "lavender",
+    image: "/deals/oliveyoung-grand-sale-2027.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "写真：CJオリーブヤング", zh: "照片：CJ Olive Young" },
+    officialUrl: {
+      ja: "https://jp.koreagrandsale.co.kr/",
+      zh: "https://tw.koreagrandsale.co.kr/",
+    },
+    weather: "seoul",
+    source: { name: "イートゥデイ・ファイナンシャルニュース（コリアグランドセール開幕）", url: "https://www.etoday.co.kr/news/view/2664557", date: "2026-12-23" },
+    checked: "2026-12-25",
+    text: {
+      ja: {
+        title: "オリーブヤング 割引クーポン",
+        save: "外国人旅行者向け5%割引クーポン（最大2万ウォン）、今回は全国の店舗で",
+        og: { big: "オリーブヤング 5%オフ", small: "〜2/13　最大2万ウォン引き　今回は全国の店舗で使える" },
+        points: [
+          "期間：2026/12/23〜2027/2/13（コリアグランドセール期間中）",
+          "内容：一定額以上の買い物で5%オフ、割引は最大2万ウォン。最低購入額は報道で1万ウォン・10万ウォンと分かれているので、クーポンの表示を確認",
+          "クーポンは明洞のウェルカムセンター（ヌーンスクエア1階、毎日11〜20時）などで配布。数に限りあり（約3万5千枚）",
+          "去年はソウル・釜山の457店だけでしたが、今回は全国の店舗で使えます",
+          "免税（税金還付）と一緒に使えるかは店頭でご確認を",
+        ],
+      },
+      zh: {
+        title: "Olive Young 95折（韓國購物觀光節）",
+        save: "外國旅客專屬95折優惠券（最多折2萬韓元），這次全國門市都能用",
+        og: { big: "Olive Young 95折", small: "到2/13　最多折2萬韓元　這次全國門市都能用" },
+        points: [
+          "期間：2026/12/23～2027/2/13（韓國購物觀光節期間）",
+          "內容：消費滿一定金額打95折，最多折2萬韓元。最低消費金額報導有1萬、10萬韓元兩種說法，請以優惠券上的說明為準",
+          "優惠券在明洞歡迎中心（Noon Square 1樓，每天11～20點）等地發放，數量有限（約3萬5千張）",
+          "去年只限首爾、釜山457家門市，這次全國門市都能使用",
+          "能否和退稅一起使用，請在店內確認",
         ],
       },
     },
@@ -118,7 +208,7 @@ export const DEALS: Deal[] = [
     tone: "mint",
     image: "/deals/k-eta-exemption-2027.jpg",
     imageSourceType: "ai-fallback",
-    imageCredit: { ja: "AIイメージ（公式画像なし）", zh: "AI 示意圖（無官方圖片）" },
+    imageCredit: { ja: "AIイメージ（公式画像なし）", zh: "AI 示意圖（無官方圖片）", en: "AI image (no official image)" },
     officialUrl: "https://www.k-eta.go.kr/portal/apply/index.do",
     weather: "seoul",
     source: { name: "法務部（K-ETA公式サイトのお知らせ）", url: "https://www.k-eta.go.kr/portal/apply/index.do", date: "2026-11-23" },
@@ -146,6 +236,18 @@ export const DEALS: Deal[] = [
           "沒有K-ETA入境時需要填入境卡，官方網站 e-arrivalcard.go.kr 免費，抵達前3天起可線上提交",
           "入境卡要填第一晚住宿地址，先把訂房確認信準備好",
           "小心收手續費的仿冒網站，官方是 k-eta.go.kr 和 e-arrivalcard.go.kr",
+        ],
+      },
+      en: {
+        title: "K-ETA exemption extended to end of 2027",
+        save: "Short trips from 22 countries and regions, including the US, Japan and Taiwan, need no K-ETA (until Dec 31, 2027)",
+        og: { big: "No K-ETA needed until end of 2027", small: "22 countries & regions incl. US, Japan, Taiwan · free online arrival card" },
+        points: [
+          "Korea's Ministry of Justice extended the temporary K-ETA (electronic travel authorization) exemption for one more year, Jan 1 – Dec 31, 2027 (announced Nov 23, 2026)",
+          "Covers 22 countries and regions including Japan, Taiwan, Hong Kong, Macau and the United States. No application needed for short stays such as tourism",
+          "Entering without K-ETA means you need an arrival card. The official site e-arrivalcard.go.kr is free and opens 3 days before arrival",
+          "The arrival card asks for the address of your first night's stay, so keep your booking email handy",
+          "Watch out for look-alike sites that charge fees. The official ones are k-eta.go.kr and e-arrivalcard.go.kr",
         ],
       },
     },
@@ -212,6 +314,64 @@ export const DEALS: Deal[] = [
     },
   },
   {
+    id: "gwangalli-drone-countdown-2026",
+    photoCredit: "写真：釜山水営区",
+    art: "xmas",
+    start: "2026-12-23",
+    end: "2026-12-31",
+    region: "busan",
+    tone: "rose",
+    image: "/deals/gwangalli-drone-countdown-2026.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "写真：釜山水営区（広安里Mドローンショー）", zh: "照片：釜山水營區（廣安里M無人機秀）", en: "Photo: Suyeong-gu, Busan (Gwangalli M Drone Show)" },
+    officialUrl: {
+      ja: "https://www.gwangallimdrone.co.kr/notice-en/gwangalli-m-dronexlaser-show-dec-31-thu-new-years-countdown-special-show",
+      zh: "https://www.gwangallimdrone.co.kr/notice-en/gwangalli-m-dronexlaser-show-dec-31-thu-new-years-countdown-special-show",
+      en: "https://www.gwangallimdrone.co.kr/notice-en/gwangalli-m-dronexlaser-show-dec-31-thu-new-years-countdown-special-show",
+    },
+    weather: "gwangalli-beach",
+    source: { name: "釜山広域市・水営区（広安里Mドローンショー公式）", url: "https://www.busan.go.kr/eng/bsnews01/1766064", date: "2026-12-03" },
+    checked: "2026-12-23",
+    text: {
+      ja: {
+        title: "広安里ドローンショー 年越し",
+        save: "釜山・広安里ビーチのドローンショー、観覧無料",
+        og: { big: "広安里ドローン 年越しショー", small: "12/31(木) 23:50　約3,000機　観覧無料" },
+        points: [
+          "12/31（木）23:50から1回だけ、2027年カウントダウン特別公演。約3,000機のドローンとレーザー（観覧無料、主催：水営区）",
+          "ふだんは毎週土曜19:00・21:00（10〜2月）、約12分。年内最後の土曜は12/26",
+          "場所：広安里ビーチ（広安大橋の前）。地下鉄2号線 広安駅・金蓮山駅から歩いて10分ほど",
+          "雨や強い風の日は、前日や当日に中止・延期になることがあります。31日夜はビーチ前の交差点で交通規制、YouTube「水営区TV」で生中継も",
+          "夜の砂浜は海風でかなり冷えるので、手袋・帽子・カイロがあると安心",
+        ],
+      },
+      zh: {
+        title: "廣安里無人機秀 跨年倒數",
+        save: "釜山廣安里海灘無人機秀，免費觀賞",
+        og: { big: "廣安里無人機 跨年秀", small: "12/31(四) 23:50　約3,000架　免費觀賞" },
+        points: [
+          "12/31（四）23:50只演一場，2027跨年倒數特別秀，約3,000架無人機加雷射（免費，主辦：水營區）",
+          "平時每週六19:00、21:00（10～2月），約12分鐘。今年最後一個週六是12/26",
+          "地點：廣安里海灘（廣安大橋前），地鐵2號線廣安站、金蓮山站步行約10分鐘",
+          "下雨或強風時，可能前一天或當天取消、延期。31日晚上海灘前路口有交通管制，YouTube「水營區TV」也會直播",
+          "晚上的沙灘海風很冷，帶手套、帽子和暖暖包比較安心",
+        ],
+      },
+      en: {
+        title: "Gwangalli Drone Show New Year's Countdown",
+        save: "Free drone show over Gwangalli Beach in Busan",
+        og: { big: "Gwangalli drone countdown show", small: "Dec 31 (Thu) 23:50 · about 3,000 drones · free" },
+        points: [
+          "One show only, from 23:50 on Dec 31 (Thu): a 2027 countdown special with about 3,000 drones and lasers (free, hosted by Suyeong-gu)",
+          "Regular shows run every Saturday at 19:00 and 21:00 (Oct–Feb), about 12 minutes each. The last Saturday of the year is Dec 26",
+          "Where: Gwangalli Beach, in front of Gwangan Bridge. About a 10-minute walk from Gwangan or Geumnyeonsan Station (Line 2)",
+          "Rain or strong wind can cancel or postpone the show the day before or on the day. Roads near the beach close on the night of the 31st, and the show streams live on the Suyeong-gu TV YouTube channel",
+          "The beach gets very cold at night with the sea wind, so bring gloves, a hat and hand warmers",
+        ],
+      },
+    },
+  },
+  {
     id: "christmas-village-busan-2026",
     photoCredit: "写真：韓国観光公社",
     art: "xmas",
@@ -221,7 +381,7 @@ export const DEALS: Deal[] = [
     tone: "peach",
     image: "/deals/christmas-village-busan-2026.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "写真：韓国観光公社", zh: "照片：韓國觀光公社" },
+    imageCredit: { ja: "写真：韓国観光公社", zh: "照片：韓國觀光公社", en: "Photo: Korea Tourism Organization" },
     officialUrl: "https://www.busan.go.kr/eng/bsnews01/1766202",
     weather: "haeundae-beach",
     source: { name: "釜山広域市", url: "https://www.busan.go.kr/eng/bsnews01/1766202", date: "2026-12-04" },
@@ -251,6 +411,18 @@ export const DEALS: Deal[] = [
           "戶外晚上海風很冷，記得穿暖和的外套",
         ],
       },
+      en: {
+        title: "Christmas Village Busan",
+        save: "The Busan Cinema Center plaza turns into a Christmas village, entry from 5,900 won",
+        og: { big: "Busan Christmas village until 12/25", small: "Busan Cinema Center (Centum City) · entry from 5,900 won" },
+        points: [
+          "Dates: Nov 26 – Dec 25, 2026, at the outdoor plaza of the Busan Cinema Center in Centum City",
+          "A giant tree and bell tower, artificial snow, a Santa parade, choirs and a flea market",
+          "Hours: Thu–Fri 16:00–22:00, Sat–Sun 11:00–22:00. Daily 11:00–22:00 from Dec 21 to 25 (closed Mon–Wed otherwise)",
+          "Tickets (online): 5,900 won weekdays and weekend daytime, 7,900 won weekend evenings, 14,900 won on Dec 24–25. Free under 36 months",
+          "It's outdoors and the sea wind gets cold at night. Bring a warm jacket",
+        ],
+      },
     },
   },
   {
@@ -263,7 +435,7 @@ export const DEALS: Deal[] = [
     tone: "lavender",
     image: "/deals/haeundae-light-2026.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "写真：韓国観光公社", zh: "照片：韓國觀光公社" },
+    imageCredit: { ja: "写真：韓国観光公社", zh: "照片：韓國觀光公社", en: "Photo: Korea Tourism Organization" },
     officialUrl: { ja: "https://www.busan.go.kr/jpn/bsevents/1762649", zh: "https://www.busan.go.kr/zhs/bsevents/1762655" },
     weather: "haeundae-beach",
     source: { name: "釜山広域市・スペシャルタイムス", url: "https://www.specialtimes.co.kr/news/articleView.html?idxno=488467", date: "2026-11-21" },
@@ -293,6 +465,62 @@ export const DEALS: Deal[] = [
           "沙灘上海風很冷，帶帽子和手套比較安心",
         ],
       },
+      en: {
+        title: "Haeundae Lighting Festival",
+        save: "Free light displays along Haeundae Beach",
+        og: { big: "Haeundae Lighting Festival · free", small: "Until 1/10 · 18:00–23:00 daily · beach & Haeundae Square" },
+        points: [
+          "Dates: Nov 28, 2026 – Jan 10, 2027, 18:00–23:00 daily (free, hosted by Haeundae-gu)",
+          "Where: Haeundae Beach and Haeundae Square (Gunam-ro). A short walk from Haeundae Station (Line 2)",
+          "Theme: DEEP DIVE. A 30 m light tunnel, whale and submarine sculptures, and a forest of Christmas trees with falling snow",
+          "Hands-on activities such as making glowing bracelets on weekends",
+          "The sea wind on the beach is bitterly cold, so a hat and gloves help",
+        ],
+      },
+    },
+  },
+  {
+    id: "seongsan-sunrise-2027",
+    photoCredit: "写真：城山日出祭り",
+    art: "xmas",
+    start: "2026-12-31",
+    end: "2027-01-01",
+    region: "jeju",
+    tone: "sky",
+    image: "/deals/seongsan-sunrise-2027.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "写真：城山日出祭り公式サイト", zh: "照片：城山日出節官方網站" },
+    officialUrl: { ja: "https://www.sunrisefestival.kr/program", zh: "https://www.sunrisefestival.kr/program" },
+    weather: "seongsanpo",
+    source: { name: "城山日出祭り公式サイト・ヘッドライン済州", url: "https://www.headlinejeju.co.kr/news/articleView.html?idxno=604215", date: "2026-12-22" },
+    checked: "2026-12-24",
+    text: {
+      ja: {
+        title: "城山日出祭り（済州）",
+        save: "世界遺産・城山日出峰で年越し。0時の花火と元日のトック無料",
+        og: { big: "城山日出峰で年越し 花火", small: "12/31〜1/1　0時に花火・レーザー　元日朝のトック無料" },
+        points: [
+          "期間：2026/12/31（木）〜2027/1/1（金）、済州・城山日出峰一帯（主催：西帰浦市）",
+          "31日は昼から公演が続き、23:40からカウントダウン。1/1 0:00〜0:07に新年の花火とレーザーショー",
+          "1/1 8:00〜9:30は新年のトック（お雑煮）を誰でも無料でふるまい",
+          "元日6:10からの日の出登山は事前申込の600人だけ（韓国語サイトで受付）。申込がなくても麓で日の出は見られます",
+          "31日18時から会場周辺は車両通行止め。シャトルバスは31日16時〜1日1:30、広峙其（クァンチギ）海岸駐車場から",
+          "海辺の夜明けは風が冷たいので、帽子・手袋・カイロがあると安心",
+        ],
+      },
+      zh: {
+        title: "城山日出節（濟州）",
+        save: "在世界遺產城山日出峰跨年，0點煙火、元旦免費年糕湯",
+        og: { big: "城山日出峰跨年 煙火", small: "12/31～1/1　0點煙火・雷射　元旦早上免費年糕湯" },
+        points: [
+          "期間：2026/12/31（四）～2027/1/1（五），濟州城山日出峰一帶（主辦：西歸浦市）",
+          "31日從中午起有表演，23:40開始倒數。1/1 0:00～0:07新年煙火與雷射秀",
+          "1/1 8:00～9:30免費提供新年年糕湯，任何人都可以",
+          "元旦6:10的看日出登山只限事前報名的600人（韓文網站）。沒報名也能在山下看日出",
+          "31日18點起會場周邊車輛管制。接駁車31日16點～1日1:30，從廣峙其海邊停車場出發",
+          "海邊清晨風很冷，帶帽子、手套和暖暖包比較安心",
+        ],
+      },
     },
   },
   {
@@ -304,7 +532,7 @@ export const DEALS: Deal[] = [
     tone: "butter",
     image: "/deals/gyeongju-new-year-2027.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "公式写真：慶州市", zh: "官方照片：慶州市" },
+    imageCredit: { ja: "公式写真：慶州市", zh: "官方照片：慶州市", en: "Official photo: Gyeongju City" },
     officialUrl: "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4933",
     weather: "gyeongju",
     source: { name: "慶州市 観光サイト", url: "https://www.gyeongju.go.kr/tour/page.do?mnu_uid=4933", date: "2026-12-15" },
@@ -332,6 +560,17 @@ export const DEALS: Deal[] = [
           "海邊清晨非常冷，記得帶暖暖包和厚外套",
         ],
       },
+      en: {
+        title: "New Year in Gyeongju: bell ringing and first sunrise",
+        save: "New Year's Eve bell ringing at the Silla Great Bell and a first-sunrise festival at King Munmu's Tomb",
+        og: { big: "Gyeongju bell ringing & first sunrise", small: "12/31 23:30 Silla Great Bell · 1/1 6:00 King Munmu's Tomb" },
+        points: [
+          "Silla Great Bell New Year's Eve ringing: from 23:30 on Dec 31 (Silla Great Bell pavilion, 767 Taejong-ro, Gyeongju)",
+          "King Munmu Haeryong Sunrise Festival: planned from 6:00 on Jan 1, 2027 (around King Munmu's Underwater Tomb, where the sun rises behind the tomb in the sea)",
+          "Seeing the sunrise depends on clouds. Check Gyeongju's cloud and wind forecast the day before",
+          "Dawn by the sea is very cold. Bring hand warmers and a thick coat",
+        ],
+      },
     },
   },
   {
@@ -344,7 +583,7 @@ export const DEALS: Deal[] = [
     tone: "periwinkle",
     image: "/deals/hangang-winter-2026.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "公式写真：ソウル市", zh: "官方照片：首爾市" },
+    imageCredit: { ja: "公式写真：ソウル市", zh: "官方照片：首爾市", en: "Official photo: Seoul Metropolitan Government" },
     officialUrl: "https://hangang.seoul.go.kr/www/eventMng/detail.do?evntSn=495&mid=538",
     weather: "seoul",
     source: { name: "ソウル市（漢江公園・メディアハブ）", url: "https://mediahub.seoul.go.kr/archives/2020252", date: "2026-12-04" },
@@ -374,6 +613,18 @@ export const DEALS: Deal[] = [
           "河邊晚上很冷，12/26前後預報有強烈寒流，記得做好保暖",
         ],
       },
+      en: {
+        title: "Hangang Christmas Market & Night Sauna",
+        save: "Christmas market (free entry) and riverside saunas at Ttukseom Hangang Park",
+        og: { big: "Hangang Christmas market · free entry", small: "12/24–27 13:00–21:00 · Ttukseom Hangang Park (Line 7 Jayang Stn.)" },
+        points: [
+          "Romantic Hangang Christmas Market: Dec 24–27, 13:00–21:00, free entry (shopping and food stalls at your own cost)",
+          "Where: the \"Jabeolle\" building at Ttukseom Hangang Park and under Cheongdam Bridge. Directly connected to Jayang Station (Line 7)",
+          "Hangang Night Sauna: Dec 24–31, 16:00–22:00 daily, 6 sessions a day with up to 70 people each. Six sauna cabins and a lounge",
+          "Book the sauna by Dec 30 on the official site winta.co.kr, or walk in on the day if spots remain. Bring your own sauna clothes",
+          "The riverside is freezing at night, and a strong cold wave is forecast from around Dec 26. Dress warmly",
+        ],
+      },
     },
   },
   {
@@ -386,7 +637,7 @@ export const DEALS: Deal[] = [
     tone: "rose",
     image: "/deals/seoul-light-ddp-2026.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "公式画像：ソウル市", zh: "官方圖片：首爾市" },
+    imageCredit: { ja: "公式画像：ソウル市", zh: "官方圖片：首爾市", en: "Official image: Seoul Metropolitan Government" },
     officialUrl: "https://mediahub.seoul.go.kr/archives/2020369",
     weather: "seoul",
     source: { name: "ソウル市", url: "https://mediahub.seoul.go.kr/archives/2020369", date: "2026-12-15" },
@@ -416,6 +667,18 @@ export const DEALS: Deal[] = [
           "戶外晚上很冷，現場設有禦寒休息區",
         ],
       },
+      en: {
+        title: "Seoul Light DDP Winter (Dongdaemun)",
+        save: "Free media art projected across the DDP facade",
+        og: { big: "Free media art at DDP", small: "Until 12/31 · from 18:00 nightly · Dongdaemun Design Plaza" },
+        points: [
+          "Dates: Dec 17–31, 2026, on the front of Dongdaemun Design Plaza (DDP) and around Eoullim Plaza, free",
+          "Hours: Sun–Thu 18:00–22:00; Fri–Sat and Dec 24–25 until 23:00. New Year's countdown 23:00–1:00 on Dec 31",
+          "Theme: K-Iconic Light, including character videos featuring Haechi and Kakao Friends",
+          "Extra videos on Dec 24–25, and fireworks and live music planned on Dec 31",
+          "It's outdoors and cold at night. There's a warming shelter on site",
+        ],
+      },
     },
   },
   {
@@ -427,7 +690,7 @@ export const DEALS: Deal[] = [
     tone: "sky",
     image: "/deals/seoul-plaza-skating-2026.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "公式ポスター：ソウル市", zh: "官方海報：首爾市" },
+    imageCredit: { ja: "公式ポスター：ソウル市", zh: "官方海報：首爾市", en: "Official poster: Seoul Metropolitan Government" },
     officialUrl: "https://mediahub.seoul.go.kr/archives/2020215",
     weather: "seoul",
     source: { name: "ソウル市", url: "https://mediahub.seoul.go.kr/archives/2020215", date: "2026-12-01" },
@@ -457,6 +720,18 @@ export const DEALS: Deal[] = [
           "下雨・大雪・強風，或發布PM2.5警報時暫停營業，出門前先看天氣",
         ],
       },
+      en: {
+        title: "Seoul Plaza Ice Rink opens Dec 18",
+        save: "1,000 won per hour including skates and helmet, free on opening day Dec 18",
+        og: { big: "1,000 won per hour", small: "12/18–2/9 · skates & helmet included · free on opening day" },
+        points: [
+          "Dates: Dec 18, 2026 – Feb 9, 2027, at Seoul Plaza in front of City Hall (City Hall Station Exit 5)",
+          "Price: 1,000 won per person per hour, including skates, helmet and knee pads. Free on opening day, Dec 18",
+          "Hours: Sun–Thu 10:00–21:30, Fri–Sat 10:00–0:30, and until 1:00 on Dec 24 and Dec 31",
+          "600 people per session (300 online bookings, 300 walk-in tickets). Online booking opens on NAVER Booking every Monday at 10:00 for the following week",
+          "Closed on days with rain, heavy snow, strong wind or a PM2.5 alert. Check the weather before you go",
+        ],
+      },
     },
   },
   {
@@ -467,7 +742,7 @@ export const DEALS: Deal[] = [
     tone: "mint",
     image: "/deals/seoul-walking-tour.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "公式写真：ソウル市", zh: "官方照片：首爾市" },
+    imageCredit: { ja: "公式写真：ソウル市", zh: "官方照片：首爾市", en: "Official photo: Seoul Metropolitan Government" },
     officialUrl: { ja: "https://japanese.visitseoul.net/walking-tour", zh: "https://chinese.visitseoul.net/walking-tour" },
     weather: "seoul",
     source: { name: "ソウル市", url: "https://mediahub.seoul.go.kr/archives/2017175", date: "2026-02-20" },
@@ -497,6 +772,18 @@ export const DEALS: Deal[] = [
           "導覽免費，宮殿門票・交通費自付。下大雪時可能取消",
         ],
       },
+      en: {
+        title: "Free Seoul walking tours with a guide",
+        save: "Guiding is free. Bookings for next month open on the 15th",
+        og: { big: "Free guided walking tours in English", small: "Next month's tours open on the 15th · apply on Visit Seoul" },
+        points: [
+          "Seoul's official walking tour program: more than 40 routes covering palaces, hanok villages and the city wall, about 2 hours each",
+          "Languages: English, Japanese, Chinese and more (depends on the route)",
+          "Booking: on Visit Seoul (official site), next month's slots open on the 15th. Up to 10 people per tour (20 for Gyeongbokgung, Changdeokgung and Changgyeonggung)",
+          "Tours need at least 2 people. A booking with just one person won't run",
+          "Guiding is free; palace admission and transport are at your own cost. Tours may be canceled on heavy snow days",
+        ],
+      },
     },
   },
   {
@@ -509,7 +796,7 @@ export const DEALS: Deal[] = [
     tone: "peach",
     image: "/deals/cheonggyecheon-light-2026.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "写真：韓国観光公社", zh: "照片：韓國觀光公社" },
+    imageCredit: { ja: "写真：韓国観光公社", zh: "照片：韓國觀光公社", en: "Photo: Korea Tourism Organization" },
     officialUrl: "https://www.khan.co.kr/en/article/202612101132027",
     weather: "seoul",
     source: { name: "スペシャルタイムス（主催：京郷新聞）", url: "https://www.specialtimes.co.kr/news/articleView.html?idxno=494352", date: "2026-12-05" },
@@ -539,6 +826,18 @@ export const DEALS: Deal[] = [
           "河邊晚上很冷，帶手套和圍巾比較安心",
         ],
       },
+      en: {
+        title: "Cheonggyecheon Lights",
+        save: "Free light displays at Cheonggye Plaza",
+        og: { big: "Cheonggyecheon Lights · free", small: "Until 12/31 · 18:00–22:00 daily · short walk from Gwanghwamun" },
+        points: [
+          "Dates: Dec 11–31, 2026, 18:00–22:00 daily (free)",
+          "Where: around Cheonggye Plaza (walking distance from Gwanghwamun Station on Line 5 and City Hall Station on Line 1)",
+          "A big tree, light sculptures and photo spots. Kids up to 120 cm tall ride a mini train for free",
+          "Easy to combine with the Gwanghwamun Santa Village (until Jan 10)",
+          "It gets cold along the stream at night, so gloves and a scarf help",
+        ],
+      },
     },
   },
   {
@@ -551,7 +850,7 @@ export const DEALS: Deal[] = [
     tone: "rose",
     image: "/deals/seven-eleven-kitty-xmas-2026.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "写真：セブンイレブン", zh: "照片：7-ELEVEN" },
+    imageCredit: { ja: "写真：セブンイレブン", zh: "照片：7-ELEVEN", en: "Photo: 7-Eleven" },
     officialUrl: "https://www.7-eleven.co.kr/",
     weather: "seoul",
     source: { name: "セブンイレブン（聯合ニュース）", url: "https://supple.kr/news/cmxfeviljcheqdgw09e59ql6l", date: "2026-12-09" },
@@ -579,6 +878,17 @@ export const DEALS: Deal[] = [
           "價格和庫存依門市不同，看到就早點下手",
         ],
       },
+      en: {
+        title: "7-Eleven Hello Kitty Christmas",
+        save: "Hello Kitty cakes at stores nationwide, plus 4 Christmas goods",
+        og: { big: "Hello Kitty cakes on sale nationwide", small: "From 12/9 at stores nationwide · planner restock on 12/23" },
+        points: [
+          "Hello Kitty Heart Tiramisu (two small cakes): 20,000 pre-orders sold out, now on sale at stores nationwide from Dec 9",
+          "Four Christmas goods: a Kitty wreath, a tree-shaped cushion, and Santa and snowman plush keychains",
+          "Hello Kitty planner: 60,000 sold out in a week, second restock planned for Dec 23",
+          "Prices and stock vary by store, so grab one when you see it",
+        ],
+      },
     },
   },
   {
@@ -589,7 +899,7 @@ export const DEALS: Deal[] = [
     tone: "periwinkle",
     image: "/deals/subway-tag-off-penalty.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "写真：ニューシス", zh: "照片：Newsis" },
+    imageCredit: { ja: "写真：ニューシス", zh: "照片：Newsis", en: "Photo: Newsis" },
     officialUrl: "https://mediahub.seoul.go.kr/archives/2017343",
     weather: "seoul",
     source: { name: "ソウル市", url: "https://mediahub.seoul.go.kr/archives/2017343", date: "2026-03-05" },
@@ -617,6 +927,17 @@ export const DEALS: Deal[] = [
           "範圍：包含首爾在內的首都圈地鐵全線",
         ],
       },
+      en: {
+        title: "Seoul subway: don't forget to tap out",
+        save: "Forget to tap your card when you exit and the base fare is added on your next ride",
+        og: { big: "Tap out too! Forget and pay 1,550 won extra", small: "Seoul-area subway · transit cards like T-money" },
+        points: [
+          "From Mar 7, 2026: if you ride only the subway and don't tap your card when exiting, the base fare is added on your next ride",
+          "Extra charge: 1,550 won for adults, 900 won for teens, 550 won for children",
+          "Applies to transit cards such as T-money (prepaid and postpaid). Not commuter passes or single-journey tickets",
+          "Covers the whole Seoul metropolitan subway network",
+        ],
+      },
     },
   },
   {
@@ -629,7 +950,7 @@ export const DEALS: Deal[] = [
     tone: "butter",
     image: "/deals/gwanghwamun-market-2026.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "写真：ソウル市", zh: "照片：首爾市" },
+    imageCredit: { ja: "写真：ソウル市", zh: "照片：首爾市", en: "Photo: Seoul Metropolitan Government" },
     officialUrl: {
       ja: "https://japanese.visitseoul.net/events/2026GwanghwamunMarket/JPP0rc1ic",
       zh: "https://tchinese.visitseoul.net/events/2026GwanghwamunMarket/TCP0rc1ic",
@@ -662,6 +983,18 @@ export const DEALS: Deal[] = [
           "全部在戶外，晚上去之前先看氣溫和風",
         ],
       },
+      en: {
+        title: "Gwanghwamun Market \"Santa Village Where Time Stopped\"",
+        save: "Free Christmas market at Gwanghwamun Square",
+        og: { big: "Gwanghwamun Santa Village · free", small: "12/11–1/10 · 17:30–22:00 (Fri–Sat until 22:30) · outdoors" },
+        points: [
+          "Dates: Dec 11, 2026 – Jan 10, 2027",
+          "Hours: Sun–Thu 17:30–22:00, Fri–Sat 17:30–22:30",
+          "Where: south end of Gwanghwamun Square to Sejong-ro Park (right by Gwanghwamun Station, Line 5)",
+          "Christmas goods and street food stalls. Free entry (hosted by Seoul Tourism Organization)",
+          "Everything is outdoors. If you go at night, check the temperature and wind first",
+        ],
+      },
     },
   },
   {
@@ -674,7 +1007,7 @@ export const DEALS: Deal[] = [
     tone: "lavender",
     image: "/deals/gwangbok-tree-2026.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "写真：韓国観光公社", zh: "照片：韓國觀光公社" },
+    imageCredit: { ja: "写真：韓国観光公社", zh: "照片：韓國觀光公社", en: "Photo: Korea Tourism Organization" },
     officialUrl: {
       ja: "https://www.visitbusan.net/index.do?menuCd=DOM_000000401005001000&uc_seq=449&lang_cd=ja",
       zh: "https://www.visitbusan.net/index.do?menuCd=DOM_000000601005001000&uc_seq=449&lang_cd=cnb",
@@ -707,6 +1040,18 @@ export const DEALS: Deal[] = [
           "全部在戶外，晚上去之前先看氣溫和風",
         ],
       },
+      en: {
+        title: "Busan Gwangbok-ro Winter Tree Festival",
+        save: "Free light-filled streets in Nampo-dong",
+        og: { big: "Streets full of lights · free", small: "Until 1/31 · 17:30–22:30 · parade on the night of 12/12 (Sat)" },
+        points: [
+          "Dates: Dec 4, 2026 – Jan 31, 2027, 17:30–22:30 (free, hosted by Jung-gu, Busan)",
+          "Where: around Gwangbok-ro and Gwangbok Jungang-ro (right by Nampo Station, Line 1)",
+          "Dec 12 (Sat) 15:00–21:00 street festa, with an artificial-snow parade 20:00–21:00 (Gwangbok-ro to Nampo Station Exit 7)",
+          "Santa strolls along Gwangbok-ro on Dec 24–25",
+          "Everything is outdoors. If you go at night, check the temperature and wind first",
+        ],
+      },
     },
   },
   {
@@ -716,10 +1061,11 @@ export const DEALS: Deal[] = [
     tone: "mint",
     image: "/deals/climate-card-short-term.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "公式写真：ソウル市", zh: "官方照片：首爾市" },
+    imageCredit: { ja: "公式写真：ソウル市", zh: "官方照片：首爾市", en: "Official photo: Seoul Metropolitan Government" },
     officialUrl: {
       ja: "https://japanese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=140663",
       zh: "https://big5chinese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=140663",
+      en: "https://english.visitkorea.or.kr/svc/contents/infoBscView.do?vcontsId=140663",
     },
     weather: "seoul",
     source: { name: "VISITKOREA", url: "https://english.visitkorea.or.kr/svc/contents/infoBscView.do?vcontsId=140663" },
@@ -745,16 +1091,27 @@ export const DEALS: Deal[] = [
           "⚠ 購買與儲值只能用現金或韓國發行的卡片。可在觀光服務中心、車站窗口及部分便利商店購買",
         ],
       },
+      en: {
+        title: "Climate Card short-term pass for visitors (Seoul)",
+        save: "Unlimited Seoul subway and bus rides from 5,000 won a day",
+        points: [
+          "1 day 5,000 / 2 days 8,000 / 3 days 10,000 / 5 days 15,000 / 7 days 20,000 won (card costs 3,000 won extra)",
+          "Not valid on the Shinbundang Line or GTX. Exiting at stations outside Seoul costs extra",
+          "The pass starts the moment you charge it, and you can't change or recharge it mid-period",
+          "⚠ Buy and charge with cash or a Korean-issued card only. Sold at tourist information centers, station counters and some convenience stores",
+        ],
+      },
     },
   },
   {
     id: "k-tour-pass-busan",
+    art: "plane",
     start: "2026-10-01",
     region: "busan",
     tone: "peach",
     image: "/deals/k-tour-pass-busan.jpg",
     imageSourceType: "official",
-    imageCredit: { ja: "公式バナー：韓国観光公社", zh: "官方橫幅：韓國觀光公社" },
+    imageCredit: { ja: "公式バナー：韓国観光公社", zh: "官方橫幅：韓國觀光公社", en: "Official banner: Korea Tourism Organization" },
     officialUrl: {
       ja: "https://japanese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1593470",
       zh: "https://big5chinese.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1593470",
@@ -766,6 +1123,7 @@ export const DEALS: Deal[] = [
       ja: {
         title: "K-Tour Pass（釜山）",
         save: "15,000ウォンで釜山行き長距離交通40%オフ＋観光地1か所無料",
+        og: { big: "釜山行き交通 40%オフ", small: "K-Tour Pass 15,000ウォン　観光地1か所無料つき" },
         points: [
           "1日型：釜山へ行く都市間交通が40%オフ。KORAIL型（2〜5日）：KORAILパスの購入割引",
           "どちらも釜山の有料観光地35か所から1か所無料、提携約50店で割引",
@@ -776,11 +1134,22 @@ export const DEALS: Deal[] = [
       zh: {
         title: "K-Tour Pass（釜山）",
         save: "15,000韓元：前往釜山的城際交通6折＋1處景點免費",
+        og: { big: "前往釜山交通 6折", small: "K-Tour Pass 15,000韓元　含1處景點免費" },
         points: [
           "一日型：前往釜山的城際交通6折。KORAIL型（2～5天）：購買KORAIL PASS享折扣",
           "兩種都可在釜山35處收費景點中免費參觀1處，約50家合作店家享優惠",
           "在Klook、HopnHop的App或網站購買（限外國旅客）。交通卡可在仁川、金浦、金海機場及首爾站、釜山站的自助機免費領取",
           "目前為試辦，結束日期請以官方公告為準",
+        ],
+      },
+      en: {
+        title: "K-Tour Pass (Busan)",
+        save: "15,000 won for 40% off intercity transport to Busan plus one free attraction",
+        points: [
+          "1-day type: 40% off intercity transport to Busan. KORAIL type (2–5 days): a discount on the KORAIL Pass",
+          "Both include one free entry from 35 paid attractions in Busan and discounts at about 50 partner shops",
+          "Buy on the Klook or HopnHop app or website (foreigners only). Transit cards are issued free at kiosks in Incheon, Gimpo and Gimhae airports and at Seoul and Busan stations",
+          "It's a pilot program, so check official announcements for the end date",
         ],
       },
     },
@@ -793,13 +1162,14 @@ export const DEALS: Deal[] = [
     tone: "slate",
     image: "/deals/bus-discount-2026-summer.jpg",
     imageSourceType: "ai-fallback",
-    imageCredit: { ja: "AIイメージ（公式画像なし）", zh: "AI 示意圖（無官方圖片）" },
+    imageCredit: { ja: "AIイメージ（公式画像なし）", zh: "AI 示意圖（無官方圖片）", en: "AI image (no official image)" },
     officialUrl: "https://www.mcst.go.kr/english/policy/pressView.jsp?pSeq=644",
     source: { name: "MCST", url: "https://www.mcst.go.kr/english/policy/pressView.jsp?pSeq=644" },
     checked: "2026-12-07",
     text: {
       ja: { title: "高速・市外バス 外国人割引", save: "予約時5,000ウォン割引（6/15〜7/14）", points: [] },
       zh: { title: "高速・市外巴士 外國旅客折扣", save: "訂票時折抵5,000韓元（6/15～7/14）", points: [] },
+      en: { title: "Express & intercity bus discount for foreigners", save: "5,000 won off when booking (Jun 15 – Jul 14)", points: [] },
     },
   },
 ];

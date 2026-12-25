@@ -18,54 +18,6 @@ interface ForeignSlide {
 const ROTATE_MS = 5000;
 const FLIP_MS = 660;
 
-const EN_HIGHLIGHTS: ForeignSlide[] = [
-  {
-    id: "en-seoul",
-    href: "/en/weather/seoul",
-    emoji: "🏙️",
-    title: "Seoul 16-Day Weather",
-    sub: "3-hourly rain, wind & feels-like in Korea time",
-    cta: "View →",
-    toneClass: "deal-flip-tone tone-mint",
-  },
-  {
-    id: "en-busan",
-    href: "/en/weather/busan",
-    emoji: "🌊",
-    title: "Busan Coastal Forecast",
-    sub: "Haeundae & Nampo sea wind, rain & daily temps",
-    cta: "View →",
-    toneClass: "deal-flip-tone tone-sky",
-  },
-  {
-    id: "en-jeju",
-    href: "/en/weather/jeju",
-    emoji: "🏝️",
-    title: "Jeju Island 16-Day Weather",
-    sub: "Check wind gusts & showers before your flight",
-    cta: "View →",
-    toneClass: "deal-flip-tone tone-peach",
-  },
-  {
-    id: "en-monthly",
-    href: "/en#months",
-    emoji: "🧥",
-    title: "Korea Weather by Month",
-    sub: "Average highs, lows & what to wear each month",
-    cta: "Guide →",
-    toneClass: "deal-flip-tone tone-lavender",
-  },
-  {
-    id: "en-seoraksan",
-    href: "/en/weather/seoraksan-daecheongbong",
-    emoji: "⛰️",
-    title: "Korea Mountain Forecasts",
-    sub: "Elevation-adjusted summit feels-like & wind",
-    cta: "View →",
-    toneClass: "deal-flip-tone tone-sage",
-  },
-];
-
 function dealSlides(locale: DealLocale, today: string): ForeignSlide[] {
   const out: ForeignSlide[] = [];
   for (const d of DEALS) {
@@ -74,14 +26,19 @@ function dealSlides(locale: DealLocale, today: string): ForeignSlide[] {
     const status = dealStatus(d, today);
     if (status === "ended") continue;
     const days = status === "soon" ? daysBetween(today, d.start) : 0;
+    const soon = status === "soon" && days > 0;
     const cta =
-      status === "soon" && days > 0
-        ? locale === "ja"
+      locale === "ja"
+        ? soon
           ? `あと${days}日 →`
-          : `倒數${days}天 →`
-        : locale === "ja"
-          ? "お得情報 →"
-          : "查看優惠 →";
+          : "お得情報 →"
+        : locale === "zh"
+          ? soon
+            ? `倒數${days}天 →`
+            : "查看優惠 →"
+          : soon
+            ? `In ${days}d →`
+            : "Deals →";
     const tone: DealTone = d.tone;
     out.push({
       id: d.id,
@@ -144,15 +101,12 @@ function SlideFace({
 
 /**
  * 외국어 페이지(en/ja/zh)용 5초 랜덤 1조각 3D 빌보드 플립 배너.
- * - ja/zh: 진행 중·예정인 한국 여행 혜택(DEALS) 중 5초마다 무작위로 다른 딜을 3D 상하 회전으로 보여주고 /{lang}/deals#{id}로 연결.
- * - en: 한국 주요 여행지·월별 날씨 하이라이트를 5초마다 무작위 3D 회전으로 소개.
+ * 진행 중·예정인 한국 여행 혜택(DEALS) 중 5초마다 무작위로 다른 딜을 3D 상하 회전으로 보여주고 /{lang}/deals#{id}로 연결
+ * (영어도 2026-12-24부터 일본어·번체와 같이 혜택을 보여 준다).
  * 한국어판 HubPromoBanner와 똑같은 고정 높이·상하 정중앙 피벗(UI 밀림 0px) 구조를 쓴다.
  */
 export function DealsBanner({ locale }: { locale: ForeignLocale }) {
-  const slides = useMemo(() => {
-    if (locale === "en") return EN_HIGHLIGHTS;
-    return dealSlides(locale, kstToday());
-  }, [locale]);
+  const slides = useMemo(() => dealSlides(locale, kstToday()), [locale]);
 
   const [index, setIndex] = useState(0);
   const [flip, setFlip] = useState<FlipState | null>(null);

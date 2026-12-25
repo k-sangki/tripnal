@@ -37,8 +37,8 @@ export function placeTitle(p: Place): string {
     case "ski":
       return `${p.name} 날씨 · 이번주 스키장 눈 소식, 연차 쓸 각?`;
     case "golf":
-      // "○○cc 날씨"로 찾는다(네이버 2026-11-10: 필로스cc 날씨 노출 1,832·클릭 0). 클릭이 난 검색어는 "주말"·날짜가 붙은 것이라 주말을 남기고, 네이버 골프장 테마날씨(8일)가 닿지 않는 다음주를 더한다
-      return `${p.name} 날씨 · 이번주·주말·다음주 라운딩, OB는 바람 탓 가능?`;
+      // "○○cc 날씨"로 찾는다(네이버 2026-11-10: 필로스cc 날씨 노출 1,832·클릭 0). 클릭이 난 검색어는 "주말"·날짜가 붙은 것이라 주말을 남긴다. 골프는 B급 문구 없이 찾는 정보를 그대로 적는다(SK 2026-12-23)
+      return `${p.name} 날씨 · 티오프 시간별 바람·강수 · 이번주·주말`;
     case "travel":
       // 같은 "여행"이라도 찾는 목적이 다르다: 바다는 물놀이·사진, 관광지는 여행 동선, 사는 도시는 생활(세차·빨래)
       if (/해수욕장|해변/.test(p.name)) return `${p.name} 날씨 · 이번주 바다 가면 인생샷? 산발샷?`;
@@ -222,4 +222,33 @@ function hikingRows(p: Pick<Place, "elevation">, days: Forecast["days"]): Summar
     rows.push({ icon: "🌇", label: "하산", parts: [`${shortDateKo(d.date)} 일몰 ${d.sunset} → `, { b: `${by}까지` }, " 하산 권장"] });
   }
   return rows;
+}
+
+/**
+ * 장소 페이지 제목(h1) 바로 아래 "한 줄 답". AI 검색(ChatGPT 등)은 h1 뒤 첫 200자 안팎만 읽고 출처를 고르는 일이 많아,
+ * 예보 숫자·기준 시각·자료 출처를 한 문장에 담는다 (2026-12-23 AI 답변 출처 노출 작업).
+ */
+export function placeAnswerLine(p: Pick<Place, "name" | "leisure">, f: Forecast, now = new Date()): string | null {
+  const today = kstDate(now, f.utcOffset);
+  let days = f.days.filter((d) => inPeriod(d.date, presetPeriod("weekend", today)));
+  let label = "이번 주말";
+  if (!days.length) {
+    days = f.days.slice(0, 1);
+    label = "오늘";
+  }
+  if (!days.length) return null;
+  const md = (date: string) => shortDateKo(date);
+  const when = days.length > 1 ? `${md(days[0].date)}~${md(days[days.length - 1].date)}` : md(days[0].date);
+  const lo = Math.round(Math.min(...days.map((d) => d.tMin ?? 99)));
+  const hi = Math.round(Math.max(...days.map((d) => d.tMax ?? -99)));
+  const rain = Math.round(days.reduce((a, d) => a + d.precipSum, 0));
+  const gust = Math.round(Math.max(...days.map((d) => d.gustMax ?? 0)));
+  const skies = [...new Set(days.map((d) => codeInfo(d.code).label))].join("·");
+  const ms = Date.parse(f.generatedAt);
+  let stamp = "";
+  if (Number.isFinite(ms)) {
+    const k = new Date(ms + 9 * 3600_000);
+    stamp = ` ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일 ${k.getUTCHours()}시 갱신.`;
+  }
+  return `${label} ${when} ${p.name} 날씨는 ${skies}, 기온 ${lo}~${hi}°C, 강수 ${rain}mm, 돌풍 최대 ${gust}m/s 예상이에요.${stamp}`;
 }

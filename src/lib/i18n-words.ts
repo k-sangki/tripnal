@@ -134,6 +134,8 @@ export const WORDS: Record<string, { en: string; ja: string; zh: string }> = {
   "16일 예보 표": { en: "Forecast table", ja: "予報表", zh: "預報表" },
   "캡처해서 공유": { en: "Save & share image", ja: "画像で保存・共有", zh: "存成圖片分享" },
   "예보 제공": { en: "Forecast data", ja: "予報データ", zh: "預報資料" },
+  "기준 시각": { en: "Updated", ja: "更新", zh: "更新時間" },
+  "최근 정상 예보": { en: "latest available forecast", ja: "直近の正常な予報", zh: "最近一次正常預報" },
   "다시 불러오기": { en: "Try again", ja: "再読み込み", zh: "重新載入" },
   "날씨 정보를 가져오지 못했습니다.": { en: "Couldn't load the forecast. Please try again.", ja: "天気情報を読み込めませんでした。もう一度お試しください。", zh: "無法載入天氣資訊，請再試一次。" },
   "이 브라우저는 위치 정보를 지원하지 않습니다.": { en: "This browser doesn't support location.", ja: "このブラウザは位置情報に対応していません。", zh: "這個瀏覽器不支援定位。" },

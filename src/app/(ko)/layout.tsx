@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { ADSENSE, RootDocument, SITE_VIEWPORT } from "@/components/RootDocument";
-import { HOME_TITLE } from "@/lib/brand";
+import { HOME_DESCRIPTION, HOME_TITLE } from "@/lib/brand";
 import "../globals.css";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tripnalc.com";
-const DESCRIPTION = "놀러 갈 땐, 트립날씨. 여행지 날씨와 옷차림, 월별 날씨, 3시간 간격 최대 16일 예보까지. 캠핑·등산·낚시 물때표도 비·바람을 한눈에 보고 캡처해 공유하세요.";
+const DESCRIPTION = HOME_DESCRIPTION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -50,6 +50,13 @@ describe("엣지 캐시", () => {
     expect(canonicalRedirect(new Request("https://www.tripnalc.com/"))!.status).toBe(301);
     expect(canonicalRedirect(new Request("http://tripnalc.com/weekend"))!.headers.get("location")).toBe("https://tripnalc.com/weekend");
     expect(canonicalRedirect(new Request("https://tripnalc.com/"))).toBeNull();
+    // 주소 두 개가 붙은 링크는 앞쪽 주소로 (2026-12-23 소프트 404)
+    const glued = canonicalRedirect(new Request("https://tripnalc.com/weather/sinan-cchttps:/tripnalc.com/guide/golf-weather"))!;
+    expect(glued.status).toBe(301);
+    expect(glued.headers.get("location")).toBe("https://tripnalc.com/weather/sinan-cc");
+    expect(canonicalRedirect(new Request("https://tripnalc.com/guide/golf-weatherhttps%3A%2F%2Ftripnalc.com%2Fgolf"))!.headers.get("location")).toBe("https://tripnalc.com/guide/golf-weather");
+    expect(canonicalRedirect(new Request("https://tripnalc.com/weather/seoul/https://tripnalc.com/"))!.headers.get("location")).toBe("https://tripnalc.com/weather/seoul");
+    expect(canonicalRedirect(new Request("https://tripnalc.com/weather/seoul?ref=https://x.com"))).toBeNull();
   });
 
   it("두 번째 요청은 그리지 않고 보관한 것을 준다 (200만)", async () => {

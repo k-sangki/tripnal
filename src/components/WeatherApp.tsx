@@ -58,6 +58,8 @@ interface Props {
   initialInterval?: string | null;
   /** 장소 페이지의 h1 뒤에 붙는 검색 키워드 (예: "16일 날씨") */
   headingSuffix?: string;
+  /** 장소 페이지 h1 바로 아래 한 줄 요약 (처음 연 장소일 때만 보임) */
+  answerLine?: string | null;
   /** 해외 여행지 페이지: 검색·지도·특보·알림 없이, 날짜·시각은 이 현지 시간대(UTC와의 차이, 분)로 */
   overseasOffset?: number;
   /** 장소 페이지: 같은 레저의 가까운 곳 (판정이 나쁜 날 대안으로 보여 준다) */
@@ -105,10 +107,10 @@ const MID_HOUSE: Record<string, TopAdHouse> = {
   ko: HOUSE_WEEKEND,
   ja: { href: "/ja/deals", title: "🎁 韓国旅行のお得情報", sub: "割引・無料イベントまとめ", more: "見る →" },
   zh: { href: "/zh/deals", title: "🎁 韓國旅遊優惠情報", sub: "折扣・免費活動整理", more: "查看 →" },
-  en: { href: "/en", title: "☀️ Weather for places in Korea", sub: "16-day forecast, every 3 hours", more: "See all →" },
+  en: { href: "/en/deals", title: "🎁 Korea travel deals", sub: "Discounts & free events", more: "See →" },
 };
 
-export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, overseasOffset, ads = true, defaultForecast, tabMode = false, lockLeisure = false }: Props) {
+export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, answerLine, overseasOffset, ads = true, defaultForecast, tabMode = false, lockLeisure = false }: Props) {
   const router = useRouter();
   const { locale, units, setUnits } = useLocale();
   const t = useT();
@@ -431,6 +433,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               {headingSuffix && <span className="h1-suffix"> {headingSuffix}</span>}
             </HeroName>
             {place?.address && place.address !== place.name && <div className="hero-addr">{place.address}</div>}
+            {answerLine && place?.slug && place.slug === initialPlace?.slug && <p className="hero-answer">{answerLine}</p>}
             <div className="hero-meta">
               <span className="pill mint">{farOn ? farLabel(far!, locale) : periodLabel(period, locale)}</span>
               {overseas && <span className="pill">🕒 현지 시간</span>}
@@ -556,8 +559,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                       ? t("ELEVATION_NOTE").replace("{m}", Math.round(forecast.elevation).toLocaleString())
                       : `기온은 해발 ${Math.round(forecast.elevation)}m 기준으로 보정된 값입니다. 바람은 고도 보정이 되지 않아 높은 산에서는 실제보다 약할 수 있습니다. `)}
                   {t("예보 제공")}: {withFlags(forecast.source)}
-                  {forecast.generatedAt ? ` · 기준 시각 ${formatKstStamp(forecast.generatedAt)}` : ""}
-                  {forecast.stale ? " (최근 정상 예보)" : ""}
+                  {forecast.generatedAt ? ` · ${t("기준 시각")} ${formatKstStamp(forecast.generatedAt)}` : ""}
+                  {forecast.stale ? ` (${t("최근 정상 예보")})` : ""}
                 </p>
                 {ads && (
                   <>

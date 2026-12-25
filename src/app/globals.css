@@ -3416,13 +3416,13 @@ button.cc-col.on {
   font-weight: 700;
 }
 
+/* 고르는 칩 줄은 옆으로 밀지 않고 줄을 바꿔 다 보이게 한다 (SK 2026-12-25: 오른쪽에서 잘리는 곳 없게) */
+
 /* 해외 여행지 찾기 */
 .tf-presets {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: none;
 }
 .tf-presets button {
   flex-shrink: 0;
@@ -3925,14 +3925,9 @@ button.cc-col.on {
 }
 .verdict-days {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  margin: 8px -14px 0;
-  padding: 0 14px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.verdict-days::-webkit-scrollbar {
-  display: none;
+  margin-top: 8px;
 }
 .verdict-day {
   flex: none;
@@ -3999,18 +3994,11 @@ button.cc-col.on {
   background: var(--coral-soft);
   color: #b8361a;
 }
-/* 근거 칩은 한 줄 (넘치면 옆으로 밀어서) */
 .verdict-chips {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 4px;
-  margin: 8px -14px 0;
-  padding: 0 14px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.verdict-chips::-webkit-scrollbar {
-  display: none;
+  margin-top: 8px;
 }
 .verdict-chips span {
   flex: none;
@@ -4171,14 +4159,9 @@ button.cc-col.on {
 }
 .my-places-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  margin: 10px -14px 0;
-  padding: 0 14px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.my-places-row::-webkit-scrollbar {
-  display: none;
+  margin-top: 10px;
 }
 .my-place {
   flex: none;
@@ -4399,10 +4382,9 @@ button.cc-col.on {
 }
 .deal-chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 7px;
   margin: 0;
-  overflow-x: auto;
-  padding-bottom: 2px;
 }
 .deal-chips button {
   flex-shrink: 0;
@@ -5217,6 +5199,7 @@ button.cc-col.on {
 }
 .hub-chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 8px;
 }
@@ -5233,16 +5216,7 @@ button.cc-col.on {
   background: var(--pine);
   color: #fff;
 }
-/* 시·도 칩은 한 줄에서 옆으로 민다 */
-.hub-rank > .hub-chips {
-  overflow-x: auto;
-  margin: 0 -20px 4px;
-  padding: 0 20px 4px;
-  scrollbar-width: none;
-}
-.hub-rank > .hub-chips::-webkit-scrollbar {
-  display: none;
-}
+
 .hub-rank ol {
   list-style: none;
   margin: 0;

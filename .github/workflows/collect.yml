@@ -281,6 +281,8 @@ jobs:
         run: python collector/verify.py forecast
       - name: 관측값 기록 (기상청 종관관측)
         if: always()
+        # 코드 안에서 12분 넘으면 멈추지만, 혹시 걸려도 뒤 단계(보정·집계)는 돌게 단계 제한을 따로 둔다
+        timeout-minutes: 18
         env:
           KHOA_API_KEY: ${{ secrets.KHOA_API_KEY }}
         run: python collector/verify.py obs

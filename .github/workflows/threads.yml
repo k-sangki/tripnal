@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "check(토큰 계정 확인만) · post(글 올리기) · replies(내 글 댓글에 답글)"
+        description: "check(토큰 계정 확인만) · card(기능 소개 미리보기 그림 만들기) · post(글 올리기) · replies(내 글 댓글에 답글)"
         required: false
         default: "check"
       text:
@@ -17,6 +17,14 @@ on:
         default: ""
       image:
         description: "장소 slug(예보 카드 그림) 또는 https 그림 주소, 선택"
+        required: false
+        default: ""
+      link:
+        description: "미리보기 카드로 붙일 tripnalc.com 주소 (image와 같이 쓸 수 없음)"
+        required: false
+        default: ""
+      card:
+        description: "action=card일 때 카드 내용 JSON (collector/feature_card.py 참고)"
         required: false
         default: ""
       dry_run:
@@ -36,7 +44,20 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install boto3
+      - name: 기능 소개 미리보기 그림
+        if: inputs.action == 'card'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          FEATURE_CARD: ${{ inputs.card }}
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-color-emoji
+          python collector/feature_card.py
       - name: 게시
+        if: inputs.action != 'card'
         env:
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -45,5 +66,6 @@ jobs:
           ACTION: ${{ inputs.action || 'check' }}
           THREADS_TEXT: ${{ inputs.text }}
           THREADS_IMAGE: ${{ inputs.image }}
+          THREADS_LINK: ${{ inputs.link }}
           DRY: ${{ inputs.dry_run == 'true' && '--dry-run' || '' }}
         run: python collector/threads.py --action "$ACTION" $DRY

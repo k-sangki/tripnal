@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta name="viewport" content="width=device-width, maximum-scale=1, initial-scale=1.0" />
+
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-NK6K5KW');</script>
+<!-- End Google Tag Manager -->
+
+<title>waiting</title>
+<!-- DT:pc -->
+<link rel="stylesheet" type="text/css" href="https://english.visitkorea.or.kr/static/jquery/jquery-ui.css"/>
+<link rel="stylesheet" type="text/css" href="https://english.visitkorea.or.kr/static/component/css/jqueryui.css"/>
+<!-- vendor (라이브러리) -->
+<link rel="stylesheet" href="https://english.visitkorea.or.kr/static/front/vendor/swiper-bundle.min.css" />
+<!-- datepicker type1 -->
+<link rel="stylesheet" href="https://english.visitkorea.or.kr/static/front/vendor/lightpick.css" />
+<!-- datepicker type2 -->
+<link rel="stylesheet" href="https://english.visitkorea.or.kr/static/front/vendor/datepicker.min.css" />
+
+<link rel="stylesheet" href="https://english.visitkorea.or.kr/static/front/css/index.css?d=1722561180693" />
+
+<!-- pc용 -->
+<link rel="stylesheet" href="https://english.visitkorea.or.kr/static/front/css/pc.css?d=1722561180693" />
+<!-- CKEditor -->
+<link rel="stylesheet" href="https://english.visitkorea.or.kr/static/ckeditor/css/content-styles.css" />
+<link rel="stylesheet" href="https://english.visitkorea.or.kr/static/svc/css/vkmp-svc.css?d=1722561180693"/>
+<link rel="stylesheet" href="https://english.visitkorea.or.kr/static/svc/css/vkmp-svc-advance.css?d=1722561180693"/>
+<link rel="stylesheet" href="https://english.visitkorea.or.kr/static/svc/css/vkmp-svc-advance-planner.css?d=1722561180693"/>
+
+<script src="https://english.visitkorea.or.kr/static/svc/js/travelPlanner/travelPlanner.js?d=1722561180693"></script>
+<script type="text/javascript" src="https://platform-api.sharethis.com/js/sharethis.js#property=6490ebf293018600124e75b2&product=inline-share-buttons" async="async"></script>
+
+<!-- jquery 3.6.0 -->
+<script type="text/javascript" src="https://english.visitkorea.or.kr/static/jquery/jquery.min.js"></script>
+<script type="text/javascript" src="https://english.visitkorea.or.kr/static/jquery/jquery-ui.min.js"></script>
+<script type="text/javascript" src="https://english.visitkorea.or.kr/static/component/js/jquery.blockUI.js"></script>
+<script type="text/javascript" src="https://english.visitkorea.or.kr/static/component/js/jquery.numberformatter.js"></script>
+<script type="text/javascript" src="https://english.visitkorea.or.kr/static/front/vendor/prefixfree.min.js"></script>
+<script type="text/javascript" src="https://english.visitkorea.or.kr/static/front/vendor/holiday.js"></script>
+
+<!-- datepicker type1 -->
+<script src="https://english.visitkorea.or.kr/static/front/vendor/moment.min.js"></script>
+<script src="https://english.visitkorea.or.kr/static/front/vendor/lightpick.js?d=1722561180693"></script>
+
+<!-- datepicker type2 -->
+<script src="https://english.visitkorea.or.kr/static/front/vendor/datepicker.json"></script>
+
+<script src="https://english.visitkorea.or.kr/static/front/vendor/datepicker-full.min.js"></script>
+<script src="https://english.visitkorea.or.kr/static/front/vendor/datepicker-ko.js"></script>
+<script src="https://english.visitkorea.or.kr/static/front/vendor/swiper-bundle.min.js"></script>
+
+<!-- 드래그 앤 드롭 js -->
+<script src="https://english.visitkorea.or.kr/static/front/vendor/Sortable.min.js"></script>
+<script type="text/javascript" src="https://english.visitkorea.or.kr/static/component/js/component-config.js?d=1722561180693"></script>
+<script type="text/javascript" src="https://english.visitkorea.or.kr/static/component/js/component-old.js?d=1722561180693"></script>
+<script type="text/javascript" src="https://english.visitkorea.or.kr/static/component/js/component.js?d=1722561180693"></script>
+<script type="text/javascript" src="https://english.visitkorea.or.kr/static/svc/js/vkmp-svc.js?d=1722561180693"></script>
+<script type="text/javascript" src="https://english.visitkorea.or.kr/static/svc/js/vkmp-map.js?d=1722561180693"></script>
+<script type="text/javascript" src="https://english.visitkorea.or.kr/static/svc/js/vkmp-svc-advance.js?d=1722561180693"></script>
+<script type="text/javascript" src="https://english.visitkorea.or.kr/static/app/js/interface.js"></script>
+
+<!-- s: html include 사용을 위해 제이쿼리 사용 -->
+<script type="text/javascript">
+$(document).ready(function () {
+	$("#header").load("/publish/include/header.html");
+	$("#footer").load("/publish/include/footer.html");
+	$("#quieck").load("/publish/include/quieck.html");
+	$("#moFix").load("/publish/include/moFix.html");
+});
+</script>
+<!-- e: html include 사용을 위해 제이쿼리 사용 -->
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NK6K5KW"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<style>
+.access_notice{display: flex; align-items: center; justify-content: center; text-align: center; height: 100vh; word-break: keep-all;}
+.access_notice .mo{display: none;}
+.access_notice .title{display: block; font-size: 48px; font-weight: 800; margin-bottom: 60px;}
+.access_notice .title + img{width: 200px;}
+.access_notice .loding_wrap{margin-top: 66px;}
+.access_notice .loding_wrap .loding_bar{position: relative; margin: 0 auto; background-color: #F1F1F5; width: 400px; height: 12px; border-radius: 100px;}
+.access_notice .loding_wrap .loding_bar .real_time{position: absolute; left: 0; top: 0; min-width: 12px; height: 100%; background-color: #FF7062; border-radius: 100px;}
+.access_notice .loding_wrap .loding_bar .real_time::before{content: ''; position: absolute; top: -36px; right: -12px; display: inline-block; width: 36px; height: 36px; background: url(https://pub-4b8abe2b3c93443da5bfdff6dbd9ccb2.r2.dev/ic_airplane.png) 0 0 / 100% 100% no-repeat;}
+.access_notice .loding_wrap .loding_bar .real_time::after{content: ''; position: absolute; top: 50%; transform: translateY(-50%); right: 0; width: 12px; height: 12px; background: url(https://pub-4b8abe2b3c93443da5bfdff6dbd9ccb2.r2.dev/img_point.png) 0 0 / 100% 100% no-repeat;}
+.access_notice .loding_wrap .time{margin-top: 15px; color: #505050; font-size: 14px;}
+.access_notice .loding_wrap em{display: inline-block; margin: 0 3px 0 6px; color: #FF7062; font-style: normal;}
+.access_notice .txt_wrap{margin-top: 60px;}
+.access_notice .txt_wrap p:first-child{font-size: 20px; font-weight: 800;}
+.access_notice .txt_wrap p:last-child{font-size: 16px; color: #505050; margin-top: 16px;}
+	@media (max-width: 1200px)  {
+		.access_notice .mo{display: block;}
+		.access_notice .inr{padding: 0 6.25vw;}
+		.access_notice .title{font-size: 24px; margin-bottom: 30px;}
+		.access_notice .title + img{width: 100px;}
+		.access_notice .loding_wrap .loding_bar{width: 200px; height: 6px;}
+		.access_notice .loding_wrap .loding_bar .real_time{min-width: 6px;}
+		.access_notice .loding_wrap .loding_bar .real_time::before{width: 18px; height: 18px; top: -18px; right: -6px;}
+		.access_notice .loding_wrap .loding_bar .real_time::after{width: 6px; height: 6px;}
+		.access_notice .loding_wrap .time{font-size: 10px;}
+		.access_notice .loding_wrap em{margin: 0 2px 0 3px;}
+		.access_notice .txt_wrap{margin-top: 30px;}
+		.access_notice .txt_wrap p:first-child{font-size: 14px;}
+		.access_notice .txt_wrap p:last-child{font-size: 12px;}
+	}
+</style>
+<div class="access_notice">
+	<div class="inr">
+		<strong id="title" class="title"><br class="mo"></strong>
+		<img src="https://pub-4b8abe2b3c93443da5bfdff6dbd9ccb2.r2.dev/img_go.gif" alt="">
+                <div class="loding_wrap">
+                    <div class="loding_bar">
+                        <span class="real_time" style="width: 50%;"></span>
+					</div>
+					<div class="time">
+						<span id="waitTime1"></span>
+						<em><span id="waitTime2"></span></em>
+						<span id="waitTime3"></span>
+						<em><span id="waitTime4"></span></em>
+						<span id="waitTime5"></span>
+					</div>
+				</div>
+				<div class="txt_wrap">
+					<p id="inline-msg"></p>
+					<p id="patience-msg"></p>
+				</div>
+	</div>
+
+</div>
+<script>
+      var locale = location.hostname.split(".")[0];
+      var translations = {
+		"waitingrooms":{
+			"title_msg": "VISITKOREA is now loading...",
+			"waittime_60_less_1": "Expected wait time : ",
+			"waittime_60_less_2": "1",
+			"waittime_60_less_3": "minute(s)",
+			"waittime_60_greater_1": "Expected wait time : ",
+			"waittime_60_greater_2": "0",
+			"waittime_60_greater_3": "hour(s) ",
+			"waittime_60_greater_4": "1",
+			"waittime_60_greater_5": " minute(s)",
+			"inline-msg": "Due to a high volume of traffic, please expect a longer wait time.",
+			"patience-msg": "Thank you for your patience. \n The page you requested is on its way"
+		},
+		"english": {
+			"title_msg": "VISITKOREA is now loading...",
+			"waittime_60_less_1": "Expected wait time : ",
+			"waittime_60_less_2": "1",
+			"waittime_60_less_3": "minute(s)",
+			"waittime_60_greater_1": "Expected wait time : ",
+			"waittime_60_greater_2": "0",
+			"waittime_60_greater_3": "hour(s) ",
+			"waittime_60_greater_4": "1",
+			"waittime_60_greater_5": " minute(s)",
+			"inline-msg": "Due to a high volume of traffic, please expect a longer wait time.",
+			"patience-msg": "Thank you for your patience. \n The page you requested is on its way"
+		},
+		"chinese": {
+			"title_msg": "VISITKOREA 网站访问延迟通知",
+			"waittime_60_less_1": "预计等待时间：",
+			"waittime_60_less_2": "1",
+			"waittime_60_less_3": "分",
+			"waittime_60_greater_1": "预计等待时间：",
+			"waittime_60_greater_2": "0",
+			"waittime_60_greater_3": "小时 ",
+			"waittime_60_greater_4": "1",
+			"waittime_60_greater_5": " 分",
+			"inline-msg": "当前访问用户较多，请稍后",
+			"patience-msg": "请稍后 \n 马上为您提供精彩的韩国旅游资讯！"
+		},
+		"big5chinese": {
+			"title_msg": "VISITKOREA 網站連線延遲通知",
+			"waittime_60_less_1": "預計等候時間：",
+			"waittime_60_less_2": "1",
+			"waittime_60_less_3": "分鐘",
+			"waittime_60_greater_1": "預計等候時間：",
+			"waittime_60_greater_2": "0",
+			"waittime_60_greater_3": "時鐘 ",
+			"waittime_60_greater_4": "1",
+			"waittime_60_greater_5": " 分鐘",
+			"inline-msg": "目前網站連線用戶較多正在等候中",
+			"patience-msg": "請稍候 \n  很快就能為您提供豐富的韓國旅遊資訊"
+		},
+		"japanese": {
+			"title_msg": "VISITKOREA アクセス集中のお知らせ",
+			"waittime_60_less_1": "現在の待ち時間： ",
+			"waittime_60_less_2": "1",
+			"waittime_60_less_3": "分",
+			"waittime_60_greater_1": "現在の待ち時間： ",
+			"waittime_60_greater_2": "0",
+			"waittime_60_greater_3": "時",
+			"waittime_60_greater_4": "1",
+			"waittime_60_greater_5": "分",
+			"inline-msg": "ただいまアクセスが集中しております。",
+			"patience-msg": "順番にご案内しますのでこのままお待ちください。\n まもなく韓国観光に関する情報を提供いたします。"
+		}
+  };
+
+  var minutes = parseInt( 1 , 10);
+  var time1 = document.getElementById('waitTime1');
+  var time2 = document.getElementById('waitTime2');
+  var time3 = document.getElementById('waitTime3');
+  var time4 = document.getElementById('waitTime4');
+  var time5 = document.getElementById('waitTime5');
+
+  if ( minutes < 61) {
+    time1.innerText = translations[locale]["waittime_60_less_1"]
+    time2.innerText = translations[locale]["waittime_60_less_2"]
+    time3.innerText = translations[locale]["waittime_60_less_3"]
+  } else {
+    time1.innerText = translations[locale]["waittime_60_greater_1"]
+    time2.innerText = translations[locale]["waittime_60_greater_2"]
+    time3.innerText = translations[locale]["waittime_60_greater_3"]
+    time4.innerText = translations[locale]["waittime_60_greater_4"]
+    time5.innerText = translations[locale]["waittime_60_greater_5"]
+  }
+
+  for (const msg of ["inline-msg", "patience-msg"]) {
+	const el = document.getElementById(msg);
+	if (el == null) continue;
+	el.innerText = translations[locale][msg];
+  };
+  
+  var title_msg = document.getElementById('title');
+  
+  title_msg.innerText = translations[locale]["title_msg"];
+</script>
+<script src="https://english.visitkorea.or.kr/static/front/js/common.js"></script>
+<script src="https://english.visitkorea.or.kr/static/front/js/main.js"></script>
+<script src="https://english.visitkorea.or.kr/static/ckeditor/ckeditor.js"></script>
+<script src="https://english.visitkorea.or.kr/static/svc/js/editor/vkmp-ckeditor.js"></script>
+</body>
+</html>

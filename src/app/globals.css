@@ -3900,6 +3900,24 @@ button.cc-col.on {
 .guide-table th {
   background: var(--chip);
 }
+/* 칸이 4개 이상인 표는 휴대폰에서 마지막 칸이 잘리지 않게 글자와 여백을 줄인다 */
+@media (max-width: 520px) {
+  .guide-table:has(th:nth-child(4)) table {
+    font-size: 12px;
+    letter-spacing: -0.04em;
+  }
+  .guide-table:has(th:nth-child(4)) :is(th, td) {
+    padding: 6px 4px;
+  }
+}
+@media (max-width: 389px) {
+  .guide-table:has(th:nth-child(4)) table {
+    font-size: 11px;
+  }
+  .guide-table:has(th:nth-child(4)) :is(th, td) {
+    padding: 5px 3px;
+  }
+}
 .guide-tip {
   background: var(--chip);
   border-radius: 10px;

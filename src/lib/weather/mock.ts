@@ -23,6 +23,7 @@ export function mockRaw(lat: number, lon: number, now: Date = new Date(), elevat
   const visibility: number[] = [];
   const uvIndex: number[] = [];
   const cape: number[] = [];
+  const dewPoint: number[] = [];
   const waveHeight: number[] = [];
   const windWaveHeight: number[] = [];
   const seaLevel: number[] = [];
@@ -55,6 +56,7 @@ export function mockRaw(lat: number, lon: number, now: Date = new Date(), elevat
       const sunUp = hr >= 7 && hr <= 17;
       uvIndex.push(sunUp ? Math.round(Math.max(0, (6 - cloud / 25) * Math.sin(((hr - 6) / 12) * Math.PI)) * 10) / 10 : 0);
       cape.push(Math.round(rainy && hr > 11 && hr < 19 ? rnd(i + 23) * 1500 : rnd(i + 23) * 150));
+      dewPoint.push(Math.round((t - (rainy ? 1 : 1 + rnd(d + 47) * 9)) * 10) / 10);
       waveHeight.push(Math.round((0.3 + wind * 0.18 + rnd(i + 29) * 0.3) * 10) / 10);
       windWaveHeight.push(Math.round((wind * 0.12 + rnd(i + 31) * 0.2) * 10) / 10);
       // 반일주조: 약 12시간 25분 주기
@@ -84,6 +86,7 @@ export function mockRaw(lat: number, lon: number, now: Date = new Date(), elevat
       visibility,
       uvIndex,
       cape,
+      dewPoint,
       waveHeight,
       windWaveHeight,
       seaLevel,

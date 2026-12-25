@@ -25,6 +25,8 @@ export interface HourlySeries {
   uvIndex?: (number | null)[];
   /** 대기 불안정도(J/kg). 낙뢰 가능성 판단에 쓴다 */
   cape?: (number | null)[];
+  /** 이슬점 °C. 아침 이슬·서리를 가늠하는 데 쓴다 (캠핑) */
+  dewPoint?: (number | null)[];
   /** 바다: 유의파고·풍랑(풍파) 높이 m, 해수면 높이(조석 포함) m */
   waveHeight?: (number | null)[];
   windWaveHeight?: (number | null)[];
@@ -103,6 +105,8 @@ export interface Slot {
   visibility: number | null;
   uv: number | null;
   cape: number | null;
+  /** 칸 시작 시각 이슬점 °C (예전 자료에는 없다) */
+  dew?: number | null;
   /** 칸 중 최대 파고·풍랑 m */
   wave: number | null;
   windWave: number | null;

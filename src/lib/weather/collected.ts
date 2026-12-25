@@ -321,6 +321,7 @@ export function blendCollected(models: ModelHourly[], keys: string[], lat: numbe
     visibility: vis.map((x) => (x == null ? null : Math.round(x))),
     uvIndex: keys.map((k, i) => round1(uvIndex(k, lat, lon, cloud[i], off))),
     cape: cape.map((c) => (c == null ? null : Math.round(c))),
+    dewPoint: dew.map(round1),
   };
 }
 

@@ -5,7 +5,7 @@ sys.path.insert(0, "collector")
 from climate import asos_hours, num, HR_DAYS
 
 KEY = os.environ["KHOA_API_KEY"]
-STNS = [98, 95, 119, 203]
+STNS = [int(s) for s in os.environ.get("STNS", "98,95,119,203").split(",")]
 Y0, Y1 = 2016, 2025
 
 def feels(t, v):
@@ -59,4 +59,4 @@ for stn in STNS:
     res["fog"] = {m: round(100 * a / b) for m, (a, b) in sorted(fg.items())}
     res["frostSrc"] = "ts" if any(morn[k]["ts"] for k in list(morn)[:50]) else "ta"
     out[stn] = res
-json.dump(out, open("scratch/golf-climate.json", "w"), ensure_ascii=False, indent=1)
+json.dump(out, open(os.environ.get("OUT", "scratch/golf-climate.json"), "w"), ensure_ascii=False, indent=1)

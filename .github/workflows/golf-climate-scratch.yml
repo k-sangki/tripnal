@@ -3,7 +3,7 @@ name: golf-climate-scratch
 on:
   push:
     branches: [claude/project-thread-k688jn]
-    paths: [.github/workflows/golf-climate-scratch.yml, scratch/golf_climate.py]
+    paths: [.github/workflows/golf-climate-scratch.yml]
 permissions:
   contents: write
 jobs:

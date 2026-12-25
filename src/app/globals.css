@@ -5026,7 +5026,7 @@ button.cc-col.on {
   border-radius: 12px;
   font-size: 14px;
 }
-.golf-regions small {
+.golf-filter .tf-chips small {
   font-size: 12px;
   font-weight: 500;
   opacity: 0.7;

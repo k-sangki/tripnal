@@ -1,4 +1,5 @@
-import { headline, hm, parseTee, roundReport, type RoundReport } from "@/lib/teeTime";
+import { campHeadline, campReport, nightLabel, parseNight, type CampReport } from "@/lib/campNight";
+import { headline, hm, parseTee, roundReport, type HalfWeather, type RoundReport } from "@/lib/teeTime";
 import { ImageResponse } from "next/og";
 import { getLeisure } from "@/lib/leisure";
 import { clampPeriod, inPeriod, periodLabel } from "@/lib/period";
@@ -25,6 +26,7 @@ import { dayVerdict, pickVerdictDate, signalWindow, stripEmoji, verdictDay, verd
  * lang=en|ja|zh 를 붙이면 영어·일본어·중국어 그림 (영어는 바람 km/h)
  * 국내 한국어 그림은 "가도 될까?" 판정 그림: vd=YYYY-MM-DD 가 있으면 그날, 없으면 기간 안의 다가오는 토요일.
  * 골프장 티타임 링크는 tee=YYYY-MM-DDTHH:mm: 티오프 시각과 전반·후반 날씨 그림.
+ * 캠핑장 1박 링크는 night=YYYY-MM-DD: 자는 날과 설치·밤·철수 날씨 그림.
  * 판정 아래에 예측 가능성과 7일 신호등 한 줄을 같이 그린다. 해외·외국어 그림은 날짜별 날씨 칸 그대로.
  */
 
@@ -151,12 +153,16 @@ export async function GET(request: Request) {
   // 골프장 티타임 링크(?tee=): 티오프 시각과 전반·후반 날씨 그림
   const tee = l === "ko" && slugPlace?.leisure === "golf" ? parseTee(sp.get("tee"), today) : null;
   let round: { report: RoundReport; issued: string } | undefined;
+  // 캠핑장 1박 링크(?night=)
+  const night = l === "ko" && slugPlace?.leisure === "camping" ? parseNight(sp.get("night"), today) : null;
+  let camp: { report: CampReport; issued: string } | undefined;
 
   let days: DayForecast[] = [];
   let verdict: { day: DayForecast; row: DayForecast[]; issued: string } | undefined;
   if (Number.isFinite(lat) && Number.isFinite(lon) && (dest || isInKorea(lat, lon))) {
     try {
       const f = await getForecast(lat, lon, slugPlace?.elevation ?? dest?.elevation, undefined, offset);
+      if (night) camp = { report: campReport(f.days, night, lat, lon), issued: issuedLabel(f.generatedAt) };
       if (tee) round = { report: roundReport(f.days, tee), issued: issuedLabel(f.generatedAt) };
       days = f.days.filter((d) => inPeriod(d.date, period)).slice(0, MAX_COLS);
       if (l === "ko" && !dest) {
@@ -194,6 +200,7 @@ export async function GET(request: Request) {
   const narrow = days.length > 5;
 
   if (round) return roundImage(round.report, round.issued, name);
+  if (camp) return campImage(camp.report, camp.issued, name);
   if (verdict) return verdictImage(verdict.day, verdict.row, verdict.issued, name, leisure.id, leisure.label, leisure.group);
 
   // 혜택이 주인공(크게), 날씨는 아래 작은 띠 (SK 12/8: "혜택을 크게 날씨는 비교적 작게")
@@ -308,18 +315,42 @@ function predictText(p: number): { text: string; bg: string; fg: string } {
 const md = (date: string) => `${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`;
 
 /** 골프장 티타임 그림: 티오프·종료 예상 시각, 한 줄, 전반·후반 날씨 */
-async function roundImage(r: RoundReport, issued: string, name: string) {
+const roundImage = (r: RoundReport, issued: string, name: string) =>
+  tripImage({
+    name,
+    issued,
+    when: `${md(r.tee.date)}(${weekdayKo(r.tee.date)}) ${hm(r.tee.min)} 티오프`,
+    line: headline(r),
+    end: `${hm(r.finish)}쯤 종료 예상`,
+    parts: [
+      { label: "전반", time: `${hm(r.plan.front.from)}~${hm(r.plan.front.to)}`, w: r.front },
+      { label: "후반", time: `${hm(r.plan.back.from)}~${hm(r.plan.back.to)}`, w: r.back },
+    ],
+  });
+
+/** 캠핑장 1박 그림: 자는 날, 한 줄, 설치·밤·철수 날씨 */
+const campImage = (r: CampReport, issued: string, name: string) =>
+  tripImage({
+    name,
+    issued,
+    when: nightLabel(r.night).replace("→", "~"),
+    line: campHeadline(r),
+    end: "캠핑 날씨",
+    parts: [
+      { label: "설치", time: "15~18시", w: r.setup },
+      { label: "밤", time: "18~9시", w: r.dark },
+      { label: "철수", time: "9~12시", w: r.packup },
+    ],
+  });
+
+/** 머리(이름·날짜·한 줄) 아래에 시간대별 날씨 칸 2~3개 */
+async function tripImage({ name, issued, when, line, end, parts }: { name: string; issued: string; when: string; line: string; end: string; parts: { label: string; time: string; w: HalfWeather | null }[] }) {
   const family = "Noto Sans KR";
-  const when = `${md(r.tee.date)}(${weekdayKo(r.tee.date)}) ${hm(r.tee.min)} 티오프`;
-  const line = headline(r);
-  const end = `${hm(r.finish)}쯤 종료 예상`;
+  const narrow = parts.length > 2;
   const range = (a: number | null, b: number | null) => (a == null || b == null ? "-" : a === b ? `${a}°` : `${a}~${b}°`);
-  const halves = [
-    { label: "전반", span: r.plan.front, w: r.front },
-    { label: "후반", span: r.plan.back, w: r.back },
-  ].map(({ label, span, w }) => ({
+  const halves = parts.map(({ label, time, w }) => ({
     label,
-    time: `${hm(span.from)}~${hm(span.to)}`,
+    time,
     icon: w ? (ICONS[codeIcon(w.code, w.isDay).replace("\uFE0F", "")] ?? ICONS["☁"]) : null,
     temp: w ? range(w.tMin, w.tMax) : "예보 없음",
     feels: w ? `체감 ${range(w.feelsMin, w.feelsMax)}` : "",
@@ -339,19 +370,19 @@ async function roundImage(r: RoundReport, issued: string, name: string) {
       </div>
       <div style={{ flex: 1, display: "flex", padding: "24px 36px" }}>
         {halves.map((h) => (
-          <div key={h.label} style={{ flex: 1, display: "flex", alignItems: "center", background: "#f5f7f8", borderRadius: 26, margin: "0 12px", padding: "0 30px" }}>
+          <div key={h.label} style={{ flex: 1, display: "flex", alignItems: "center", background: "#f5f7f8", borderRadius: 26, margin: narrow ? "0 8px" : "0 12px", padding: narrow ? "0 18px" : "0 30px" }}>
             {h.icon && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={h.icon} width={120} height={120} alt="" />
+              <img src={h.icon} width={narrow ? 84 : 120} height={narrow ? 84 : 120} alt="" />
             )}
-            <div style={{ display: "flex", flexDirection: "column", marginLeft: 26 }}>
+            <div style={{ display: "flex", flexDirection: "column", marginLeft: narrow ? 16 : 26 }}>
               <div style={{ display: "flex", alignItems: "baseline" }}>
                 <span style={{ fontSize: 34, fontWeight: 700 }}>{h.label}</span>
                 <span style={{ fontSize: 24, color: "#6b7684", marginLeft: 12 }}>{h.time}</span>
               </div>
-              <div style={{ display: "flex", fontSize: 46, fontWeight: 700 }}>{h.temp}</div>
-              <div style={{ display: "flex", fontSize: 28, color: "#4e5968" }}>{h.feels}</div>
-              <div style={{ display: "flex", fontSize: 28, fontWeight: 700, color: "#4e5968", marginTop: 4 }}>
+              <div style={{ display: "flex", fontSize: narrow ? 38 : 46, fontWeight: 700 }}>{h.temp}</div>
+              <div style={{ display: "flex", fontSize: narrow ? 25 : 28, color: "#4e5968" }}>{h.feels}</div>
+              <div style={{ display: "flex", flexDirection: narrow ? "column" : "row", fontSize: narrow ? 25 : 28, fontWeight: 700, color: "#4e5968", marginTop: 4 }}>
                 <span style={{ color: h.wet ? BLUE : "#4e5968", marginRight: 18 }}>{h.rain}</span>
                 <span>{h.gust}</span>
               </div>

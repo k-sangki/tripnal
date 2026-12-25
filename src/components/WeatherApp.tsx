@@ -36,6 +36,10 @@ import { ROUND_CAPS, RoundView } from "./golf/RoundView";
 import { TeePicker } from "./golf/TeePicker";
 import { addRound } from "@/lib/rounds";
 import { parseTee } from "@/lib/teeTime";
+import { parseNight } from "@/lib/campNight";
+import { addStay } from "@/lib/stays";
+import { NightPicker } from "./camp/NightPicker";
+import { NIGHT_CAPS, NightView } from "./camp/NightView";
 import { trackEvent } from "@/lib/track";
 import { FavButton } from "./FavButton";
 import { MyPlaces } from "./MyPlaces";
@@ -84,6 +88,8 @@ interface Props {
   lockLeisure?: boolean;
   /** 골프장 페이지의 티타임(?tee=YYYY-MM-DDTHH:mm). 맞는 값이면 라운드 화면이 먼저 나오고 16일 예보는 접힌다 (SK 2026-12-25) */
   initialTee?: string | null;
+  /** 캠핑장 페이지의 자는 날(?night=YYYY-MM-DD). 맞는 값이면 1박 화면이 먼저 나온다 (SK 2026-12-25) */
+  initialNight?: string | null;
 }
 
 /** 외국어 화면에서 고를 수 있는 활동 (화면 글자가 번역된 것만) */
@@ -117,7 +123,7 @@ const MID_HOUSE: Record<string, TopAdHouse> = {
   en: { href: "/en/deals", title: "🎁 Korea travel deals", sub: "Discounts & free events", more: "See →" },
 };
 
-export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, answerLine, overseasOffset, ads = true, defaultForecast, tabMode = false, lockLeisure = false, initialTee }: Props) {
+export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, answerLine, overseasOffset, ads = true, defaultForecast, tabMode = false, lockLeisure = false, initialTee, initialNight }: Props) {
   const router = useRouter();
   const { locale, units, setUnits } = useLocale();
   const t = useT();
@@ -153,8 +159,12 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   // 티타임은 주소가 정한다 (router로 바꾸므로 뒤로 가기도 그대로 된다)
   const golfSlug = initialPlace?.slug && initialLeisure === "golf" && !foreign ? initialPlace.slug : null;
   const tee = useMemo(() => (golfSlug ? parseTee(initialTee, today) : null), [golfSlug, initialTee, today]);
-  const teeMode = tee != null && forecast != null;
-  const [teeOpen, setTeeOpen] = useState(false);
+  // 캠핑장 1박 화면도 같다
+  const campSlug = initialPlace?.slug && initialLeisure === "camping" && !foreign ? initialPlace.slug : null;
+  const night = useMemo(() => (campSlug ? parseNight(initialNight, today) : null), [campSlug, initialNight, today]);
+  /** 라운드·1박 화면이 먼저 나오고 16일 예보는 접는다 */
+  const tripMode = (tee != null || night != null) && forecast != null;
+  const [tripOpen, setTripOpen] = useState(false);
   // 16일 너머 "더 먼 날짜(평년)" 모드 (메인만, SK 2026-12-07): 켜면 날짜 고르기·간격은 꺼지고 16일 예보 대신 평년값
   const [far, setFar] = useState<FarRange | null>(null);
   const farPlace = useMemo(() => (initialPlace?.slug || overseas ? null : farCity(place?.lat, place?.lon)), [initialPlace?.slug, overseas, place?.lat, place?.lon]);
@@ -200,6 +210,14 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
     if (keep) addRound({ slug: golfSlug, name: initialPlace.name, tee: t }, today);
     trackEvent("tee_open", { from: "place" });
     router.push(`/weather/${golfSlug}?tee=${t}`);
+  }
+
+  /** 1박 화면으로. 직접 넣은 날짜는 캠핑홈 "내 캠핑"에 저장한다 */
+  function openNight(n: string, keep: boolean) {
+    if (!campSlug || !initialPlace) return;
+    if (keep) addStay({ slug: campSlug, name: initialPlace.name, night: n }, today);
+    trackEvent("night_open", { from: "place" });
+    router.push(`/weather/${campSlug}?night=${n}`);
   }
 
   /** 장소 변경. 장소 페이지에서 다른 곳을 고르면 홈으로 이동한다. */
@@ -309,8 +327,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
 
   // 주소창·저장소 동기화 (공유 링크가 같은 화면을 보여주도록)
   useEffect(() => {
-    // 티타임 화면은 주소가 ?tee= 하나다
-    if (!place || place === serverDefault || tee) return;
+    // 티타임·1박 화면은 주소가 ?tee=·?night= 하나다
+    if (!place || place === serverDefault || tee || night) return;
     const q = new URLSearchParams();
     if (!place.slug) {
       q.set("lat", place.lat.toFixed(4));
@@ -324,7 +342,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
     if (verdictDate && /^\d{4}-\d{2}-\d{2}$/.test(verdictDate) && verdictDate >= today) q.set("vd", verdictDate);
     window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q}${window.location.hash}`);
     if (!place.slug) store()?.setItem(storeKey(locale), JSON.stringify({ place, leisure: leisureId }));
-  }, [place, serverDefault, leisureId, interval, period, verdictDate, today, locale, tee]);
+  }, [place, serverDefault, leisureId, interval, period, verdictDate, today, locale, tee, night]);
 
   const days = useMemo(() => (forecast ? forecast.days.filter((d) => inPeriod(d.date, period)) : []), [forecast, period]);
   const nbKind = nearbyKind(leisureId);
@@ -339,7 +357,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   useCaptureOwner();
 
   return (
-    <div className={`layout${teeMode ? ` tee-mode${teeOpen ? " open" : ""}` : ""}`}>
+    <div className={`layout${tripMode ? ` tee-mode${tripOpen ? " open" : ""}` : ""}`}>
       {/* 모바일은 검색 → 지도 → 현재 위치 → 설정 → 예보 → 활동 순서, PC는 왼쪽(검색·지도·설정)과 오른쪽(위치·예보) 2단 */}
       <div className="a-side">
         {!simple && (
@@ -403,10 +421,16 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               <IntervalPicker value={interval} onChange={setIntervalChoice} />
             </>
           )}
-          {golfSlug && !teeMode && (
+          {golfSlug && !tripMode && (
             <div className="tee-entry">
               <b>⛳ 티타임이 정해졌나요?</b>
               <TeePicker today={today} initialDate={period.from} onSubmit={(t) => openTee(t, true)} />
+            </div>
+          )}
+          {campSlug && !tripMode && (
+            <div className="tee-entry">
+              <b>🏕️ 캠핑 날짜가 정해졌나요?</b>
+              <NightPicker today={today} initial={parseNight(period.from, today) ?? today} onSubmit={(n) => openNight(n, true)} />
             </div>
           )}
           {locale === "en" && (
@@ -420,8 +444,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
           )}
         </div>
         {/* 모바일: 날짜 선택 카드와 예보 사이 낮은 배너 (높이 100px 고정, 비면 아래 띠가 보여 흔들림 없음. SK 2026-12-17) */}
-        {ads && !teeMode && <TopAd className="ad-mid" slot={AD_SLOTS.mid} fixed={{ width: 320, height: 100 }} house={MID_HOUSE[locale]} />}
-        {ads && !teeMode && (
+        {ads && !tripMode && <TopAd className="ad-mid" slot={AD_SLOTS.mid} fixed={{ width: 320, height: 100 }} house={MID_HOUSE[locale]} />}
+        {ads && !tripMode && (
           <div className="o-ad pc-only">
             <AdSlot slot={AD_SLOTS.side} />
           </div>
@@ -430,7 +454,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
 
       <main className="a-main">
         <div className="o-hero">
-          {teeMode && (
+          {tripMode && tee && (
             <RoundView
               name={initialPlace!.name}
               slug={golfSlug!}
@@ -441,7 +465,17 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               onCapture={() => setCapturing(true)}
             />
           )}
-          {!simple && !overseas && !teeMode && (locale !== "ko" ? <DealsBanner locale={locale} /> : <HubPromoBanner />)}
+          {tripMode && night && (
+            <NightView
+              place={{ slug: campSlug!, name: initialPlace!.name, lat: initialPlace!.lat, lon: initialPlace!.lon }}
+              days={forecast.days}
+              night={night}
+              today={today}
+              onNight={openNight}
+              onCapture={() => setCapturing(true)}
+            />
+          )}
+          {!simple && !overseas && !tripMode && (locale !== "ko" ? <DealsBanner locale={locale} /> : <HubPromoBanner />)}
           {!simple && !foreign && !initialPlace?.slug && (
             <MyPlaces
               today={today}
@@ -464,7 +498,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               )}
             </div>
           )}
-          {!teeMode && (
+          {!tripMode && (
             <section className="hero">
               <div className="hero-top">
                 <span>
@@ -509,10 +543,10 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
           )}
         </div>
 
-        {teeMode && (
-          <button type="button" className="card hub-fold-btn tee-fold no-capture" aria-expanded={teeOpen} onClick={() => setTeeOpen((o) => !o)}>
+        {tripMode && (
+          <button type="button" className="card hub-fold-btn tee-fold no-capture" aria-expanded={tripOpen} onClick={() => setTripOpen((o) => !o)}>
             <span>{initialPlace!.name} 16일 예보</span>
-            <span aria-hidden>{teeOpen ? "▴" : "▾"}</span>
+            <span aria-hidden>{tripOpen ? "▴" : "▾"}</span>
           </button>
         )}
 
@@ -676,7 +710,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
           special={{ label: farOn ? FAR_CHIP[locale] : t("16일 예보 표"), target: getTarget }}
           fileName={fileName}
           shareUrl={shareUrl}
-          first={teeMode ? ROUND_CAPS : undefined}
+          first={tripMode ? (night ? NIGHT_CAPS : ROUND_CAPS) : undefined}
           onClose={() => setCapturing(false)}
         />
       )}

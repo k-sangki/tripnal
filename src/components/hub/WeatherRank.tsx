@@ -27,7 +27,7 @@ export function ChipRow<T extends string | number | null>({ label, chips, value,
   );
 }
 
-const temp = (a: number | null, b: number | null) => (a == null || b == null ? "" : a === b ? `${Math.round(a)}°` : `${Math.round(a)}~${Math.round(b)}°`);
+const range = (a: number | null, b: number | null) => (a == null || b == null ? "" : a === b ? `${Math.round(a)}°` : `${Math.round(a)}~${Math.round(b)}°`);
 
 /** 날씨가 나은 순 목록: 5곳을 먼저 보여 주고 더 보기로 20곳까지. items는 이미 순서대로 */
 export function WeatherRank({
@@ -40,6 +40,9 @@ export function WeatherRank({
   base = "/weather",
   all = "전국",
   inRegion = (x, r) => x.region.startsWith(r),
+  href = (x) => `${base}/${x.slug}`,
+  temp = (x) => range(x.day.tMin, x.day.tMax),
+  tags,
   children,
 }: {
   title: string;
@@ -54,6 +57,11 @@ export function WeatherRank({
   /** 지역을 안 고른 칩 이름 */
   all?: string;
   inRegion?: (x: RankItem, region: string) => boolean;
+  href?: (x: RankItem) => string;
+  /** 하늘 그림 옆 기온 글 */
+  temp?: (x: RankItem) => string;
+  /** 지역 옆에 붙는 짧은 표시 ("✨ 별") */
+  tags?: (x: RankItem) => string[];
   /** 제목 아래 날짜·시간대 칩 */
   children?: ReactNode;
 }) {
@@ -74,15 +82,18 @@ export function WeatherRank({
         <ol>
           {shown.map((x, i) => (
             <li key={x.slug}>
-              <Link href={`${base}/${x.slug}`} onClick={() => trackEvent("rank_click", { kind })}>
+              <Link href={href(x)} prefetch={false} onClick={() => trackEvent("rank_click", { kind })}>
                 <span className="n">{i + 1}</span>
                 <span className="who">
                   <b>{x.name}</b>
                   <small>{x.region}</small>
+                  {tags?.(x).map((t) => (
+                    <i key={t}>{t}</i>
+                  ))}
                 </span>
                 <span className="wx">
                   <b>
-                    {codeIcon(rankSky(x.day), !night)} {temp(x.day.tMin, x.day.tMax)}
+                    {codeIcon(rankSky(x.day), !night)} {temp(x)}
                   </b>
                   <small>
                     {x.day.gust == null ? "" : `돌풍 ${Math.round(x.day.gust)} · `}

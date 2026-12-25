@@ -5275,6 +5275,17 @@ button.cc-col.on {
 .hub-rank .wx b {
   font-size: 13.5px;
 }
+.hub-rank .who i {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--chip);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 600;
+}
 /* 다섯 줄 자리를 미리 잡아 순위가 와도 아래가 밀리지 않게 */
 .hub-rank-empty {
   display: grid;
@@ -5631,6 +5642,76 @@ button.cc-col.on {
 .rd-share .talk {
   background: #fee500;
   color: #191600;
+}
+/* 캠핑장 1박 화면 (?night=) */
+.tee-row.night-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.nv-plan {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13.5px;
+  text-align: center;
+}
+.nv-plan tr > :first-child {
+  width: 15%;
+  color: #6b7684;
+  font-weight: 500;
+  text-align: left;
+}
+.nv-plan thead th {
+  padding-bottom: 6px;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.nv-plan th small {
+  display: block;
+  color: #6b7684;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+.nv-plan tbody > tr > * {
+  padding: 5px 0;
+}
+.nv-plan tbody td {
+  font-weight: 700;
+}
+.nv-plan .cold {
+  color: #1d6fd6;
+}
+.nv-plan .hot {
+  color: #d63c3c;
+}
+.nv-chart {
+  display: block;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.nv-key {
+  margin: 2px 0 0;
+  color: #6b7684;
+  font-size: 12px;
+  text-align: center;
+}
+.nv-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.nv-tiles > div {
+  padding: 13px;
+  border-radius: 14px;
+  background: #f5f7f8;
+  color: #4e5968;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.nv-tiles b {
+  display: block;
+  margin: 2px 0 3px;
+  color: var(--ink);
+  font-size: 17px;
 }
 .tee-fold {
   order: 4;

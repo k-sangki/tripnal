@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { loadKakaoShare, sendKakao } from "@/lib/kakaoShare";
+import { useMemo, useState } from "react";
 import { addRound, removeRound, sameRound, type Round } from "@/lib/rounds";
 import { dayAway, headline, hm, packing, roundReport, teeParam, type HalfWeather, type Tee } from "@/lib/teeTime";
 import { shortDate } from "@/lib/time";
-import { trackEvent, trackShare } from "@/lib/track";
-import { withUtm } from "@/lib/utm";
+import { trackEvent } from "@/lib/track";
 import { codeIcon, windDir } from "@/lib/weather/codes";
 import type { DayForecast } from "@/lib/weather/types";
+import { PackCard } from "../PackCard";
+import { ShareCard, useToast } from "../ShareCard";
 import { TeePicker } from "./TeePicker";
 import { useRounds } from "./useRounds";
 
@@ -77,44 +77,7 @@ export function RoundView({
   const me: Round = { slug, name, tee: teeParam(tee) };
   const saved = rounds.some((x) => sameRound(x, me));
   const [editing, setEditing] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const [kakao, setKakao] = useState<Awaited<ReturnType<typeof loadKakaoShare>> | null>(null);
-
-  // 카톡 공유 도구는 미리 받아 둔다 (누른 뒤에 받으면 카톡이 안 열리는 폰이 있다)
-  useEffect(() => {
-    let off = false;
-    loadKakaoShare()
-      .then((k) => !off && setKakao(k))
-      .catch(() => {});
-    return () => {
-      off = true;
-    };
-  }, []);
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2000);
-    return () => clearTimeout(t);
-  }, [toast]);
-
-  const url = () => `${window.location.origin}/weather/${slug}?tee=${teeParam(tee)}`;
-  const copy = async () => {
-    trackShare("link", "tee");
-    try {
-      await navigator.clipboard.writeText(url());
-      setToast("링크가 복사되었습니다");
-    } catch {
-      setToast("복사하지 못했어요. 주소창의 주소를 복사해 주세요");
-    }
-  };
-  const talk = () => {
-    if (!kakao) return;
-    trackShare("kakao", "tee");
-    try {
-      sendKakao(kakao, withUtm(url(), "kakao"));
-    } catch {
-      setToast("카카오톡을 열지 못했어요");
-    }
-  };
+  const [toast, setToast] = useToast();
 
   // 시간 막대: 티오프 정시부터 끝난 뒤 정시까지, 곧 해가 지면 일몰까지
   const { front, back } = r.plan;
@@ -205,45 +168,9 @@ export function RoundView({
         </div>
       </section>
 
-      {items.length > 0 && (
-        <section className="card" data-cap={ROUND_CAPS[2]}>
-          <h2 className="card-title">챙길 것</h2>
-          <ul className="rd-pack">
-            {items.map((x) => (
-              <li key={x.title}>
-                <span aria-hidden>{x.icon}</span>
-                <div>
-                  <b>{x.title}</b>
-                  <br />
-                  {x.why}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="card no-capture">
-        <h2 className="card-title">동반자에게 보내기</h2>
-        <div className="rd-share">
-          {kakao && (
-            <button type="button" className="talk" onClick={talk}>
-              카카오톡
-            </button>
-          )}
-          <button type="button" onClick={copy}>
-            링크 복사
-          </button>
-          <button type="button" onClick={onCapture}>
-            📸 캡처
-          </button>
-        </div>
-      </section>
-      {toast && (
-        <div className="toast" role="status">
-          {toast}
-        </div>
-      )}
+      <PackCard items={items} cap={ROUND_CAPS[2]} />
+      <ShareCard title="동반자에게 보내기" path={`/weather/${slug}?tee=${teeParam(tee)}`} kind="tee" onCapture={onCapture} />
+      {toast}
     </>
   );
 }

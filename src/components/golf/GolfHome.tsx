@@ -107,7 +107,7 @@ export function GolfHome({ regions, serverToday }: { regions: GolfRegionRow[]; s
               night={part === 2}
             >
               <div className="hub-chip-line">
-                <ChipRow label="날짜" chips={days.map((d) => ({ id: d, label: dayChip(d) }))} value={date} onChange={setDate} />
+                <ChipRow label="날짜" chips={days.map((d) => ({ id: d, label: dayChip(d, today) }))} value={date} onChange={setDate} />
                 <ChipRow label="시간대" chips={PARTS} value={part} onChange={setPart} />
               </div>
             </WeatherRank>

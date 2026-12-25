@@ -5,7 +5,7 @@ import { getLeisure, type LeisureId } from "@/lib/leisure";
 import { PLACES } from "@/lib/places";
 
 /**
- * 상단 등산·캠핑 탭 페이지 (SK 2026-12-17): 메인과 같은 예보 화면을 그 활동 기준으로 보여 주고,
+ * 상단 캠핑 탭 페이지 (SK 2026-12-17, 등산은 2026-12-25부터 HikingHome): 메인과 같은 예보 화면을 그 활동 기준으로 보여 주고,
  * 아래에 그 활동 장소 목록만 둔다 (예전엔 /weather#hiking·#camping 으로 같은 페이지의 스크롤만 바뀌었음).
  */
 export function TabPlacesPage({ leisure, title }: { leisure: LeisureId; title: string }) {

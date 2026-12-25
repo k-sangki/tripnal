@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { FAV_EVENT, favKey, loadFavs, nextWeekendDay, type FavPlace } from "@/lib/favorites";
 import { fetchForecast } from "@/lib/forecastClient";
-import { getLeisure } from "@/lib/leisure";
+import { getLeisure, type LeisureId } from "@/lib/leisure";
 import { weekdayKo } from "@/lib/time";
 import { trackEvent } from "@/lib/track";
 import { dayVerdict, verdictDay, type VerdictLevel } from "@/lib/verdict";
@@ -13,19 +13,19 @@ const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
 
 /**
  * 홈 맨 위 "내 장소" 띠. 담아 둔 곳마다 다가오는 토요일(주말이면 오늘) 판정을 색 점으로 보여 준다.
- * 담은 곳이 없으면 아무것도 그리지 않는다.
+ * 담은 곳이 없으면 아무것도 그리지 않는다. only를 주면 그 활동으로 담은 곳만 보인다 (등산홈).
  */
-export function MyPlaces({ today, onPick }: { today: string; onPick: (p: FavPlace) => void }) {
+export function MyPlaces({ today, onPick, only }: { today: string; onPick: (p: FavPlace) => void; only?: LeisureId }) {
   const [favs, setFavs] = useState<FavPlace[]>([]);
   const [levels, setLevels] = useState<Record<string, VerdictLevel | "none">>({});
   const date = nextWeekendDay(today);
 
   useEffect(() => {
-    const sync = () => setFavs(loadFavs());
+    const sync = () => setFavs(loadFavs().filter((p) => !only || p.act === only));
     sync();
     window.addEventListener(FAV_EVENT, sync);
     return () => window.removeEventListener(FAV_EVENT, sync);
-  }, []);
+  }, [only]);
 
   // 장소마다 예보를 받아 그날 판정만 남긴다 (예보는 엣지에 캐시돼 있다)
   useEffect(() => {

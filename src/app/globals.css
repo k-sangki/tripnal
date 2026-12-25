@@ -937,6 +937,15 @@ a[data-nocrawl] {
 .ad-top-house b {
   font-size: 18px;
 }
+.ad-top-house .ov-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ad-top-house > span:last-child {
+  flex: none;
+}
 .ad-slot.ad-top {
   position: absolute;
   inset: 0;
@@ -5009,17 +5018,21 @@ button.cc-col.on {
   color: var(--pine);
 }
 .golf-filter .tf-chips.golf-regions {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  margin: 0 -20px;
-  padding: 0 20px 2px;
-  scrollbar-width: none;
-}
-.golf-filter .tf-chips.golf-regions::-webkit-scrollbar {
-  display: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
 }
 .golf-filter .tf-chips.golf-regions button {
-  flex: none;
+  padding: 10px 4px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.golf-regions small {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+.ov-card[hidden] {
+  display: none;
 }
 .golf-weather-head {
   display: flex;

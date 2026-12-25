@@ -30,29 +30,34 @@ export function localeIndexed(lang: string): boolean {
  * 구글에서만 뺄 페이지(네이버·빙·다음은 그대로 색인, 화면도 그대로). 2026-12-06.
  * 10/28 이후 구글이 사이트 전체를 낮게 평가해 새로 크롤한 페이지가 하나도 색인되지 않았다(직접 쓴 가이드 포함).
  * 구글에는 "개편이 끝난" 페이지만 보여준다: 장소는 산행 길잡이(MOUNTAIN_GUIDE) 등 개편을 마친 곳,
- * 해외 도시는 직접 쓴 해설(OVERSEAS_GUIDE)이 있는 곳. 나머지 장소·골프 지역 목록·해외 도시는 구글에서만 뺀다.
+ * 해외 도시는 직접 쓴 해설(OVERSEAS_GUIDE)이 있는 곳. 나머지 장소·해외 도시는 구글에서만 뺀다.
+ * 골프장과 시·도별 골프장 목록은 2026-12-25 SK 결정으로 다시 구글에 보여준다(GOOGLE_GOLF_INDEXED).
  * <meta name="googlebot" content="noindex, follow">. 매일 개편이 끝난 곳은 자동으로 다시 구글에 들어간다.
  */
 export const GOOGLE_ONLY_NOINDEX = { index: true, follow: true, googleBot: { index: false, follow: true } } as const;
 
-/**
- * 향후 운영자 승인 후 구글 선별 색인에 편입할 비-산악 장소(골프장·해변·낚시터 등).
- * 별도 승인 전까지는 비워 두어 현재 색인 대상 집합을 그대로 유지한다.
- */
+/** 구글에 따로 넣는 장소 slug (승인된 것만). 골프장은 GOOGLE_GOLF_INDEXED로 한꺼번에 넣는다. */
 export const GOOGLE_GRADUATED_EXTRA: ReadonlySet<string> = new Set();
 
-export type GraduationReason = "mountain-guide" | "approved-extra" | null;
+/**
+ * 골프장(/weather/{골프장})과 시·도별 골프장 목록(/golf/{region})을 구글에 보여준다.
+ * 2026-12-06부터 구글에서만 뺐다가 2026-12-25 SK 결정으로 다시 넣었다. 다시 빼려면 false.
+ */
+export const GOOGLE_GOLF_INDEXED = true;
 
-/** 장소가 구글 선별 색인 기준을 충족하는 사유 */
-export function googleGraduationReason(slug: string): GraduationReason {
+export type GraduationReason = "mountain-guide" | "golf" | "approved-extra" | null;
+
+/** 구글에 보여줄 장소인가, 그 사유. leisure는 장소의 활동(골프장 판별) */
+export function googleGraduationReason(slug: string, leisure?: string): GraduationReason {
   if (slug in MOUNTAIN_GUIDE) return "mountain-guide";
+  if (GOOGLE_GOLF_INDEXED && leisure === "golf") return "golf";
   if (GOOGLE_GRADUATED_EXTRA.has(slug)) return "approved-extra";
   return null;
 }
 
-/** 개편을 마쳐 구글에 보여줄 장소. 새 개편 틀(골프장·낚시터·해변 등)은 승인 후 GOOGLE_GRADUATED_EXTRA에 추가한다. */
-export function googleGraduated(slug: string): boolean {
-  return googleGraduationReason(slug) != null;
+/** 구글에 보여줄 장소: 산행 길잡이로 개편을 마친 산과 골프장. 페이지 robots와 사이트맵이 같이 쓴다. */
+export function googleGraduated(slug: string, leisure?: string): boolean {
+  return googleGraduationReason(slug, leisure) != null;
 }
 
 /** 구글에 보여줄 해외 도시: 직접 쓴 날씨 해설(OVERSEAS_GUIDE)이 있는 곳. 페이지 robots와 사이트맵이 같이 쓴다. */
@@ -60,12 +65,9 @@ export function overseasGoogleIndexed(slug: string): boolean {
   return Boolean(getOverseasGuide(slug));
 }
 
-/** 구글에 보여줄 골프장 시·도 목록(/golf/{region}). 2026-12-06부터 없음. 개편을 마친 시·도는 여기에 더한다. */
-const GOOGLE_GOLF_REGIONS: ReadonlySet<string> = new Set();
-
-/** 페이지 robots와 사이트맵이 같이 쓴다. */
-export function golfRegionGoogleIndexed(region: string): boolean {
-  return GOOGLE_GOLF_REGIONS.has(region);
+/** 구글에 보여줄 골프장 시·도 목록(/golf/{region}). 골프장과 함께 켜고 끈다. */
+export function golfRegionGoogleIndexed(): boolean {
+  return GOOGLE_GOLF_INDEXED;
 }
 
 /**

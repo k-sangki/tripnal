@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/golf/[region]">):
     description,
     keywords: [`${r.name} 골프장 날씨`, `${r.short} 골프장 날씨`, `${r.short} CC 날씨`, "골프장 날씨", "라운딩 날씨"],
     alternates: { canonical: url },
-    ...(golfRegionGoogleIndexed(r.slug) ? {} : { robots: GOOGLE_ONLY_NOINDEX }),
+    ...(golfRegionGoogleIndexed() ? {} : { robots: GOOGLE_ONLY_NOINDEX }),
     openGraph: { siteName: "트립날씨", locale: "ko_KR", title, description, url },
   };
 }

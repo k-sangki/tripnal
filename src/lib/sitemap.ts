@@ -52,7 +52,7 @@ export function sitemapPages(): SitemapPage[] {
     all("/weekend"),
     all("/tide"),
     all("/golf"),
-    ...activeGolfRegions().map((r) => ({ path: `/golf/${r.slug}`, google: golfRegionGoogleIndexed(r.slug) })),
+    ...activeGolfRegions().map((r) => ({ path: `/golf/${r.slug}`, google: golfRegionGoogleIndexed() })),
     ...SEASON_PAGES.map((p) => all(p.href)),
     ...Array.from({ length: 12 }, (_, i) => all(`/overseas/month/${i + 1}`)),
     all("/guide"),
@@ -60,7 +60,7 @@ export function sitemapPages(): SitemapPage[] {
     ...["/about", "/privacy", "/contact"].map((path) => all(path)),
     ...PLACES.map((p) => ({
       path: `/weather/${p.slug}`,
-      google: googleGraduated(p.slug),
+      google: googleGraduated(p.slug, p.leisure),
       langs: translated.includes(p.slug) ? languages(`/weather/${p.slug}`) : undefined,
     })),
     ...DESTINATIONS.map((d) => ({ path: `/overseas/${d.slug}`, google: overseasGoogleIndexed(d.slug) })),

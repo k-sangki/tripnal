@@ -30,7 +30,7 @@ API = "https://graph.threads.net/v1.0"
 SITE = "https://tripnalc.com"
 KST = dt.timezone(dt.timedelta(hours=9))
 USERNAME = "tripnalc.kr"
-DAILY_LIMIT = 1
+DAILY_LIMIT = 2  # 아침·저녁 (SK 12/25)
 TOKEN_ENV = "THREADS_ACCESS_TOKEN"
 TOKEN_KEY = "private/threads/kr/token.json"
 STATE_KEY = "private/threads/kr/state.json"

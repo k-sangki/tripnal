@@ -97,6 +97,9 @@ export function flightHours(d: Pick<Destination, "lat" | "lon">): number {
   return Math.max(1, Math.round(h * 2) / 2);
 }
 
+/** 4.5 → "4시간 반" */
+export const hoursText = (h: number) => (Number.isInteger(h) ? `${h}시간` : `${Math.floor(h)}시간 반`);
+
 export function plugText(c: Country): string {
   const types = c.plugs.split("·");
   const fit = types.filter((t) => KOREAN_FIT.has(t)).length;
@@ -114,6 +117,6 @@ export function travelFacts(d: Destination, now: Date = new Date()): TravelFacts
     timeDiff: diff === 0 ? "한국과 시차 없음" : `한국보다 ${hours} ${diff < 0 ? "느림" : "빠름"}`,
     currency: c?.currency,
     plug: c ? plugText(c) : undefined,
-    flight: `인천에서 비행 약 ${Number.isInteger(h) ? `${h}시간` : `${Math.floor(h)}시간 반`}`,
+    flight: `인천에서 비행 약 ${hoursText(h)}`,
   };
 }

@@ -1,7 +1,8 @@
 import climateKr from "@/data/climate-kr.json";
 import climate from "@/data/climate.json";
 import type { Locale } from "@/lib/i18n";
-import { clothesFor, type MonthNormal } from "@/lib/climate";
+import type { MonthNormal } from "@/lib/climate";
+import { clothesFor } from "@/lib/clothes";
 import { distanceKm, getPlace, type Place } from "@/lib/places";
 
 /**

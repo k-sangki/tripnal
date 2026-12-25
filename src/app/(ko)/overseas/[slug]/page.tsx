@@ -1,18 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { ForecastButton, TravelPrepCard } from "@/components/CityClimate";
 import { CityIssues, CityMonths } from "@/components/CityMonths";
+import { TripView } from "@/components/overseas/TripView";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { CLIMATE_SOURCE, climateSummary, getIntro, getNormals, goodMonths, localMonth, monthGuide, monthRanges, travelPrep } from "@/lib/climate";
-import { travelFacts } from "@/lib/countryInfo";
-import { seasons, wetDry } from "@/lib/season";
+import { flightHours, hoursText, travelFacts } from "@/lib/countryInfo";
+import { seasons, seoulHiOn, wetDry } from "@/lib/season";
 import { DESTINATIONS, destinationOffset, getDestination, type Destination } from "@/lib/overseas";
 import { getOverseasGuide } from "@/data/overseas-guide";
 import { GOOGLE_ONLY_NOINDEX, overseasGoogleIndexed } from "@/lib/indexing";
+import { lastDay } from "@/lib/period";
 import { topic } from "@/lib/seo";
+import { kstDate, kstNoon } from "@/lib/time";
+import { nightsText, parseTrip, tripDays, tripLabel, tripNormal, tripQuery, type TripDates } from "@/lib/trip";
+import { sunTimes } from "@/lib/weather/aggregate";
 
 /** 요청마다 그린다 (현지 달이 바뀌므로). 16일 예보는 브라우저에서 따로 받아 페이지가 기다리지 않는다 */
 export const dynamic = "force-dynamic";
@@ -34,11 +40,19 @@ function description(d: Destination) {
   return `${now}${d.name}(${d.country}) 여행하기 좋은 달은 ${good}.${season} 1~12월 평년 기온·강수량과 달별 옷차림·준비물·주의할 점, 실시간 날씨까지 한 번에 보고 해외여행 일정을 계획하세요.`;
 }
 
-export async function generateMetadata({ params }: PageProps<"/overseas/[slug]">): Promise<Metadata> {
+/** 여행 날짜 링크(?from=&to=)면 그 날짜. 검색용 제목·설명·canonical은 도시 페이지 그대로 둔다 */
+function tripOf(sp: Record<string, string | string[] | undefined>) {
+  return typeof sp.from === "string" && typeof sp.to === "string" ? parseTrip(sp.from, sp.to, kstDate()) : null;
+}
+
+export async function generateMetadata({ params, searchParams }: PageProps<"/overseas/[slug]">): Promise<Metadata> {
   const d = getDestination((await params).slug);
   if (!d) return {};
   const url = `/overseas/${d.slug}`;
-  const image = `/api/og?slug=${d.slug}`;
+  const trip = tripOf(await searchParams);
+  // 여행 마지막 날까지 예보가 있을 때만 그 날짜로 미리보기를 그린다
+  const image = `/api/og?slug=${d.slug}${trip && trip.to <= lastDay(kstDate()) ? tripQuery(trip).replace("?", "&") : ""}`;
+  const shareTitle = trip ? `${d.name} ${tripLabel(trip)} ${nightsText(trip)} 날씨` : title(d);
   return {
     title: title(d),
     description: description(d),
@@ -51,12 +65,12 @@ export async function generateMetadata({ params }: PageProps<"/overseas/[slug]">
     ]),
     alternates: { canonical: url },
     ...(overseasGoogleIndexed(d.slug) ? {} : { robots: GOOGLE_ONLY_NOINDEX }),
-    openGraph: { siteName: "트립날씨", locale: "ko_KR", title: title(d), description: description(d), url, images: [{ url: image, width: 1200, height: 630 }] },
+    openGraph: { siteName: "트립날씨", locale: "ko_KR", title: shareTitle, description: description(d), url, images: [{ url: image, width: 1200, height: 630 }] },
     twitter: { card: "summary_large_image", title: title(d), description: description(d), images: [image] },
   };
 }
 
-export default async function CityPage({ params }: PageProps<"/overseas/[slug]">) {
+export default async function CityPage({ params, searchParams }: PageProps<"/overseas/[slug]">) {
   const d = getDestination((await params).slug);
   if (!d) notFound();
   const normals = getNormals(d.slug);
@@ -86,11 +100,9 @@ export default async function CityPage({ params }: PageProps<"/overseas/[slug]">
     ],
   };
 
-  return (
-    <div className="shell">
-      <SiteHeader overseasBanner={false} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-
+  const trip = tripOf(await searchParams);
+  const guidePart = (
+    <>
       <section className="hero city-hero">
         <div className="hero-top">
           <Link href="/overseas" className="city-back">
@@ -175,8 +187,42 @@ export default async function CityPage({ params }: PageProps<"/overseas/[slug]">
           </p>
         </section>
       )}
+    </>
+  );
+
+  return (
+    <div className="shell">
+      <SiteHeader overseasBanner={false} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {trip ? <CityTrip d={d} trip={trip}>{guidePart}</CityTrip> : guidePart}
       <SiteFooter />
     </div>
+  );
+}
+
+/** 여행 날짜 화면. 도시 안내(children)는 아래에 접어 둔다 */
+function CityTrip({ d, trip, children }: { d: Destination; trip: TripDates; children: ReactNode }) {
+  const f = travelFacts(d, kstNoon(trip.from));
+  const normals = getNormals(d.slug);
+  return (
+    <TripView
+      key={tripQuery(trip)}
+      place={{ slug: d.slug, name: d.name, country: d.country, lat: d.lat, lon: d.lon, flight: `약 ${hoursText(flightHours(d))}`, timeDiff: f.timeDiff, plug: f.plug }}
+      trip={trip}
+      normal={
+        normals
+          ? tripNormal(
+              normals.map((m) => [m.hi, m.lo, m.rainDays]),
+              trip,
+            )
+          : null
+      }
+      seoulNormal={seoulHiOn(tripDays(trip))}
+      sunset={sunTimes(trip.from, d.lat, d.lon, destinationOffset(d, kstNoon(trip.from))).sunset}
+      serverToday={kstDate()}
+    >
+      {children}
+    </TripView>
   );
 }
 

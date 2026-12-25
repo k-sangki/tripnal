@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { clothesFor, climateSummary, getNormals, goodMonths, localMonth, monthGuide, monthRanges, travelPrep } from "@/lib/climate";
+import { climateSummary, getNormals, goodMonths, localMonth, monthGuide, monthRanges, travelPrep } from "@/lib/climate";
+import { clothesFor } from "@/lib/clothes";
 import { weatherIssues } from "@/lib/climateIssues";
 import { DESTINATIONS, getDestination } from "@/lib/overseas";
 import type { Forecast } from "@/lib/weather/types";

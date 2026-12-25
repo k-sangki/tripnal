@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useHubTab } from "./useHubTab";
 
+export type HubTabId = "home" | "golf" | "hiking" | "tide" | "camping" | "overseas";
+
 interface HubTab {
-  id: "home" | "golf" | "hiking" | "tide" | "camping" | "overseas";
+  id: HubTabId;
   href: string;
   emoji: string;
   label: string;
@@ -15,7 +17,7 @@ interface HubTab {
 
 /**
  * 한국어 페이지 최상단 단일 탭 메뉴 (메인 · 골프 · 등산 · 물때·낚시 · 캠핑 · 해외여행).
- * 골프·등산·물때·캠핑 탭은 메인과 같은 예보 화면을 그 활동 기준으로 보여 준다 (SK 2026-12-17, 등산·캠핑은 독립 페이지).
+ * 물때·캠핑 탭은 메인과 같은 예보 화면을 그 활동 기준으로 보여 준다 (SK 2026-12-17). 골프 탭은 골프홈 (SK 2026-12-25).
  */
 const TABS: HubTab[] = [
   { id: "home", href: "/", emoji: "🏠", label: "메인" },
@@ -26,7 +28,7 @@ const TABS: HubTab[] = [
   { id: "overseas", href: "/overseas", emoji: "✈️", label: "해외여행", shortLabel: "해외" },
 ];
 
-export function activeTabId(pathname: string, hash = ""): HubTab["id"] {
+export function activeTabId(pathname: string, hash = ""): HubTabId {
   if (pathname === "/golf" || pathname.startsWith("/golf/")) return "golf";
   if (pathname === "/tide" || pathname.startsWith("/tide/")) return "tide";
   if (pathname === "/overseas" || pathname.startsWith("/overseas/")) return "overseas";
@@ -39,9 +41,10 @@ export function activeTabId(pathname: string, hash = ""): HubTab["id"] {
   return "home";
 }
 
-export function TopHubNav() {
+/** tab: 주소로 알 수 없는 페이지(/weather/{골프장})가 속한 탭 */
+export function TopHubNav({ tab }: { tab?: HubTabId }) {
   const pathname = usePathname() ?? "/";
-  const { activeId, onTabClick } = useHubTab("ko", pathname, activeTabId);
+  const { activeId, onTabClick } = useHubTab<HubTabId>("ko", pathname, tab ? () => tab : activeTabId);
 
   return (
     <nav className="site-bar-tabs" aria-label="주요 메뉴">

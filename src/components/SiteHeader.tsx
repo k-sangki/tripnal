@@ -7,7 +7,7 @@ import { TopAd, type TopAdHouse } from "./TopAd";
 import { AdSlot } from "./AdSlot";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { NewsTicker } from "./NewsTicker";
-import { TopHubNav } from "./TopHubNav";
+import { TopHubNav, type HubTabId } from "./TopHubNav";
 import { HubPromoBanner } from "./HubPromoBanner";
 
 const OV_FONT = `https://fonts.googleapis.com/css2?family=Black+Han+Sans&text=${encodeURIComponent("해외날씨·여행지")}&display=swap`;
@@ -44,12 +44,15 @@ export function SiteHeader({
   news = false,
   topAd = false,
   house,
+  tab,
 }: {
   overseasBanner?: boolean;
   news?: boolean;
   topAd?: boolean;
   /** 광고가 비었을 때 대신 보일 띠 (기본: 이번 주말 날씨 좋은 곳) */
   house?: TopAdHouse;
+  /** 주소만으로 알 수 없을 때 켜 둘 상단 탭 (골프장 페이지 → 골프) */
+  tab?: HubTabId;
 }) {
   return (
     <>
@@ -60,7 +63,7 @@ export function SiteHeader({
             <Logo dark />
             <span className="slogan">{SLOGAN_C}</span>
           </Link>
-          <TopHubNav />
+          <TopHubNav tab={tab} />
         </div>
       </header>
       {overseasBanner && <HubPromoBanner />}

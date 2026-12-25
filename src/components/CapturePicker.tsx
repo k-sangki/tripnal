@@ -165,17 +165,23 @@ export function CapturePicker({
   special,
   fileName,
   shareUrl,
+  first,
   onClose,
 }: {
   special?: CapSpecial;
   fileName?: string;
   shareUrl?: string;
+  /** 처음 열 때 골라 둘 카드 이름 (없으면 전용 틀이나 지금 보이는 카드) */
+  first?: string[];
   onClose: () => void;
 }) {
   const t = useT();
   const { locale } = useLocale();
   const [items] = useState<Item[]>(() => scanCapItems());
-  const [picked, setPicked] = useState<string[]>(() => (special ? [SPECIAL] : visibleIds(items)));
+  const [picked, setPicked] = useState<string[]>(() => {
+    const want = first ? items.filter((x) => first.includes(x.label)).map((x) => x.id) : [];
+    return want.length ? want : special ? [SPECIAL] : visibleIds(items);
+  });
   const hostRef = useRef<HTMLDivElement>(null);
   const tplRef = useRef<HTMLDivElement>(null);
 

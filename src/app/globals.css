@@ -5155,3 +5155,491 @@ button.cc-col.on {
   color: var(--muted);
   font-size: 12px;
 }
+
+/* ---------- 탭 홈(골프홈) 공용: 검색·칩·날씨 순위·접힌 예보 (SK 2026-12-25) ---------- */
+.hub-search {
+  margin-top: 12px;
+}
+.hub-gap {
+  margin-top: 12px;
+}
+.hub-top {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.hub-top > div {
+  min-width: 0;
+}
+.hub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.hub-head .card-title {
+  margin: 0;
+}
+.hub-head button {
+  padding: 4px 0 4px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f6b52;
+}
+.hub-h1 {
+  margin: 24px 0 0;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.hub-chip-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+}
+.hub-chips {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.hub-chips button {
+  flex: none;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--chip);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.hub-chips button.on {
+  background: var(--pine);
+  color: #fff;
+}
+/* 시·도 칩은 한 줄에서 옆으로 민다 */
+.hub-rank > .hub-chips {
+  overflow-x: auto;
+  margin: 0 -20px 4px;
+  padding: 0 20px 4px;
+  scrollbar-width: none;
+}
+.hub-rank > .hub-chips::-webkit-scrollbar {
+  display: none;
+}
+.hub-rank ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hub-rank li a {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 60px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.hub-rank .n {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f6b52;
+}
+.hub-rank .who b,
+.hub-rank .wx b {
+  display: block;
+  font-size: 15px;
+}
+.hub-rank .who b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hub-rank small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.hub-rank .wx {
+  text-align: right;
+  white-space: nowrap;
+}
+.hub-rank .wx b {
+  font-size: 13.5px;
+}
+/* 다섯 줄 자리를 미리 잡아 순위가 와도 아래가 밀리지 않게 */
+.hub-rank-empty {
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+  margin: 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.hub-more {
+  display: block;
+  width: 100%;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.hub-fold {
+  margin-top: 12px;
+}
+.hub-fold-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+}
+.hub-fold > .layout,
+.hub-fold > .skeleton {
+  margin-top: 12px;
+}
+.golf-period-pick {
+  margin: 0 0 14px;
+}
+@media (min-width: 1024px) {
+  .hub-top {
+    grid-template-columns: 360px minmax(0, 1fr);
+    grid-template-areas: "a b" "c b";
+    grid-template-rows: auto 1fr;
+    column-gap: 24px;
+    align-items: start;
+  }
+  .hub-a {
+    grid-area: a;
+  }
+  .hub-b {
+    grid-area: b;
+  }
+  .hub-c {
+    grid-area: c;
+  }
+}
+
+/* ---------- 티타임 고르기·내 라운드 ---------- */
+.tee-entry {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.tee-entry > b {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 15px;
+}
+.tee-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto;
+  gap: 8px;
+}
+.tee-row input::-webkit-calendar-picker-indicator {
+  margin: 0;
+}
+.tee-row select,
+.tee-row input,
+.round-add > input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0 10px;
+  border: 1px solid #d9dfe3;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  /* 16px보다 작으면 아이폰이 누를 때 화면을 키운다 */
+  font-size: 16px;
+  font-weight: 700;
+}
+.tee-row input {
+  appearance: none;
+  -webkit-appearance: none;
+}
+.tee-row button {
+  height: 46px;
+  padding: 0 15px;
+  border-radius: 12px;
+  background: var(--pine);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+.tee-row button:disabled {
+  opacity: 0.4;
+}
+.round-add {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.round-add ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.round-add li button {
+  width: 100%;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 15px;
+}
+.round-add small {
+  color: var(--muted);
+}
+.round-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.round-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #eafaf3;
+}
+.round-list .when {
+  flex: none;
+  min-width: 54px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--pine);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+.round-list .who {
+  flex: 1;
+  min-width: 0;
+}
+.round-list .who b {
+  display: block;
+  font-size: 15.5px;
+}
+.round-list .who small {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.round-empty {
+  width: 100%;
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: #eafaf3;
+  color: var(--pine);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+/* ---------- 티타임 화면 (골프장 페이지 ?tee=) ---------- */
+.rd-hero {
+  padding: 18px 20px 20px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0f3d36, #17574b);
+  color: #fff;
+}
+.rd-hero p {
+  margin: 0;
+}
+.rd-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.rd-hero h1 {
+  margin: 8px 0 2px;
+  font-size: 25px;
+  letter-spacing: -0.03em;
+}
+.rd-hero .rd-tee {
+  font-size: 18px;
+  font-weight: 700;
+  color: #7ff0bd;
+}
+.rd-hero .rd-do {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.rd-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rd-pills > * {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.rd-pills .on {
+  background: #3fd89b;
+  color: #0b3a31;
+}
+.rd-edit {
+  margin-top: 12px;
+}
+.rd-edit .tee-row button {
+  background: #3fd89b;
+  color: #0b3a31;
+}
+.o-hero > .card {
+  margin-top: 12px;
+}
+.rd-bar {
+  position: relative;
+  height: 30px;
+  margin: 30px 0 28px;
+  border-radius: 9px;
+}
+.rd-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0f6b52;
+  color: #fff;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 30px;
+  text-align: center;
+  white-space: nowrap;
+}
+.rd-bar i.front {
+  background: #159a70;
+}
+.rd-bar u,
+.rd-bar s {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 11.5px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.rd-bar u {
+  top: -19px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.rd-bar s {
+  bottom: -21px;
+  color: #c2410c;
+  font-weight: 700;
+}
+.rd-halves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.rd-half {
+  padding: 12px;
+  border-radius: 14px;
+  background: #f5f7f8;
+}
+.rd-half > b {
+  font-size: 15px;
+}
+.rd-half > small {
+  display: block;
+  margin: 1px 0 8px;
+  color: #6b7684;
+  font-size: 12.5px;
+}
+.rd-ico {
+  float: right;
+  font-size: 26px;
+  line-height: 1;
+}
+.rd-half dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 8px;
+  margin: 0;
+  font-size: 13.5px;
+}
+.rd-half dt {
+  color: #6b7684;
+}
+.rd-half dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+.rd-half dd.cold {
+  color: #1d6fd6;
+}
+.rd-half dd.hot {
+  color: #d63c3c;
+}
+.rd-pack {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rd-pack li {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.rd-pack li > span {
+  font-size: 19px;
+}
+.rd-share {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+.rd-share button {
+  padding: 12px 4px;
+  border-radius: 12px;
+  background: #f0f3f5;
+  font-size: 14px;
+  font-weight: 700;
+}
+.rd-share .talk {
+  background: #fee500;
+  color: #191600;
+}
+.tee-fold {
+  order: 4;
+}
+@media (max-width: 1023px) {
+  /* 휴대폰에서는 라운드 화면이 먼저, 지도·날짜·예보표는 펼쳤을 때만 */
+  .layout.tee-mode:not(.open) > .a-side > :is(.o-map, .o-controls),
+  .layout.tee-mode:not(.open) > .a-main > .o-fc {
+    display: none;
+  }
+  .layout.tee-mode > .a-side > .o-map {
+    order: 4;
+  }
+  .layout.tee-mode > .a-side > .o-controls {
+    order: 5;
+  }
+}
+@media (min-width: 1024px) {
+  .tee-fold {
+    display: none;
+  }
+}

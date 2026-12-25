@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { nearbyCandidates, nearbyKind, rankNearby, weatherPenalty } from "./nearbyBest";
+import { nearbyCandidates, nearbyKind, rankNearby } from "./nearbyBest";
+import { weatherPenalty } from "./weatherPenalty";
 import { getPlace } from "./places";
 import type { VerdictDay } from "./verdict";
 

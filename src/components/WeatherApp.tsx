@@ -34,7 +34,7 @@ import { NearbyBestCard } from "./NearbyBestCard";
 import { nearbyKind } from "@/lib/nearbyBest";
 import { FavButton } from "./FavButton";
 import { MyPlaces } from "./MyPlaces";
-import { WelcomePopup } from "./WelcomePopup";
+import { markPicked, WelcomePopup } from "./WelcomePopup";
 import { Flag, withFlags } from "./Flag";
 
 export interface AppPlace {
@@ -339,7 +339,10 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
                 setLeisureId(id);
                 choose(p, id);
               }}
-              onLocate={() => locate(false)}
+              onLocate={() => {
+                markPicked();
+                locate(false);
+              }}
               locating={locating}
             />
           </div>
@@ -354,14 +357,25 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               <KakaoMap
                 lat={place.lat}
                 lon={place.lon}
-                onPick={async (lat, lon) => choose({ name: t("지도에서 고른 위치"), lat, lon, address: await lookupAddress(lat, lon) })}
+                onPick={async (lat, lon) => {
+                  markPicked();
+                  choose({ name: t("지도에서 고른 위치"), lat, lon, address: await lookupAddress(lat, lon) });
+                }}
               />
             )}
           </div>
         )}
         <div className="o-controls card" id="period-pick">
           <div className={farOn ? "is-off" : undefined} inert={farOn}>
-            <PeriodPicker value={period} today={today} onChange={setPeriod} />
+            <PeriodPicker
+              value={period}
+              today={today}
+              onChange={(p) => {
+                setPeriod(p);
+                // 시작일만 누른 상태(하루)에서는 끝나는 날을 마저 고르게 둔다
+                if (p.from !== p.to) markPicked();
+              }}
+            />
           </div>
           {farPlace && (
             <div className="far">
@@ -401,6 +415,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
             <MyPlaces
               today={today}
               onPick={(p) => {
+                markPicked();
                 if (!lockLeisure) setLeisureId(getLeisure(p.act).id);
                 choose({ name: p.name, lat: p.lat, lon: p.lon, address: p.address, elevation: p.elevation });
               }}

@@ -90,7 +90,7 @@ export function HikingHome({ mountains, regions, title, serverToday }: { mountai
   }, [state, mountains, date]);
 
   const [region, setRegion] = useState<string | null>(null);
-  /** 켜면 지역·날씨 칩이 100대 명산 안에서만 고른다 */
+  /** 켜면 100대 명산을 모두 펼치고, 지역·날씨 칩은 그 안에서 거른다 */
   const [only100, setOnly100] = useState(false);
   const [filters, setFilters] = useState<GolfWeatherFilter[]>([]);
   const toggle = (f: GolfWeatherFilter) => setFilters((xs) => (xs.includes(f) ? xs.filter((x) => x !== f) : [...xs, f]));
@@ -105,9 +105,10 @@ export function HikingHome({ mountains, regions, title, serverToday }: { mountai
     }
     return out;
   }, [state, filters, mountains, days]);
-  const keep = (m: HikingRow) => (!only100 || !!m.top100) && (!matches || !!matches[m.slug]);
+  const fits = (m: HikingRow) => !matches || !!matches[m.slug];
+  const keep = (m: HikingRow) => (!only100 || !!m.top100) && fits(m);
   const total = mountains.filter(keep).length;
-  const show = (m: HikingRow) => region != null && inRegion(m, region) && keep(m);
+  const show = (m: HikingRow) => (region ? inRegion(m, region) : only100) && keep(m);
   const empty = region ? !mountains.some(show) : !total;
 
   return (
@@ -171,7 +172,7 @@ export function HikingHome({ mountains, regions, title, serverToday }: { mountai
           <div className="tf-row">
             <div className="tf-chips">
               <button type="button" className={only100 ? "on" : undefined} aria-pressed={only100} title="산림청 선정 100대 명산" onClick={() => setOnly100((x) => !x)}>
-                100대 명산
+                100대 명산 <small>{mountains.filter((m) => m.top100 && fits(m)).length}</small>
               </button>
             </div>
           </div>
@@ -201,8 +202,8 @@ export function HikingHome({ mountains, regions, title, serverToday }: { mountai
             </p>
           )}
         </section>
-        {/* 지역을 고르면 그 지역 산만 펼친다. 나머지 링크도 문서에는 남긴다 */}
-        <section id="mountains" className="card hub-gap" hidden={!region || empty}>
+        {/* 100대 명산이나 지역을 골라야 펼친다. 나머지 링크도 문서에는 남긴다 */}
+        <section id="mountains" className="card hub-gap" hidden={(!region && !only100) || empty}>
           <HikingCards list={mountains} show={show} note={matches ? (s) => (matches[s] ? `✓ ${matches[s]}` : undefined) : undefined} />
         </section>
         {matches && empty && (

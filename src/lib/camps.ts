@@ -1,4 +1,5 @@
 import CAMP_IDS from "@/data/camp-ids.json";
+import { matchScore } from "@/lib/fuzzy";
 
 /**
  * 고캠핑 공개 자료(한국관광공사)로 넓힌 전국 캠핑장 목록 (SK 2026-12-25).
@@ -35,7 +36,58 @@ export const FLAG = {
   winter: 1 << 11,
   public: 1 << 12,
   power: 1 << 13,
+  /** 봄에 쉰다고 적힌 곳. 여름·가을·겨울은 이어지는 세 비트 */
+  closedSpring: 1 << 14,
 } as const;
+
+const has = (c: CampRow, bits: number) => ((c.flags ?? 0) & bits) !== 0;
+
+/** 그날이 든 계절에 쉰다고 적힌 곳이면 그 계절 이름, 아니면 null */
+export function closedSeason(c: CampRow, date: string): string | null {
+  const season = Math.floor(((Number(date.slice(5, 7)) + 9) % 12) / 3);
+  return has(c, FLAG.closedSpring << season) ? ["봄", "여름", "가을", "겨울"][season] : null;
+}
+
+/** 캠핑장 목록의 지역 칩 */
+export const CAMP_AREAS: { name: string; sido: string[] }[] = [
+  { name: "경기", sido: ["경기"] },
+  { name: "서울·인천", sido: ["서울", "인천"] },
+  { name: "강원", sido: ["강원"] },
+  { name: "충북", sido: ["충북"] },
+  { name: "충남·대전", sido: ["충남", "대전", "세종"] },
+  { name: "전북", sido: ["전북"] },
+  { name: "전남·광주", sido: ["전남", "광주"] },
+  { name: "경북·대구", sido: ["경북", "대구"] },
+  { name: "경남·부산", sido: ["경남", "부산", "울산"] },
+  { name: "제주", sido: ["제주"] },
+];
+export const inCampArea = (c: { region: string }, area: string) => !!CAMP_AREAS.find((a) => a.name === area)?.sido.includes(c.region.split(" ")[0]);
+/** "경기 가평군" → "가평군", "세종" → "세종" */
+export const cityOf = (c: { region: string }) => c.region.split(" ").slice(1).join(" ") || c.region;
+
+export type CampSpot = "sea" | "valley" | "water" | "forest";
+export const CAMP_SPOTS: { id: CampSpot; label: string; word: string }[] = [
+  { id: "sea", label: "🌊 바다·섬", word: "바다" },
+  { id: "valley", label: "💦 계곡", word: "계곡" },
+  { id: "water", label: "🏞️ 강·호수", word: "강·호수" },
+  { id: "forest", label: "🌲 산·숲", word: "숲" },
+];
+export type CampTrait = "auto" | "stay" | "pet" | "winter" | "public";
+export const CAMP_TRAITS: { id: CampTrait; label: string; bits: number }[] = [
+  { id: "auto", label: "🚗 오토캠핑", bits: FLAG.auto },
+  { id: "stay", label: "🏕️ 글램핑·카라반", bits: FLAG.glamp | FLAG.caravan },
+  { id: "pet", label: "🐶 반려견", bits: FLAG.pet },
+  { id: "winter", label: "❄️ 겨울 운영", bits: FLAG.winter },
+  { id: "public", label: "🏛️ 국·공립", bits: FLAG.public },
+];
+export const campMatches = (c: CampRow, spot: CampSpot | null, traits: CampTrait[]) =>
+  (!spot || has(c, FLAG[spot])) && traits.every((t) => has(c, CAMP_TRAITS.find((x) => x.id === t)!.bits));
+
+/** 목록 둘째 줄: "가평군 · 계곡·숲 · 반려견" */
+export function campLine(c: CampRow): string {
+  const spots = CAMP_SPOTS.filter((s) => has(c, FLAG[s.id])).map((s) => s.word);
+  return [cityOf(c), spots.slice(0, 2).join("·"), has(c, FLAG.pet) && (has(c, FLAG.smallPet) ? "소형견" : "반려견")].filter(Boolean).join(" · ");
+}
 
 /** /api/camps 응답: [고캠핑 번호, 이름, 지역, 위도, 경도, 표시 비트] */
 export type CampTuple = [number, string, string, number, number, number];
@@ -100,3 +152,23 @@ export function mergeCamps(own: CampRow[], list: CampTuple[]): CampRow[] {
 
 /** 밤 날씨를 같이 쓰는 0.05° 칸 (collector/camp_nights.py cell_key와 같다) */
 export const cellKey = (lat: number, lon: number) => `${Math.floor(lat * 20 + 0.5)}_${Math.floor(lon * 20 + 0.5)}`;
+
+/** 이름·지역으로 찾기. 글자가 그대로 든 곳이 있으면 그곳만, 없으면 비슷한 이름까지 */
+export function searchCamps(camps: CampRow[], text: string): CampRow[] {
+  const q = text.replace(/\s/g, "").toLowerCase();
+  if (!q) return [];
+  const names = (c: CampRow) => [c.name, c.region, ...(c.aliases ?? [])];
+  const at = (c: CampRow) => Math.min(...names(c).map((n) => n.replace(/\s/g, "").toLowerCase().indexOf(q)).map((i) => (i < 0 ? Infinity : i)));
+  const score = (c: CampRow) => matchScore(text, names(c));
+  const exact = camps.map((c) => ({ c, s: at(c) })).filter((x) => x.s < Infinity);
+  const hits = exact.length ? exact : camps.flatMap((c) => ((s) => (s == null ? [] : [{ c, s }]))(score(c)));
+  return hits.sort((a, b) => a.s - b.s).map((x) => x.c);
+}
+
+/** 긴 소개 글은 앞 문장 몇 개만 */
+export function shortIntro(text: string, max = 180): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.endsWith(".") ? max - 1 : -1);
+  return end > 40 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
+}

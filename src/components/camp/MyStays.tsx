@@ -5,12 +5,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { campBrief, campReport, parseNight } from "@/lib/campNight";
 import { fetchForecast } from "@/lib/forecastClient";
-import { matchScore } from "@/lib/fuzzy";
+import { searchCamps, type CampRow } from "@/lib/camps";
 import { addStay } from "@/lib/stays";
 import { dayAway } from "@/lib/teeTime";
 import { shortDate } from "@/lib/time";
 import { trackEvent } from "@/lib/track";
-import type { CampRow } from "./CampingHome";
 import { NightPicker } from "./NightPicker";
 import { useStays } from "./useStays";
 
@@ -28,12 +27,7 @@ export function MyStays({ camps, today, firstNight }: { camps: CampRow[]; today:
   const bySlug = useMemo(() => new Map(camps.map((c) => [c.slug, c])), [camps]);
   const hits = useMemo(() => {
     if (picked || !text.trim()) return [];
-    return camps
-      .map((c) => ({ c, s: matchScore(text, [c.name, c.region, ...(c.aliases ?? [])]) }))
-      .filter((x) => x.s != null)
-      .sort((a, b) => a.s! - b.s!)
-      .slice(0, 5)
-      .map((x) => x.c);
+    return searchCamps(camps, text).slice(0, 5);
   }, [picked, text, camps]);
 
   useEffect(() => {

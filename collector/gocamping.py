@@ -112,6 +112,8 @@ def flags(r):
         "겨울" in parts(r, "operPdCl"),
         text(r, "facltDivNm") in PUBLIC,
         "전기" in facil,
+        # 운영 계절이 적혀 있는데 그 계절이 빠진 곳
+        *(bool(parts(r, "operPdCl")) and x not in parts(r, "operPdCl") for x in ("봄", "여름", "가을", "겨울")),
     ]
     return sum(1 << i for i, b in enumerate(bits) if b)
 
@@ -158,7 +160,9 @@ def build(rows):
         if not reg or not (33 < lat < 38.7 and 124.5 < lon < 132):
             continue
         cid = int(r["contentId"])
-        camps.append([cid, text(r, "facltNm"), reg, lat, lon, flags(r)])
+        # "(주)" 같은 회사 표시는 이름에서 뺀다
+        name = re.sub(r"^\(주\)\s*|^㈜\s*|\s*\(주\)$|\s*㈜$", "", text(r, "facltNm"))
+        camps.append([cid, name, reg, lat, lon, flags(r)])
         shards.setdefault(cid % SHARDS, {})[cid] = detail(r)
     camps.sort(key=lambda c: (c[2], c[1]))
     return camps, shards

@@ -21,7 +21,7 @@ export default function CampingPage() {
       <CampingHome
         title="전국 캠핑장 날씨"
         serverToday={kstDate()}
-        camps={PLACES.filter((p) => p.leisure === "camping").map(({ slug, name, region, aliases, lat, lon, elevation }) => ({ slug, name, region, aliases, lat, lon, elevation }))}
+        own={PLACES.filter((p) => p.leisure === "camping").map(({ slug, name, region, aliases, lat, lon, elevation }) => ({ slug, name, region, aliases, lat, lon, elevation }))}
       />
       <SiteFooter pcAd />
     </div>

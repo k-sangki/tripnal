@@ -29,6 +29,35 @@ export function ChipRow<T extends string | number | null>({ label, chips, value,
 
 const range = (a: number | null, b: number | null) => (a == null || b == null ? "" : a === b ? `${Math.round(a)}°` : `${Math.round(a)}~${Math.round(b)}°`);
 
+/** 순위·목록의 한 줄: 이름·지역·표시와 날씨. day가 비면(null) 날씨 칸을 비운다 */
+export function RankLink({ n, item: x, kind, night, href, temp, tags }: { n?: number; item: Omit<RankItem, "day"> & { day: RankItem["day"] | null }; kind: string; night: boolean; href: string; temp: string; tags?: string[] }) {
+  return (
+    <Link href={href} prefetch={false} onClick={() => trackEvent("rank_click", { kind })}>
+      {n != null && <span className="n">{n}</span>}
+      <span className="who">
+        <b>{x.name}</b>
+        <small>{x.region}</small>
+        {tags?.map((t) => (
+          <i key={t}>{t}</i>
+        ))}
+      </span>
+      <span className="wx">
+        {x.day && (
+          <>
+            <b>
+              {codeIcon(rankSky(x.day), !night)} {temp}
+            </b>
+            <small>
+              {x.day.gust == null ? "" : `돌풍 ${Math.round(x.day.gust)} · `}
+              {isSnow(x.day) ? "눈" : "비"} {Math.round(x.day.prob ?? 0)}%
+            </small>
+          </>
+        )}
+      </span>
+    </Link>
+  );
+}
+
 /** 날씨가 나은 순 목록: 5곳을 먼저 보여 주고 더 보기로 20곳까지. items는 이미 순서대로 */
 export function WeatherRank({
   title,
@@ -82,25 +111,7 @@ export function WeatherRank({
         <ol>
           {shown.map((x, i) => (
             <li key={x.slug}>
-              <Link href={href(x)} prefetch={false} onClick={() => trackEvent("rank_click", { kind })}>
-                <span className="n">{i + 1}</span>
-                <span className="who">
-                  <b>{x.name}</b>
-                  <small>{x.region}</small>
-                  {tags?.(x).map((t) => (
-                    <i key={t}>{t}</i>
-                  ))}
-                </span>
-                <span className="wx">
-                  <b>
-                    {codeIcon(rankSky(x.day), !night)} {temp(x)}
-                  </b>
-                  <small>
-                    {x.day.gust == null ? "" : `돌풍 ${Math.round(x.day.gust)} · `}
-                    {isSnow(x.day) ? "눈" : "비"} {Math.round(x.day.prob ?? 0)}%
-                  </small>
-                </span>
-              </Link>
+              <RankLink n={i + 1} item={x} kind={kind} night={night} href={href(x)} temp={temp(x)} tags={tags?.(x)} />
             </li>
           ))}
         </ol>

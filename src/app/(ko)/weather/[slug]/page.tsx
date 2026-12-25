@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { MonthCards } from "@/components/CityClimate";
+import { CampInfo } from "@/components/camp/CampInfo";
+import { loadCampDetail, loadCampPlace } from "@/lib/campStore";
 import { WeatherApp } from "@/components/WeatherApp";
 import { localMonth } from "@/lib/climate";
 import { golfRegionOf } from "@/lib/golf";
-import { GOOGLE_ONLY_NOINDEX, googleGraduated } from "@/lib/indexing";
+import { GOOGLE_ONLY_NOINDEX, googleGraduated, NOINDEX } from "@/lib/indexing";
 import { buildGolfDetailReport, isEnhancedGolf, type NearbyForecastInput } from "@/lib/golfAnalysis";
 import { golfIntroRows } from "@/lib/golfIntro";
 import { GolfDetailAnalysis } from "@/components/GolfDetailAnalysis";
@@ -50,6 +52,9 @@ const loadPlaceForecast = cache(
   },
 );
 
+/** 직접 고른 장소, 없으면 고캠핑 목록의 캠핑장(camp-{번호}) */
+const findPlace = async (slug: string) => getPlace(slug) ?? (await loadCampPlace(slug));
+
 /** 미리보기 이미지 주소. 공유 링크에 붙은 레저·기간을 그대로 넘긴다 */
 function ogImage(slug: string, sp: Record<string, string | string[] | undefined>) {
   const q = new URLSearchParams({ slug });
@@ -61,7 +66,7 @@ function ogImage(slug: string, sp: Record<string, string | string[] | undefined>
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/weather/[slug]">): Promise<Metadata> {
-  const place = getPlace((await params).slug);
+  const place = await findPlace((await params).slug);
   if (!place) return {};
   const title = placeTitle(place);
   // 본문과 같은 예보 (요청 단위 cache로 한 번만 계산)
@@ -98,15 +103,17 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/wea
     // 영어·일본어판이 있는 장소는 서로 가리킨다 (hreflang)
     alternates: { canonical: url, ...(hasForeignPage(place.slug) ? { languages: languageAlternates(url) } : {}) },
     // 구글에는 개편(산행 길잡이 등)이 끝난 장소만 보여준다. 나머지는 구글에서만 noindex (src/lib/indexing.ts)
-    ...(googleGraduated(place.slug, place.leisure) ? {} : { robots: GOOGLE_ONLY_NOINDEX }),
+    // 고캠핑으로 더한 캠핑장 3,000곳은 모든 검색엔진에서 뺀다 (구글 회복 중 페이지 급증을 피함)
+    ...(getPlace(place.slug) ? (googleGraduated(place.slug, place.leisure) ? {} : { robots: GOOGLE_ONLY_NOINDEX }) : { robots: NOINDEX }),
     openGraph: { siteName: "트립날씨", locale: "ko_KR", title: shareTitle ?? title, description: tripLine ?? description, url, images: [{ url: image, width: 1200, height: 630 }] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
 export default async function PlacePage({ params, searchParams }: PageProps<"/weather/[slug]">) {
-  const place = getPlace((await params).slug);
+  const place = await findPlace((await params).slug);
   if (!place) notFound();
+  const camp = place.leisure === "camping" ? await loadCampDetail(place.slug) : null;
 
   const { tee, night } = await searchParams;
   const { forecast, error: forecastError } = await loadPlaceForecast(place.lat, place.lon, place.elevation);
@@ -226,6 +233,8 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
         initialNight={place.leisure === "camping" && typeof night === "string" ? night : null}
       />
 
+      {camp && !intro && <CampInfo name={place.name} detail={camp} intro />}
+
       {intro && (
         <section className="card seo-text" style={{ marginTop: 16 }}>
           <h2>
@@ -262,6 +271,8 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
           )}
         </section>
       )}
+
+      {camp && intro && <CampInfo name={place.name} detail={camp} intro={false} />}
 
       {mountainReport && <MountainDetailAnalysis name={place.name} report={mountainReport} />}
 

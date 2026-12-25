@@ -43,7 +43,7 @@ describe("구글용 사이트맵은 구글 색인 정책과 같다", () => {
   it("구글 전용 noindex 장소(운악산·적상산 등)는 빠진다", () => {
     expect(googlePaths.has("/weather/unaksan")).toBe(false);
     expect(googlePaths.has("/weather/jeoksangsan")).toBe(false);
-    for (const p of PLACES) expect(googlePaths.has(`/weather/${p.slug}`), p.slug).toBe(p.slug in MOUNTAIN_GUIDE);
+    for (const p of PLACES) expect(googlePaths.has(`/weather/${p.slug}`), p.slug).toBe(p.slug in MOUNTAIN_GUIDE || p.leisure === "golf");
   });
 
   it("해외 도시는 직접 쓴 해설이 있는 곳만", () => {
@@ -55,8 +55,8 @@ describe("구글용 사이트맵은 구글 색인 정책과 같다", () => {
     expect(foreign).toEqual(["/ja/deals", "/zh/deals"]);
   });
 
-  it("골프 시·도 목록은 넣지 않는다", () => {
-    for (const r of activeGolfRegions()) expect(googlePaths.has(`/golf/${r.slug}`), r.slug).toBe(false);
+  it("골프장과 골프 시·도 목록은 들어 있다 (2026-12-25 SK 결정)", () => {
+    for (const r of activeGolfRegions()) expect(googlePaths.has(`/golf/${r.slug}`), r.slug).toBe(true);
   });
 
   it("구글용은 전체 목록의 부분집합이고, 빠진 것은 구글 전용 noindex 페이지뿐이다", () => {

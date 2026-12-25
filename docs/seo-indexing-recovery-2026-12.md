@@ -69,7 +69,7 @@
 
 | 유형 | 실험군 (10개) | 현재 검색 정책 | 비교 대조군 (미변경) |
 | --- | --- | --- | --- |
-| 골프장 (4) | `/weather/philos-cc`, `/weather/jaeil-cc`, `/weather/namseoul-cc`, `/weather/sinan-cc` | 네이버 색인 허용 / 구글 전용 noindex 유지 | `/weather/yong-in-cc`, `/weather/cygnus-cc` |
+| 골프장 (4) | `/weather/philos-cc`, `/weather/jaeil-cc`, `/weather/namseoul-cc`, `/weather/sinan-cc` | 네이버·구글 모두 색인 허용 (구글은 2026-12-25부터) | `/weather/yong-in-cc`, `/weather/cygnus-cc` |
 | 산 (3) | `/weather/odaesan-birobong`, `/weather/bukhansan-baegundae`, `/weather/seoraksan-daecheongbong` | 네이버·구글 모두 색인 허용 | `/weather/taebaeksan`, `/weather/chiaksan-birobong` |
 | 가이드 (3) | `/guide/winter-fishing`, `/guide/tide-table`, `/guide/camping-wind` | 네이버·구글 모두 색인 허용 | `/guide/wave-height`, `/guide/winter-camping` |
 
@@ -80,6 +80,7 @@
 - **신규 대량 URL 생성 보류**: 외국어 번역·해외 월별·날짜 조합·템플릿 가이드 대량 추가 금지(회복 검증 기간).
 - **기존 색인 정책 유지**: `NOINDEX`, `GOOGLE_ONLY_NOINDEX`, `INDEXED_LOCALES = []`, `HREFLANG_ENABLED = false`를 임의로 해제하지 말 것.
   - 예외(2026-12-21 SK 결정): 외국어 혜택 모음 `/ja/deals`·`/zh/deals`만 `INDEXED_FOREIGN_PAGES`(`src/lib/indexing.ts`)로 색인·두 사이트맵 포함. 직접 골라 쓴 고유 글이라서이며, 번역된 같은 틀 날씨 페이지(`/ja/weather/*` 등)는 계속 noindex.
+  - 예외(2026-12-25 SK 결정): 골프장 469곳과 시·도별 골프장 목록(`/golf/{region}`)의 구글 전용 noindex 해제, `/sitemap-google.xml` 포함 (`GOOGLE_GOLF_INDEXED = true`). 나머지 구글 전용 noindex(산·낚시·캠핑·도시, 해설 없는 해외 도시)는 2027-01-29에 상태를 보고 해제할 예정.
 - **P3 제목·CTR 변경 보류**: `/golf` 등 현재 검색 유입이 있는 페이지의 `<title>` 변경은 기준선 기록 및 색인 회복 확인 뒤 단계적 실험으로 진행.
 
 ---
@@ -94,7 +95,7 @@
    - GSC·네이버 서치어드바이저에서 대표 10개 URL의 재크롤 여부 확인(재크롤 전 URL은 효과 미평가로 분류).
 3. **3~4주차**:
    - 실험군 10개 vs 대조군 6개의 네이버·구글 색인 전환률 차이 비교.
-   - 대표 골프장 4곳의 네이버 색인 개선이 확인되면 `src/lib/indexing.ts`의 `GOOGLE_GRADUATED_EXTRA`에 편입해 구글 선별 색인 실험으로 확장할지 운영자 승인 후 결정.
+   - (2026-12-25 SK 결정으로 골프장 전체를 구글 색인에 다시 넣음. 대표 골프장 4곳과 나머지 골프장의 색인 전환을 비교한다.)
 4. **6~8주차**:
    - 네이버 기존 5개 외 개별 상세 페이지 색인 유지, 구글 한국어 원본 색인 증가, 신규 검색어 노출·클릭 회복 확인.
    - 회복 확인 시 `ENHANCED_GOLF_SLUGS`·`ENHANCED_MOUNTAIN_SPECS`의 단계적 확대 및 P3 제목·CTR 실험 착수.

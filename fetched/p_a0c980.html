@@ -1,0 +1,730 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="user-scalable=yes, initial-scale=1, maximum-scale=1, width=device-width" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+	<meta name="format-detection" content="telephone=no">
+
+	<title>해운대블루라인파크</title>
+	<link rel="canonical" href="http://www.bluelinepark.com/">
+	<meta property="og:url" content="http://www.bluelinepark.com/">
+	<meta property="og:title" content="해운대블루라인파크">
+	<meta property="og:type" content="website">
+	<meta property="og:image" content="http://www.bluelinepark.com/images/logo.png">
+	<meta property="og:description" content="해운대블루라인파크,해운대해변열차,스카이캡슐,부산데이트코스,부산야경,부산여행코스,부산관광지,부산데이트장소,바다열차,바다기차,해운대가볼만한곳,부산야경명소,해운대여행,busantravel,busantrip,southkorea,koreatravel,visitkorea,韓国旅行,釜山旅行,韓国#釜山,釜山女子旅,韓国観光,韓國旅行#釜山旅行">
+	<meta name="robots" content="index,follow">
+	<meta name="NaverBot" content="All"/>
+	<meta name="NaverBot" content="index,follow"/>
+	<meta name="Yeti" content="All"/>
+	<meta name="Yeti" content="index,follow"/>
+	<meta name="Author" content="해운대블루라인파크">
+	<meta name="description" content="해운대블루라인파크,해운대해변열차,스카이캡슐,부산데이트코스,부산야경,부산여행코스,부산관광지,부산데이트장소,바다열차,바다기차,해운대가볼만한곳,부산야경명소,해운대여행,busantravel,busantrip,southkorea,koreatravel,visitkorea,韓国旅行,釜山旅行,韓国#釜山,釜山女子旅,韓国観光,韓國旅行#釜山旅行">
+	<meta name="keywords" content="해운대블루라인파크,해운대해변열차,스카이캡슐,부산데이트코스,부산야경,부산여행코스,부산관광지,부산데이트장소,바다열차,바다기차,해운대가볼만한곳,부산야경명소,해운대여행,busantravel,busantrip,southkorea,koreatravel,visitkorea,韓国旅行,釜山旅行,韓国#釜山,釜山女子旅,韓国観光,韓國旅行#釜山旅行">
+	<link rel="apple-touch-icon" sizes="57x57" href="/images/favicon/apple-icon-57x57.png">
+	<link rel="apple-touch-icon" sizes="60x60" href="/images/favicon/apple-icon-60x60.png">
+	<link rel="apple-touch-icon" sizes="72x72" href="/images/favicon/apple-icon-72x72.png">
+	<link rel="apple-touch-icon" sizes="76x76" href="/images/favicon/apple-icon-76x76.png">
+	<link rel="apple-touch-icon" sizes="114x114" href="/images/favicon/apple-icon-114x114.png">
+	<link rel="apple-touch-icon" sizes="120x120" href="/images/favicon/apple-icon-120x120.png">
+	<link rel="apple-touch-icon" sizes="144x144" href="/images/favicon/apple-icon-144x144.png">
+	<link rel="apple-touch-icon" sizes="152x152" href="/images/favicon/apple-icon-152x152.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-icon-180x180.png">
+	<link rel="icon" type="image/png" sizes="192x192"  href="/images/favicon/android-icon-192x192.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="96x96" href="/images/favicon/favicon-96x96.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/images/favicon/favicon-16x16.png">
+	<link rel="manifest" href="/images/favicon/manifest.json">
+	<meta name="msapplication-TileColor" content="#ffffff">
+	<meta name="msapplication-TileImage" content="/images/favicon/ms-icon-144x144.png">
+	<meta name="theme-color" content="#ffffff">
+	
+	<link href="/css/magnific-popup.css" rel="stylesheet" />
+	<link href="/css/media.css" rel="stylesheet">
+	<link href="/css/selectordie.css" rel="stylesheet" type="text/css">
+	<link href="/css/banner.css" rel="stylesheet" type="text/css">
+	<link href="/css/blp-ui.css?v=2026121905" rel="stylesheet" type="text/css">
+	<script src="/js/jquery-1.12.4.min.js"></script>
+	<script src="/js/jquery.easing.1.3.js"></script>
+	<script src="/js/slick.min.js"></script>
+	<script src="/js/waypoints.min.js"></script>
+	<script src="/js/common.js"></script>
+	<script src="/js/jquery.magnific-popup.min.js"></script>
+	<script src="/js/public.js"></script>
+	<script src="/js/blp-ui.js?v=2026120301"></script>
+
+	<script>
+		$(function(){
+			var mainSlide = $('.main_slide');
+			var imgSrc = mainSlide.find(".item:eq(0)").find("img").attr('src');
+		    $('<img>').attr('src', imgSrc).one('load', function() {
+				mainSlide.slick({
+					slidesToShow: 1,
+					slidesToScroll: 1,
+					arrows: false,
+					fade: true,
+					autoplay: true,
+					speed:1000,
+					infinite:true,
+					autoplaySpeed: 10000,
+					easing: 'easeInOutQuint',
+					pauseOnHover:false
+				});
+				BLP.mainSlider.init(mainSlide);
+			});
+			$('.slick_auto').on('click',function(){
+				if($(this).hasClass('stop')){
+				    mainSlide.slick('slickPause');
+				    $(this).addClass("play");
+				    $(this).removeClass("stop");
+			   	}else{
+			   		mainSlide.slick('slickPlay');
+				    $(this).addClass("stop");
+				    $(this).removeClass("play");
+			   	}
+			});
+			$('.event_slide').slick({
+			 	slidesToShow: 2,
+			  	slidesToScroll: 2,
+			  	autoplay: false,
+			  	autoplaySpeed: 600,
+			  	infinite:false
+			});
+			$('.gallery_slide').slick({
+				centerMode: true,
+				slidesToShow: 1,
+			  	autoplay: false
+			});
+			$('.mn_intro').waypoint(function () {
+				$(".mn_intro").addClass("active");
+			 }, {offset: '90%'});
+			 
+			 $('.info_slide').slick({
+				slidesToShow: 1,
+				speed:800,
+			  	autoplay: true,
+			  	autoplaySpeed: 3000,
+			  	arrows: false,
+				dots:true,
+				fade: true
+			});
+
+
+
+		});
+		
+		function isMobile(){	
+			var UserAgent = navigator.userAgent;	
+			if (UserAgent.match(/iPhone|iPod|Android|Windows CE|BlackBerry|Symbian|Windows Phone|webOS|Opera Mini|Opera Mobi|POLARIS|IEMobile|lgtelecom|nokia|SonyEricsson/i) != null || UserAgent.match(/LG|SAMSUNG|Samsung/) != null)		
+			{
+				return true;	
+			}else{		
+				return false;	
+			}
+		}
+		function hideBlpPopupToday(id){
+			var now = new Date();
+			var koreaNow = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+			var midnight = new Date(Date.UTC(koreaNow.getUTCFullYear(),
+				koreaNow.getUTCMonth(), koreaNow.getUTCDate() + 1) - 9 * 60 * 60 * 1000);
+			document.cookie = encodeURIComponent('popup_' + id) + '=N; expires=' +
+				midnight.toUTCString() + '; path=/; SameSite=Lax';
+		}
+		BLP.noticeStack.start({ label: 'Notice', today: "Don't show again today", close: 'Close' });
+	</script>
+
+</head>
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-219518538-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-219518538-1');
+</script>
+
+<!-- Naver Analytics -->
+<script type="text/javascript" src="//wcs.naver.net/wcslog.js"></script>
+<script type="text/javascript">
+if(!wcs_add) var wcs_add = {};
+wcs_add["wa"] = "78ae58c80de230";
+if(window.wcs) {
+wcs_do();
+}
+</script>
+
+<body onload="getTime_eng()">
+	<!-- page_wrap -->
+	<div class="page_wrap">
+		<!-- header -->
+		<header id="header" class="blp-hdr-eng">
+			<div class="inner fixed_wrap">
+				<h1 class="logo"><a href="/eng/"><span class="blind">해운대블루라인(주)</span></a></h1>
+				<header class="mobile-header">
+				    <div class="lang-area" id="mlang">
+				        <button class="lang-current" id="langToggle">
+				            ENG
+				        </button>
+				
+				        <ul class="lang-menu" id="langMenu">
+				            <li data-lang="kor"><a href="/">KOR</a></li>
+				            <li data-lang="chn"><a href="/chn/">CHN</a></li>
+				        </ul>
+				    </div>
+				</header>
+				<a href="#menu" id="hamberger"><div class="btn_total"></div></a>
+				<!-- total_menu -->
+				<nav class="total_menu" id="menu">
+					<div class="total_nav">
+						<ul class="lnb" id="lnb">
+							<li><a href="bluelinePark.do">BluelinePark</a>
+								<div class="sub_depth">
+									<ul>
+										<li><a href="bluelinePark.do">BluelinePark</a></li>
+										<li><a href="tourFacilityList.do">Station</a></li>
+										<li><a href="mapList.do">Map</a></li>
+										<li><a href="guidemap.do">Guide</a></li>
+									</ul>
+								</div>
+							</li>
+							 
+							<li><a href="information.do">Guide</a>
+								<div class="sub_depth">
+									<ul>
+										<li><a href="information.do">Information</a></li>
+										<li><a href="fare.do">Fares</a></li>
+									</ul>
+								</div>
+							</li>
+							<li><a href="beachTramCourse.do">Beach Train</a>
+								<div class="sub_depth">
+									<ul>
+										<li><a href="beachTramCourse.do">Beach Train</a></li>
+										<li><a href="beachTramTime.do">Operating Hours</a></li>
+										<!--<li><a href="beachTramFare.do">요금안내</a></li>-->
+										<li><a href="traintime.do">Train Time</a></li>
+									</ul>
+								</div>
+							</li>
+							<li><a href="skyCapsuleCourse.do">Sky Capsule</a>
+								<div class="sub_depth">
+									<ul>
+										<li><a href="skyCapsuleCourse.do">Sky Capsule</a></li>
+										<li><a href="skyCapsuleTime.do">Operating Hours</a></li>
+										<!--<li><a href="skyCapsuleFare.do">요금안내</a></li>-->
+										<li><a href="capsuleTime.do">Capsule Time</a></li>
+									</ul>
+								</div>
+							</li>
+							<!--
+							<li><a href="gallery.do">뮤제드블루</a>
+								<div class="sub_depth">
+									<ul>
+										<li><a href="gallery.do">뮤제드블루 소개</a></li>
+										<li><a href="gallerybooking.do">뮤제드블루 예매</a></li>
+										<li><a href="gallerybookingConfirm.do">예매내역 및 취소</a></li>						
+									</ul>
+								</div>
+							</li>
+							-->
+							<li><a href="booking.do">Reservation & Cancellation</a>
+							<!--
+							<li><a href="javascript:void(0);" onclick="alert('준비중입니다.');">예매하기</a>
+							-->
+								<div class="sub_depth">
+									<ul>
+										<li><a href="booking.do">Make a Reservation</a></li>
+										<li><a href="bookingConfirm.do">Confirmation & Cancellation</a></li>						
+										<!--<li><a href="reserveInquiryEntryForm.do">단체예약 문의</a></li>-->
+									</ul>
+								</div>
+							</li>
+							<!--
+							<li><a href="pbooking.do">패키지 예매 및 취소</a>
+								<div class="sub_depth">
+									<ul>
+										<li><a href="pbooking.do">패키지 예매</a></li>
+										<li><a href="pbookingConfirm.do">예매확인 및 취소</a></li>						
+									</ul>
+								</div>
+							</li>
+							-->
+							<li><a href="noticeList.do">Notice</a>
+								<div class="sub_depth">
+									<ul>
+										<li><a href="noticeList.do">Notice</a></li>
+									</ul>
+								</div>
+							</li>
+							<li><a href="customerVoice.do">Customer Voice</a>
+								<div class="sub_depth">
+									<ul>
+										<li><a href="customerVoice.do">1:1 Inquiry</a></li>
+										<li><a href="faqList.do">FAQ</a></li>
+									</ul>
+								</div>
+							</li>
+							<!-- 
+							<li><a href="usebooking.do">이용권</a>
+								<div class="sub_depth">
+									<ul>
+										<li><a href="usebooking.do">이용권 구매</a></li>
+										<li><a href="usebookingConfirm.do">구매내역 및 취소</a></li>						
+									</ul>
+								</div>
+							</li>
+							-->
+
+						</ul>
+						<div class="lang_mo">
+							<a href="/">KOR</a>
+							<a href="/eng/">ENG</a>
+							<a href="/chn/">CHN</a>
+							<!--
+							
+							<a href="/jpn/">JAP</a>
+							-->
+						</div>
+					</div>
+				</nav>
+				<!-- //total_menu -->
+				<div class="blp-util">
+					<div class="blp-util-lang">
+						<button type="button" class="blp-util-btn" aria-expanded="false" aria-controls="blpLangList"><span class="blp-globe" aria-hidden="true"></span>ENGLISH <i aria-hidden="true">&#9662;</i></button>
+						<ul class="blp-util-list" id="blpLangList" hidden>
+							<li><a href="/">KOREAN</a></li>
+							<li><a href="/chn/">CHINESE</a></li>
+						</ul>
+					</div>
+					<span class="blp-util-sep" aria-hidden="true"></span>
+					<div class="blp-util-sns">
+						<button type="button" class="blp-util-btn" aria-expanded="false" aria-controls="blpSnsList">SNS <i aria-hidden="true">&#9662;</i></button>
+						<ul class="blp-util-list blp-sns-list" id="blpSnsList" hidden>
+							<li><a class="blp-sns-item" href="https://blog.naver.com/bluelinepark" target="_blank" rel="noopener"><img src="/images/sns_blog.png" alt="" width="32" height="32">Blog</a></li>
+							<li><a class="blp-sns-item" href="https://www.youtube.com/channel/UCTQKuogBSvBaY57DoLN7jJg" target="_blank" rel="noopener"><img src="/images/sns_youtube.png" alt="" width="32" height="32">YouTube</a></li>
+							<li><a class="blp-sns-item" href="https://www.instagram.com/bluelinepark/" target="_blank" rel="noopener"><img src="/images/sns_instagram.png" alt="" width="32" height="32">Instagram</a></li>
+							<li><a class="blp-sns-item" href="https://www.facebook.com/해운대블루라인파크-101443088300365" target="_blank" rel="noopener"><img src="/images/sns_facebook.png" alt="" width="32" height="32">Facebook</a></li>
+							<li><a class="blp-sns-item" href="https://www.tiktok.com/@haeundaebluelinepark" target="_blank" rel="noopener"><img src="/images/sns_tiktok.png" alt="" width="32" height="32">TikTok</a></li>
+							<li><a class="blp-sns-item" href="https://www.xiaohongshu.com/user/profile/61e04f41000000001000cd1e" target="_blank" rel="noopener"><img src="/images/sns_xia.jpg" alt="" width="32" height="32">Xiaohongshu</a></li>
+						</ul>
+					</div>
+				</div>
+			</div>
+			<div class="sub_bg"><div class="fixed_wrap"></div></div>
+		</header>
+		<!-- //header -->
+		<script>
+			
+			(function(){
+				var lan = document.getElementById("lan"), kor = document.getElementById("kor"), mlang = document.getElementById("mlang");
+				if(typeof isMobile !== "function"){ return; }
+				if(isMobile()){
+					if(lan){ lan.style.marginRight="-90px"; lan.style.fontSize="15px"; }
+					if(kor){ kor.style.top="-12px"; kor.style.backgroundColor="white"; kor.style.padding="0 15px"; }
+				}else{
+					if(mlang){ mlang.style.display = "none"; }
+				}
+			})();
+		</script>
+<style>
+/* 모바일 헤더 */
+.mobile-header {
+        position: absolute;
+    top: 1px;
+    right: 12px;
+    height: 56px;
+    background: #fff;
+}
+
+/* 우측 상단 언어 영역 */
+.lang-area {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-size: 13px;
+}
+
+/* 현재 언어 버튼 */
+.lang-current {
+        width: 100%;
+    height: 30px;
+    padding: 0 20px 0 9px;
+    font-size: 12px;
+    border: 1px solid #ccc;
+    border-radius: 13px;
+    background-color: #fff;
+    appearance: none;        /* 기본 화살표 제거 */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+}
+
+/* ▼ 아이콘 */
+.lang-current::after {
+    content: "▼";
+    font-size: 9px;
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+/* 언어 메뉴 */
+.lang-menu {
+    display: none;
+    position: absolute;
+    top: 40px;
+    right: 0;
+    background: #fff;
+    border: 1px solid #ddd;
+    width: 64px;
+    text-align: center;
+    z-index: 100;
+}
+
+.lang-menu li {
+    list-style: none;
+    padding: 8px 0;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.lang-menu li:hover {
+    background: #f2f2f2;
+}
+</style>
+
+<script>
+const toggle = document.getElementById('langToggle');
+const menu = document.getElementById('langMenu');
+
+toggle.addEventListener('click', () => {
+    menu.style.display =
+        menu.style.display === 'block' ? 'none' : 'block';
+});
+
+menu.querySelectorAll('li').forEach(item => {
+    item.addEventListener('click', () => {
+        toggle.textContent = item.textContent;
+        menu.style.display = 'none';
+
+        const lang = item.dataset.lang;
+        // 실제 연동 시
+        // location.href = 'langChange.jsp?lang=' + lang;
+    });
+});
+
+// 바깥 클릭 시 닫기
+document.addEventListener('click', e => {
+    if (!e.target.closest('.lang-area')) {
+        menu.style.display = 'none';
+    }
+});
+</script>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<script>
+	function isMobile(){
+		var UserAgent = navigator.userAgent;	
+		if (UserAgent.match(/iPhone|iPod|Android|Windows CE|BlackBerry|Symbian|Windows Phone|webOS|Opera Mini|Opera Mobi|POLARIS|IEMobile|lgtelecom|nokia|SonyEricsson/i) != null || UserAgent.match(/LG|SAMSUNG|Samsung/) != null)		
+		{
+			return true;	
+		}else{		
+			return false;	
+		}
+	}
+</script>
+		<!-- main_visual -->
+<input type="hidden" name="season" id="season" value="동절기"/>
+		<div class="main_visual">
+			
+			<div class="blp-slide-wrap">
+			<div class="main_slide">
+
+			    <div class="item"><img src="https://main.bluelinepark.com/file/banner/20260508090131_87776.jpg" class="pc" /><img src="https://main.bluelinepark.com/file/banner/20260508090131_01329.jpg" class="mo" /></div>
+
+			    <div class="item"><img src="https://main.bluelinepark.com/file/banner/20250927091816_02415.jpg" class="pc" /><img src="https://main.bluelinepark.com/file/banner/20250927091816_11109.jpg" class="mo" /></div>
+
+			    <div class="item"><img src="https://main.bluelinepark.com/file/banner/20250206180731_95250.jpg" class="pc" /><img src="https://main.bluelinepark.com/file/banner/20250206180734_90976.jpg" class="mo" /></div>
+
+			    <div class="item"><img src="https://main.bluelinepark.com/file/banner/20221128160651_59314.jpg" class="pc" /><img src="https://main.bluelinepark.com/file/banner/20221128160651_58393.jpg" class="mo" /></div>
+
+			    <div class="item"><img src="https://main.bluelinepark.com/file/banner/20231226113142_43766.jpg" class="pc" /><img src="https://main.bluelinepark.com/file/banner/20231226113143_71936.jpg" class="mo" /></div>
+
+			</div>
+			
+			<div class="blp-slider-ctl">
+				<b class="blp-cur">1</b><span class="blp-sl" aria-hidden="true">/</span><span class="blp-tot">5</span>
+				<button type="button" class="blp-prev" aria-label="Previous banner">&#8249;</button>
+				<button type="button" class="blp-next" aria-label="Next banner">&#8250;</button>
+				<button type="button" class="slick_auto stop" aria-label="Pause/play slideshow"></button>
+			</div>
+			</div>
+			
+			<aside id="floatdiv" class="blp-op" aria-label="Today's Operation">
+				<input type="hidden" id="tstatus" value="정상운행중"/>
+				<input type="hidden" id="cstatus" value="정상운행중"/>
+				<input type="hidden" id="last" value="19:00"/>
+				<div class="blp-op-hd"><small>HAEUNDAE BLUELINE PARK</small><h2>Today's Operation</h2></div>
+				<div class="blp-op-ln">
+					<img src="/images/banner/screen_sub/train.jpg" alt="" width="40" height="40">
+					<div class="blp-op-bd">
+						<h3 class="blp-op-nm">Beach Train<span class="bl-status-badge" id="ts">In Operation</span></h3>
+						<p class="blp-op-lr"><span>Last from Songjeong</span><b>19:00</b></p>
+						<p class="blp-op-lr"><span>Last from Mipo</span><b>19:00</b></p>
+					</div>
+				</div>
+				<div class="blp-op-ln">
+					<img src="/images/banner/screen_sub/capsule.jpg" alt="" width="40" height="40">
+					<div class="blp-op-bd">
+						<h3 class="blp-op-nm">Sky Capsule<span class="bl-status-badge" id="cs">In Operation</span></h3>
+						<p class="blp-op-lr"><span>Last ride</span><b>18:00</b></p>
+					</div>
+				</div>
+				<p class="blp-op-note">※ Subject to change depending on operating conditions.</p>
+				<div class="blp-op-sun"><span><i class="blp-op-sun-ic" aria-hidden="true"></i>Sunset</span><strong id="sunset">--:--</strong></div>
+				<a class="blp-op-faq" href="faqList.do"><span class="blp-op-faq-t">FAQ <span aria-hidden="true">&rarr;</span></span><span class="blp-op-faq-d">Find answers from booking to boarding.</span></a>
+			</aside>
+			
+			<nav class="blp-quick blp-quick-eng" aria-label="Quick links">
+				<a href="https://www.bluelinepark.com/eng/booking.do"><span class="blp-quick-ic" style="background-image:url(/images/quick/icon/booking.png)" aria-hidden="true"></span><span class="blp-quick-t"><span class="blp-t-pc">Make a Reservation</span><span class="blp-t-mo">Booking</span></span></a>
+				<a href="https://www.bluelinepark.com/eng/noticeView.do?idx=1456"><span class="blp-quick-ic" style="background-image:url(/images/quick/icon/parking.png)" aria-hidden="true"></span><span class="blp-quick-t">Parking</span></a>
+				<a href="https://www.bluelinepark.com/eng/mapList.do"><span class="blp-quick-ic" style="background-image:url(/images/quick/icon/map.png)" aria-hidden="true"></span><span class="blp-quick-t">Directions</span></a>
+				<a href="https://www.bluelinepark.com/eng/eventView.do?idx=1234"><span class="blp-quick-ic" style="background-image:url(/images/quick/icon/course.png)" aria-hidden="true"></span><span class="blp-quick-t"><span class="blp-t-pc">Recommended Courses</span><span class="blp-t-mo">Courses</span></span></a>
+				<a href="https://www.bluelinepark.com/eng/traintime.do"><span class="blp-quick-ic" style="background-image:url(/images/quick/icon/time.png)" aria-hidden="true"></span><span class="blp-quick-t"><span class="blp-t-pc">Beach Train Schedule</span><span class="blp-t-mo">Train Times</span></span></a>
+			</nav>
+		</div>
+			
+			<!-- info_area -->
+			<!-- //info_area -->
+			<!-- board_area -->
+			<div class="board_area fixed_wrap blp-board">
+				<div class="col">
+					<div class="notice_area">
+						<h2 class="tit">Notice</h2>
+						<ul class="notice_list">
+
+							<li><a href="noticeView.do?idx=1637">2026 Busan Fireworks Festival: Extended Night Operation</a><span class="date">2026.10.13</span></li>
+
+							<li><a href="noticeView.do?idx=1624">Official Haeundae Blueline Park Ticket Vendors</a><span class="date">2026.05.15</span></li>
+
+							<li><a href="noticeView.do?idx=1617">Notice on Revision of Fare System and Adjustment of First Operation Time (Effective May 1, 2026)</a><span class="date">2026.04.14</span></li>
+
+							<li><a href="noticeView.do?idx=1606">Haeundae The Ride – Performance Schedule</a><span class="date">2026.01.17</span></li>
+
+							<li><a href="noticeView.do?idx=1604">Special Discount for KTX-Eum Passengers Visiting Haeundae!</a><span class="date">2026.01.02</span></li>
+
+							<li><a href="noticeView.do?idx=1600">Changes to Ticket Voucher Cancellation Policy</a><span class="date">2025.12.11</span></li>
+
+						</ul>
+						<a href="noticeList.do" class="more">MORE</a>
+					</div>
+				</div>
+				<!-- <div class="col right">
+					<div class="event_slide">
+
+					    <div class="item">
+					    	<a href="eventView.do?idx=1389">
+						    	<span class="thumb"></span>
+						    	<div class="cont">
+						    		<em class="tit">Recommended Courses</em>
+						    		<p class="date">이벤트 기간: 2022-11-16 ~ 2027-12-31</p>
+						    	</div>
+					    	</a>
+					    </div>
+
+					</div>
+				</div>
+				-->
+				<div class="col blp-ad">
+					<div class="slideshow-container">
+						<div class="mySlides"><img src="/images/maintime/eng/비수기.jpg" id="maintime" alt="Operating hours"/></div>
+						<div class="blp-ad-ctl">
+							<b class="blp-ad-cur">1</b><span class="blp-sl" aria-hidden="true">/</span><span class="blp-ad-tot">1</span>
+							<button type="button" class="blp-ad-prev" aria-label="Previous">&#8249;</button>
+							<button type="button" class="blp-ad-next" aria-label="Next">&#8250;</button>
+						</div>
+					</div>
+				</div>
+				<script>
+				BLP.adSlides.init('.board_area .slideshow-container', 4000);
+				var season = $('#season').val();
+				$("#maintime").attr("src","/images/maintime/eng/"+season+".jpg");
+				</script>
+			</div>
+
+		</div>
+
+		<script>
+		function isMobile(){
+			var UserAgent = navigator.userAgent;	
+			if (UserAgent.match(/iPhone|iPod|Android|Windows CE|BlackBerry|Symbian|Windows Phone|webOS|Opera Mini|Opera Mobi|POLARIS|IEMobile|lgtelecom|nokia|SonyEricsson/i) != null || UserAgent.match(/LG|SAMSUNG|Samsung/) != null)		
+			{
+				return true;	
+			}else{		
+				return false;	
+			}
+		}
+		</script>
+			<script>
+			(function(){
+				var lan = document.getElementById("lan"), eng = document.getElementById("eng"), mlang = document.getElementById("mlang");
+				if(isMobile()){
+					if(lan){ lan.style.marginRight="-70px"; lan.style.fontSize="15px"; }
+					if(eng){ eng.style.top="-12px"; eng.style.backgroundColor="white"; eng.style.padding="0 15px"; }
+				}else{
+					if(mlang){ mlang.style.display = "none"; }
+				}
+			})();
+			
+		</script>
+		<footer id="footer">
+			<!-- sns_link -->
+			<div class="sns_link">
+				<div class="sns_in">
+					<a href="https://blog.naver.com/bluelinepark" class="sns blog" target="_blank"><i class="blind">블로그</i></a>
+					<a href="https://www.youtube.com/channel/UCTQKuogBSvBaY57DoLN7jJg" class="sns youtube" target="_blank"><i class="blind">유튜브</i></a>
+					<a href="https://www.instagram.com/bluelinepark/" class="sns instagram" target="_blank"><i class="blind">인스타그램</i></a>
+					<a href="https://www.facebook.com/해운대블루라인파크-101443088300365" class="sns facebook" target="_blank"><i class="blind">페이스북</i></a>
+					<a href="https://www.tiktok.com/@haeundaebluelinepark" class="sns tiktok" target="_blank"><i class="blind">틱톡</i></a>
+					<a href="https://www.xiaohongshu.com/user/profile/61e04f41000000001000cd1e" class="sns xia" target="_blank"><i class="blind">샤오홍슈</i></a>
+				</div>
+			</div>
+			<!-- //sns_link -->
+			<ul class="terms_link">
+				<li><a href="privateInfoPolicy.do"><em>Privacy Policy</em></a></li>
+				<li><a href="useAgreement.do">Terms of Use</a></li>
+				<li><a href="emailPolicy.do">No Unauthorized Email Collection</a></li><br class="mo" />
+				<!--<li><a href="https://talk.naver.com/ct/w4zrmo" target="_blank">Partnership Inquiry</a></li>-->
+				<li><a href="faqList.do">FAQ</a></li>
+			</ul>
+			<div class="inner">
+				<address>
+					<a href="#none">HaeundaeBlueline Co., Ltd.</a><br class="mo" />
+					<span>(48116) 116, Cheongsapo-ro, Haeundae-gu, Busan (Jung-dong)</span>
+					<span><em class="tit">CEO</em> Bae Jongjin</span>
+					<br />
+					<span><em class="tit">Business Registration No.</em> 259-87-00262</span>
+					<span style="white-space: nowrap;"><em class="tit">Inquiries</em> <b style="color: #ffffff;">051)701-5548</b></span>
+					<span><em class="tit">Email</em> <a href="mailto:bluelinepark@naver.com">bluelinepark@naver.com</a></span><br class="mo">
+				</address>
+			</div>
+		</footer>
+		
+		
+		<div class="blp-actions is-hidden no-top" id="blpActions">
+			
+			<button type="button" class="blp-act-top" aria-label="Back to top"><span aria-hidden="true">&uarr;</span>TOP</button>
+		</div>
+		<script>
+		
+		var BLP_STATUS_LABELS = {'정상운행중':'In Operation','운행대기중':'Operation on hold','운행중단':'Not operated','단축운행중':'Shortened operation','운행준비중':'Preparing'};
+		function getTime_eng() {
+			BLP.opStatus.apply(BLP_STATUS_LABELS);
+			if(!document.getElementById('sunset')){ return; }
+			// 일몰 시간 가져오기
+			var xhr = new XMLHttpRequest();
+			var url = 'https://apis.data.go.kr/B090041/openapi/service/RiseSetInfoService/getAreaRiseSetInfo'; /*URL*/
+			var queryParams = '?' + encodeURIComponent('serviceKey') + '='+'N%2FCFNYg9v7JOm%2BkGf%2BJ2Z4Dp7H0rxQpcgdTxPycy%2FfCFh5BqUJnpSEuMnu1BgBZOZYDAP7B7zVfX6FQP8e9zKA%3D%3D'; /*Service Key*/
+			queryParams += '&' + encodeURIComponent('locdate') + '=' + encodeURIComponent(getToday());
+			queryParams += '&' + encodeURIComponent('location') + '=' + encodeURIComponent('부산');
+			xhr.open('GET', url + queryParams);
+			xhr.onreadystatechange = function () {
+				if(this.readyState !== 4 || this.status !== 200){ return; }
+				var xmlDoc = new DOMParser().parseFromString(this.responseText, 'text/xml');
+				var sunsetNode = xmlDoc.getElementsByTagName('sunset')[0];
+				if(!sunsetNode){ return; }
+				var value = $.trim(sunsetNode.textContent);
+				var target = document.getElementById('sunset');
+				if(target && /^\d{4,6}$/.test(value)){
+					target.textContent = value.substr(0,2) + ':' + value.substr(2,2);
+				}
+			};
+			xhr.send('');
+		}
+
+		function getToday(){
+		    var date = new Date();
+		    var year = date.getFullYear();
+		    var month = ("0" + (1 + date.getMonth())).slice(-2);
+		    var day = ("0" + date.getDate()).slice(-2);
+		    return year + month + day;
+		}
+		if(isMobile()){
+			$('#menu').attr('class','total_menu');
+		}
+		</script>
+
+	<!-- //page_wrap -->
+
+
+
+	<div class="pop_zone" style="max-width:500px" data-idx="118" data-priority="1" data-option="1">
+		<article class="layer_cont">
+	
+		
+			<div class="img"><img src="https://main.bluelinepark.com/file/popup/20260523130954_18631.jpg"></div>
+		
+		
+	
+		</article>
+	</div>
+	<!-- //pop_zone -->
+
+
+	<!-- //page_wrap -->
+
+
+
+	<div class="mpop_zone" style="max-width:500px" data-idx="118" data-priority="1" data-option="1">
+		<article class="layer_cont">
+	
+		
+			<div class="img"><img src="https://main.bluelinepark.com/file/popup/20260523130954_18631.jpg"></div>
+		
+		
+	
+		</article>
+	</div>
+	<!-- //mpop_zone -->
+
+	<div class="magnific_progress mfp-hide" style="text-align:center;">
+		<img src="/images/loading.gif" />
+		<div>처리중입니다.</div>
+	</div>
+
+	<iframe name="iframe_process" src="about:blank" style="width:0px;height:0px;display:none;"></iframe>
+
+</body>
+</html>		

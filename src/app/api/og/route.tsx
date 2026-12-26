@@ -1,5 +1,5 @@
 import { campHeadline, campReport, nightLabel, parseNight, type CampReport } from "@/lib/campNight";
-import { headline, hm, parseTee, roundReport, type HalfWeather, type RoundReport } from "@/lib/teeTime";
+import { headline, hm, parseTee, roundReport, spanWeather, type HalfWeather, type RoundReport } from "@/lib/teeTime";
 import { ImageResponse } from "next/og";
 import { getLeisure } from "@/lib/leisure";
 import { clampPeriod, inPeriod, periodLabel } from "@/lib/period";
@@ -19,6 +19,7 @@ import { shortName } from "@/lib/seo-foreign";
 import { DEALS, type DealLocale } from "@/data/korea-deals";
 import { dealArtUrl } from "./dealArt";
 import { DEAL_PHOTOS } from "./dealPhotos";
+import { hikeHeadline, hikeReport, parseHike } from "@/lib/hike";
 import { dayVerdict, pickVerdictDate, signalWindow, stripEmoji, verdictDay, verdictShareTitle, type VerdictLevel } from "@/lib/verdict";
 
 /**
@@ -28,6 +29,7 @@ import { dayVerdict, pickVerdictDate, signalWindow, stripEmoji, verdictDay, verd
  * 국내 한국어 그림은 "가도 될까?" 판정 그림: vd=YYYY-MM-DD 가 있으면 그날, 없으면 기간 안의 다가오는 토요일.
  * 골프장 티타임 링크는 tee=YYYY-MM-DDTHH:mm: 티오프 시각과 전반·후반 날씨 그림.
  * 캠핑장 1박 링크는 night=YYYY-MM-DD: 자는 날과 설치·밤·철수 날씨 그림.
+ * 산행 링크는 hike=YYYY-MM-DD: 산행 날짜와 아침·한낮·오후 정상 날씨 그림.
  * 판정 아래에 예측 가능성과 7일 신호등 한 줄을 같이 그린다. 해외·외국어 그림은 날짜별 날씨 칸 그대로.
  */
 
@@ -156,6 +158,9 @@ export async function GET(request: Request) {
   let round: { report: RoundReport; issued: string } | undefined;
   // 캠핑장 1박 링크(?night=)
   const night = l === "ko" && slugPlace?.leisure === "camping" ? parseNight(sp.get("night"), today) : null;
+  // 산행 링크(?hike=)
+  const hike = l === "ko" && slugPlace?.leisure === "hiking" ? parseHike(sp.get("hike"), today) : null;
+  let climb: { days: DayForecast[]; date: string; issued: string } | undefined;
   let camp: { report: CampReport; issued: string } | undefined;
 
   let days: DayForecast[] = [];
@@ -164,6 +169,7 @@ export async function GET(request: Request) {
     try {
       const f = await getForecast(lat, lon, slugPlace?.elevation ?? dest?.elevation, undefined, offset);
       if (night) camp = { report: campReport(f.days, night, lat, lon), issued: issuedLabel(f.generatedAt) };
+      if (hike) climb = { days: f.days, date: hike, issued: issuedLabel(f.generatedAt) };
       if (tee) round = { report: roundReport(f.days, tee), issued: issuedLabel(f.generatedAt) };
       days = f.days.filter((d) => inPeriod(d.date, period)).slice(0, MAX_COLS);
       if (l === "ko" && !dest) {
@@ -202,6 +208,7 @@ export async function GET(request: Request) {
 
   if (round) return roundImage(round.report, round.issued, name);
   if (camp) return campImage(camp.report, camp.issued, name);
+  if (climb) return hikeImage(climb.days, climb.date, climb.issued, name, slugPlace?.elevation);
   if (verdict) return verdictImage(verdict.day, verdict.row, verdict.issued, name, leisure.id, leisure.label, leisure.group);
 
   // 혜택이 주인공(크게), 날씨는 아래 작은 띠 (SK 12/8: "혜택을 크게 날씨는 비교적 작게")
@@ -343,6 +350,23 @@ const campImage = (r: CampReport, issued: string, name: string) =>
       { label: "철수", time: "9~12시", w: r.packup },
     ],
   });
+
+/** 산행 그림: 날짜, 한 줄, 아침·한낮·오후 정상 날씨 */
+const hikeImage = (days: DayForecast[], date: string, issued: string, name: string, elevation?: number) => {
+  const r = hikeReport(days, date);
+  const part = (label: string, from: number, to: number) => {
+    const w = spanWeather(days, date, { from: from * 60, to: to * 60 });
+    return { label, time: `${from}~${to}시`, w: w && { ...w, isDay: true } };
+  };
+  return tripImage({
+    name,
+    issued,
+    when: `${md(date)}(${weekdayKo(date)}) 산행`,
+    line: r ? hikeHeadline(r) : "",
+    end: elevation ? `정상 ${elevation.toLocaleString()}m` : "정상 날씨",
+    parts: [part("아침", 6, 9), part("한낮", 9, 15), part("오후", 15, 18)],
+  });
+};
 
 /** 머리(이름·날짜·한 줄) 아래에 시간대별 날씨 칸 2~3개 */
 async function tripImage({ name, issued, when, line, end, parts }: { name: string; issued: string; when: string; line: string; end: string; parts: { label: string; time: string; w: HalfWeather | null }[] }) {

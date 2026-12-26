@@ -2,31 +2,21 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState } from "react";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { CAMP_REGIONS, inCampRegion, NIGHT_FILTERS, nightPasses, nightPenalty, nightSnow, nightTags, weekendNights, type NightFilter, type NightRow } from "@/lib/campNight";
 import { CAMP_AREAS, CAMP_SPOTS, CAMP_TRAITS, campLine, campMatches, cityOf, closedSeason, inCampArea, searchCamps, type CampRow, type CampSpot, type CampTrait } from "@/lib/camps";
 import { dayChip, type RankItem } from "@/lib/hubRank";
-import { kstHourKey } from "@/lib/time";
 import { FoldForecast } from "../hub/FoldForecast";
 import { HubMap } from "../hub/HubMap";
 import { HubSearch } from "../hub/HubSearch";
 import { rankState } from "../hub/useHubDays";
 import { useNearby } from "../hub/useNearby";
-import { useToday } from "../hub/useToday";
+import { useHourPast, useToday } from "../hub/useToday";
 import { ChipRow, RankLink, WeatherRank } from "../hub/WeatherRank";
 import { TopAd } from "../TopAd";
 import { MyStays } from "./MyStays";
 import { useCampNights, useCamps } from "./useCamps";
-
-const never = () => () => {};
-/** 저녁 6시가 지나면 오늘 밤 대신 다음 밤부터 */
-const useEvening = () =>
-  useSyncExternalStore(
-    never,
-    () => Number(kstHourKey().slice(11, 13)) >= 18,
-    () => false,
-  );
 
 const FIRST = 20;
 const CITIES = 9;
@@ -71,7 +61,8 @@ function CampList({ list, hidden = [], line = campLine, rowOf, night }: { list: 
 export function CampingHome({ own, title, serverToday }: { own: CampRow[]; title: string; serverToday: string }) {
   const router = useRouter();
   const today = useToday(serverToday);
-  const evening = useEvening();
+  // 저녁 6시가 지나면 오늘 밤 대신 다음 밤부터
+  const evening = useHourPast(18);
   const { camps, loading } = useCamps(own);
   const [text, setText] = useState("");
   const { near, locating, error, pick, locate, clear } = useNearby(camps);

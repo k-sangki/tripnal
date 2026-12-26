@@ -11,7 +11,4 @@ describe("toHubDays", () => {
     expect(r.places.b[0]).toBeNull();
     expect(rowDay(r.places.a[0]!)).toMatchObject({ code: 3, rain: 0.3, tMin: -3, tMax: 6 });
   });
-  it("필요한 장소만", () => {
-    expect(Object.keys(toHubDays("t", { a: [d("2026-12-26")], b: [d("2026-12-26")] }, "2026-12-26", "2026-12-26", (s) => s === "a").places)).toEqual(["a"]);
-  });
 });

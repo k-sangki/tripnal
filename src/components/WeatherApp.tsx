@@ -37,9 +37,13 @@ import { TeePicker } from "./golf/TeePicker";
 import { addRound } from "@/lib/rounds";
 import { parseTee } from "@/lib/teeTime";
 import { parseNight } from "@/lib/campNight";
+import { parseHike } from "@/lib/hike";
+import { addHike } from "@/lib/hikes";
 import { addStay } from "@/lib/stays";
 import { NightPicker } from "./camp/NightPicker";
 import { NIGHT_CAPS, NightView } from "./camp/NightView";
+import { HikeDatePicker } from "./hiking/HikeDatePicker";
+import { HIKE_CAPS, HikeView } from "./hiking/HikeView";
 import { trackEvent } from "@/lib/track";
 import { FavButton } from "./FavButton";
 import { MyPlaces } from "./MyPlaces";
@@ -90,6 +94,8 @@ interface Props {
   initialTee?: string | null;
   /** 캠핑장 페이지의 자는 날(?night=YYYY-MM-DD). 맞는 값이면 1박 화면이 먼저 나온다 (SK 2026-12-25) */
   initialNight?: string | null;
+  /** 산 페이지의 산행 날짜(?hike=YYYY-MM-DD). 맞는 값이면 산행 화면이 먼저 나온다 (SK 2026-12-26) */
+  initialHike?: string | null;
 }
 
 /** 외국어 화면에서 고를 수 있는 활동 (화면 글자가 번역된 것만) */
@@ -123,7 +129,7 @@ const MID_HOUSE: Record<string, TopAdHouse> = {
   en: { href: "/en/deals", title: "🎁 Korea travel deals", sub: "Discounts & free events", more: "See →" },
 };
 
-export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, answerLine, overseasOffset, ads = true, defaultForecast, tabMode = false, lockLeisure = false, initialTee, initialNight }: Props) {
+export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, answerLine, overseasOffset, ads = true, defaultForecast, tabMode = false, lockLeisure = false, initialTee, initialNight, initialHike }: Props) {
   const router = useRouter();
   const { locale, units, setUnits } = useLocale();
   const t = useT();
@@ -162,8 +168,11 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   // 캠핑장 1박 화면도 같다
   const campSlug = initialPlace?.slug && initialLeisure === "camping" && !foreign ? initialPlace.slug : null;
   const night = useMemo(() => (campSlug ? parseNight(initialNight, today) : null), [campSlug, initialNight, today]);
-  /** 라운드·1박 화면이 먼저 나오고 16일 예보는 접는다 */
-  const tripMode = (tee != null || night != null) && forecast != null;
+  // 산행 화면도 같다
+  const hikeSlug = initialPlace?.slug && initialLeisure === "hiking" && !foreign ? initialPlace.slug : null;
+  const hike = useMemo(() => (hikeSlug ? parseHike(initialHike, today) : null), [hikeSlug, initialHike, today]);
+  /** 라운드·1박·산행 화면이 먼저 나오고 16일 예보는 접는다 */
+  const tripMode = (tee != null || night != null || hike != null) && forecast != null;
   const [tripOpen, setTripOpen] = useState(false);
   // 16일 너머 "더 먼 날짜(평년)" 모드 (메인만, SK 2026-12-07): 켜면 날짜 고르기·간격은 꺼지고 16일 예보 대신 평년값
   const [far, setFar] = useState<FarRange | null>(null);
@@ -218,6 +227,14 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
     if (keep) addStay({ slug: campSlug, name: initialPlace.name, night: n }, today);
     trackEvent("night_open", { from: "place" });
     router.push(`/weather/${campSlug}?night=${n}`);
+  }
+
+  /** 산행 화면으로. 직접 넣은 날짜는 등산홈 "내 산행"에 저장한다 */
+  function openHike(date: string, keep: boolean) {
+    if (!hikeSlug || !initialPlace) return;
+    if (keep) addHike({ slug: hikeSlug, name: initialPlace.name, date }, today);
+    trackEvent("hike_open", { from: "place" });
+    router.push(`/weather/${hikeSlug}?hike=${date}`);
   }
 
   /** 장소 변경. 장소 페이지에서 다른 곳을 고르면 홈으로 이동한다. */
@@ -327,8 +344,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
 
   // 주소창·저장소 동기화 (공유 링크가 같은 화면을 보여주도록)
   useEffect(() => {
-    // 티타임·1박 화면은 주소가 ?tee=·?night= 하나다
-    if (!place || place === serverDefault || tee || night) return;
+    // 티타임·1박·산행 화면은 주소가 ?tee=·?night=·?hike= 하나다
+    if (!place || place === serverDefault || tee || night || hike) return;
     const q = new URLSearchParams();
     if (!place.slug) {
       q.set("lat", place.lat.toFixed(4));
@@ -342,7 +359,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
     if (verdictDate && /^\d{4}-\d{2}-\d{2}$/.test(verdictDate) && verdictDate >= today) q.set("vd", verdictDate);
     window.history.replaceState(window.history.state, "", `${window.location.pathname}?${q}${window.location.hash}`);
     if (!place.slug) store()?.setItem(storeKey(locale), JSON.stringify({ place, leisure: leisureId }));
-  }, [place, serverDefault, leisureId, interval, period, verdictDate, today, locale, tee, night]);
+  }, [place, serverDefault, leisureId, interval, period, verdictDate, today, locale, tee, night, hike]);
 
   const days = useMemo(() => (forecast ? forecast.days.filter((d) => inPeriod(d.date, period)) : []), [forecast, period]);
   const nbKind = nearbyKind(leisureId);
@@ -433,6 +450,12 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               <NightPicker today={today} initial={parseNight(period.from, today) ?? today} onSubmit={(n) => openNight(n, true)} />
             </div>
           )}
+          {hikeSlug && !tripMode && (
+            <div className="tee-entry">
+              <b>⛰️ 산행 날짜가 정해졌나요?</b>
+              <HikeDatePicker today={today} initial={parseHike(period.from, today) ?? today} onSubmit={(d) => openHike(d, true)} />
+            </div>
+          )}
           {locale === "en" && (
             <div className="seg unit-seg" role="group" aria-label="Temperature unit" style={{ marginTop: 12 }}>
               {(["C", "F"] as const).map((u) => (
@@ -472,6 +495,16 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               night={night}
               today={today}
               onNight={openNight}
+              onCapture={() => setCapturing(true)}
+            />
+          )}
+          {tripMode && hike && (
+            <HikeView
+              place={{ slug: hikeSlug!, name: initialPlace!.name, elevation: initialPlace!.elevation }}
+              days={forecast.days}
+              date={hike}
+              today={today}
+              onDate={openHike}
               onCapture={() => setCapturing(true)}
             />
           )}
@@ -710,7 +743,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
           special={{ label: farOn ? FAR_CHIP[locale] : t("16일 예보 표"), target: getTarget }}
           fileName={fileName}
           shareUrl={shareUrl}
-          first={tripMode ? (night ? NIGHT_CAPS : ROUND_CAPS) : undefined}
+          first={tripMode ? (night ? NIGHT_CAPS : hike ? HIKE_CAPS : ROUND_CAPS) : undefined}
           onClose={() => setCapturing(false)}
         />
       )}

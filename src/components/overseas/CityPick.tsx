@@ -6,18 +6,18 @@ import { matchScore } from "@/lib/fuzzy";
 export interface CityName {
   slug: string;
   name: string;
-  en: string;
+  en?: string;
   country: string;
   aliases?: string[];
 }
 
-/** 여행지 이름으로 한 곳 고르기 */
-export function CityPick<T extends CityName>({ cities, picked, onPick }: { cities: T[]; picked: T | null; onPick: (c: T | null) => void }) {
+/** 이름으로 한 곳 고르기 (여행지·산) */
+export function CityPick<T extends CityName>({ label = "여행지", cities, picked, onPick }: { label?: string; cities: T[]; picked: T | null; onPick: (c: T | null) => void }) {
   const [text, setText] = useState("");
   const hits = useMemo(() => {
     if (picked || !text.trim()) return [];
     return cities
-      .map((c) => ({ c, s: matchScore(text, [c.name, c.en, c.country, ...(c.aliases ?? [])]) }))
+      .map((c) => ({ c, s: matchScore(text, [c.name, c.en ?? "", c.country, ...(c.aliases ?? [])]) }))
       .filter((x) => x.s != null)
       .sort((a, b) => a.s! - b.s!)
       .slice(0, 5)
@@ -27,8 +27,8 @@ export function CityPick<T extends CityName>({ cities, picked, onPick }: { citie
     <>
       <input
         type="search"
-        placeholder="여행지 이름"
-        aria-label="여행지"
+        placeholder={`${label} 이름`}
+        aria-label={label}
         autoFocus
         value={picked ? picked.name : text}
         onChange={(e) => {

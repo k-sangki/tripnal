@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { HubDaysData, HubKind } from "@/lib/hubDays";
 
-/** 등산홈·해외홈 순위 자료. 아직이면 null, 못 받으면 failed */
+/** 해외홈 순위 자료. 아직이면 null, 못 받으면 failed */
 export function useHubDays(kind: HubKind, from: string, to: string) {
   const key = `${kind}_${from}_${to}`;
   const [state, setState] = useState<{ key: string; data: HubDaysData | null; failed: boolean } | null>(null);

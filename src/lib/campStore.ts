@@ -2,8 +2,8 @@ import { cache } from "react";
 import { campId, DETAIL_SHARDS, type CampDetail, type CampList } from "@/lib/camps";
 import type { Place } from "@/lib/places";
 
-/** 고캠핑 자료를 R2에서 읽는다 (서버 전용). 자료가 없으면 null */
-export async function readCampData<T>(key: string): Promise<T | null> {
+/** 수집 작업이 올린 자료를 R2에서 읽는다 (서버 전용). 자료가 없으면 null */
+export async function readR2<T>(key: string): Promise<T | null> {
   // 바인딩 없는 개발 환경에서는 CAMP_DATA_URL 아래의 같은 이름 파일을 읽을 수 있다
   const dev = process.env.CAMP_DATA_URL;
   if (dev) {
@@ -22,13 +22,13 @@ export async function readCampData<T>(key: string): Promise<T | null> {
   }
 }
 
-export const loadCamps = () => readCampData<CampList>("camping/camps.json");
+export const loadCamps = () => readR2<CampList>("camping/camps.json");
 
 /** 시설 정보. 고캠핑에 없는 캠핑장이면 null */
 export const loadCampDetail = cache(async (slug: string): Promise<CampDetail | null> => {
   const id = campId(slug);
   if (id == null) return null;
-  return (await readCampData<Record<string, CampDetail>>(`camping/camps/${id % DETAIL_SHARDS}.json`))?.[id] ?? null;
+  return (await readR2<Record<string, CampDetail>>(`camping/camps/${id % DETAIL_SHARDS}.json`))?.[id] ?? null;
 });
 
 /** /weather/camp-{번호} 장소. 직접 고른 캠핑장은 getPlace가 찾는다 */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { loadKakaoShare, sendKakao } from "@/lib/kakaoShare";
 import { trackShare } from "@/lib/track";
 import { withUtm } from "@/lib/utm";
@@ -22,7 +22,7 @@ export function useToast() {
 }
 
 /** 티타임·1박 화면 아래 "○○에게 보내기": 카카오톡·링크 복사·캡처 */
-export function ShareCard({ title, path, kind, onCapture }: { title: string; /** "/weather/…?tee=…" */ path: string; /** 통계 이름 */ kind: string; onCapture: () => void }) {
+export function ShareCard({ title, path, kind, onCapture, children }: { title: string; /** "/weather/…?tee=…" */ path: string; /** 통계 이름 */ kind: string; onCapture: () => void; /** 단추 아래 덧붙일 링크 */ children?: ReactNode }) {
   const [toast, setToast] = useToast();
   const [kakao, setKakao] = useState<Awaited<ReturnType<typeof loadKakaoShare>> | null>(null);
 
@@ -73,6 +73,7 @@ export function ShareCard({ title, path, kind, onCapture }: { title: string; /**
           📸 캡처
         </button>
       </div>
+      {children}
       {toast}
     </section>
   );

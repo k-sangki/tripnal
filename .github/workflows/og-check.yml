@@ -9,10 +9,11 @@ jobs:
       - run: |
           set +e; mkdir -p fetched
           A="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          curl -sL -m 40 -A "$A" "https://cphoto.asiae.co.kr/listimglink/1/2026122309284556045_1797985725.jpg" -o fetched/lwt_asiae.jpg
-          curl -sL -m 40 -A "$A" "https://cdn.koreancenter.or.kr/news/photo/receive/yna/AKR20261224015500004_01_i.jpg" -o fetched/sp_yna.jpg
-          curl -sL -m 40 -A "$A" "https://file.newswire.co.kr/data/datafile2/thumb_640/2026/12/3667587525_20261222132334_7910025628.png" -o fetched/songdo.png
-          curl -sL -m 40 -A "$A" "https://cdn.specialtimes.co.kr/news/photo/202612/501275_481671_419.png" -o fetched/songdo2.png
-          for u in "https://www.fnnews.com/news/202612211016556436" "https://www.bluelinepark.com/" "https://www.bluelinepark.com/jpn/" "https://www.bluelinepark.com/chn/" "https://www.bluelinepark.com/eng/" "https://www.lwt.co.kr/" "https://www.lwt.co.kr/ja/main.do" "https://www.lwt.co.kr/zh/main.do" "https://www.lwt.co.kr/en/main.do" "https://www.busanaircruise.co.kr/"; do n=$(echo "$u" | md5sum | cut -c1-6); echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; done
+          curl -sL -m 40 -A "$A" "https://image.fnnews.com/resource/media/image/2026/12/21/202612211048422923_e.jpg" -o fetched/bl_fn.jpg
+          curl -sL -m 40 -A "$A" "https://main.bluelinepark.com/file/banner/20261215153332_01697.jpg" -o fetched/bl_b1.jpg
+          curl -sL -m 40 -A "$A" "https://main.bluelinepark.com/file/banner/20261115140904_62562.jpg" -o fetched/bl_b2.jpg
+          curl -sL -m 40 -A "$A" "https://main.bluelinepark.com/file/banner/20261027175857_62999.jpg" -o fetched/bl_b3.jpg
+          curl -sL -m 40 -A "$A" "https://www.bluelinepark.com/images/banner/screen_sub/capsule.jpg" -o fetched/bl_cap.jpg
+          for u in "https://www.bluelinepark.com/jpn/index.php" "https://www.bluelinepark.com/jpn/main.php"; do n=$(echo "$u" | md5sum | cut -c1-6); echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; done
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add fetched && git commit -qm "temp: fetched [skip ci]" && git push -q

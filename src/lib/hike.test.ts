@@ -52,6 +52,7 @@ describe("hikeRow", () => {
     const r = hikeRow(days(clear), SAT)!;
     expect(r[8]).toBe(0);
     expect(bloom(r)).toBeNull();
+    expect(bloom([1, 0, 0, 9, -9, -5, -15, 2.6, 0])).toBe("snow");
   });
   it("예보 첫날은 새벽 눈만, 칸이 모자라면 null", () => {
     expect(hikeRow(days(), addDays(SAT, -1))![7]).toBe(1.5);

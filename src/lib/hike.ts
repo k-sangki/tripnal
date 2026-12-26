@@ -108,8 +108,8 @@ export const hikeDay = ([code, rain, prob, gust, tMin, tMax]: HikeRow): VerdictD
 export const hikeWet = (r: HikeRow) => isWetDay(hikeDay(r)) || (r[2] ?? 0) >= 60;
 
 export type Bloom = "rime" | "snow" | null;
-/** 상고대 조건이면 rime, 전날부터 눈이 3cm 넘게 왔으면 snow(눈꽃) */
-export const bloom = (r: HikeRow): Bloom => (r[8] >= 2 ? "rime" : r[7] >= 3 ? "snow" : null);
+/** 상고대 조건이면 rime, 전날부터 눈이 3cm쯤 왔으면 snow(눈꽃). 화면에 보이는 반올림한 값으로 가른다 */
+export const bloom = (r: HikeRow): Bloom => (r[8] >= 2 ? "rime" : Math.round(r[7]) >= 3 ? "snow" : null);
 
 /* ---------- 순위 ---------- */
 

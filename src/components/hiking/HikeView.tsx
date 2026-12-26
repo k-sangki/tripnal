@@ -168,7 +168,7 @@ export function HikeView({
               아침 정상 기온
             </div>
             <div>
-              <b>{rime >= 2 ? "구름 속" : "구름 밖"}</b>
+              <b>{r.dawnVisibility != null && r.dawnVisibility <= 1 ? "구름 속" : "구름 밖"}</b>
               새벽 시야 {sightText(r.dawnVisibility)}
             </div>
             <div>

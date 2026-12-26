@@ -5957,3 +5957,131 @@ button.cc-col.on {
   font-size: 12.5px;
   font-weight: 600;
 }
+
+/* ---------- 등산 탭: 산 비교·산행 화면 (SK 2026-12-26) ---------- */
+.chip-select {
+  position: relative;
+  flex: none;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.chip-select.on {
+  background: var(--pine);
+  color: #fff;
+}
+.chip-select:focus-within {
+  outline: 2px solid #3fd89b;
+}
+.chip-select select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: 16px;
+}
+/* 산 이름은 자르지 않고 줄을 바꾼다 */
+.hike-rank .who b {
+  overflow: visible;
+  white-space: normal;
+}
+.hk-dates .hub-chips {
+  margin-bottom: 0;
+}
+.hk-dates button:not(.on),
+.hk-dates .chip-select:not(.on) {
+  background: var(--card);
+}
+.hk-hours {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13.5px;
+  text-align: center;
+}
+.hk-hours tr > :first-child {
+  width: 16%;
+  color: #6b7684;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+}
+.hk-hours thead th {
+  padding: 8px 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  vertical-align: top;
+}
+.hk-hours small {
+  display: block;
+  color: #0f6b52;
+  font-size: 11px;
+}
+.hk-hours tbody tr {
+  border-top: 1px solid var(--line);
+}
+.hk-hours tbody > tr > * {
+  padding: 9px 0;
+}
+.hk-hours .calm {
+  background: #e9f8f1;
+}
+.hk-hours .sky {
+  font-size: 22px;
+}
+.hk-hours .gust {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 72px;
+}
+.hk-hours .gust i {
+  width: 22px;
+  border-radius: 6px 6px 0 0;
+  background: #8fb4ad;
+}
+.hk-hours .calm .gust i {
+  background: #1fa97a;
+}
+.hk-bloom {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.hk-bloom > div {
+  padding: 12px 4px;
+  border-radius: 14px;
+  background: #eef4fd;
+  color: #4e5968;
+  font-size: 12.5px;
+  text-align: center;
+}
+.hk-bloom b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
+  font-size: 17px;
+}
+.hk-sun > div:last-child {
+  grid-column: 1 / -1;
+  background: #e9f8f1;
+}
+.hk-sum b.calm {
+  color: #0f6b52;
+}
+.rd-control {
+  display: block;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--chip);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}

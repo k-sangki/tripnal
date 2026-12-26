@@ -26,6 +26,7 @@ import {
 } from "@/lib/trip";
 import { shortDate } from "@/lib/time";
 import type { VerdictDay } from "@/lib/verdict";
+import { PickBar, PickButton } from "../hub/PickBar";
 import { ChipRow } from "../hub/WeatherRank";
 import { TripDatePicker } from "./TripDatePicker";
 
@@ -150,9 +151,7 @@ export function TripRank({
                     <small>{sub}</small>
                   </span>
                 </Link>
-                <button type="button" className="trip-add no-capture" aria-pressed={on} aria-label={`${city.name} 비교에 ${on ? "빼기" : "담기"}`} onClick={() => toggle(city)}>
-                  <i>{on ? "✓" : "+"}</i>
-                </button>
+                <PickButton name={city.name} on={on} onClick={() => toggle(city)} />
               </li>
             );
           })}
@@ -164,19 +163,13 @@ export function TripRank({
         </button>
       )}
       {picks.length > 0 && (
-        <div className="trip-bar no-capture">
-          <span>{picks.map((c) => c.name).join(" · ")}</span>
-          <button
-            type="button"
-            disabled={picks.length < 2}
-            onClick={() => {
-              trackEvent("trip_compare");
-              router.push(`/overseas/compare${tripQuery(trip)}&c=${picks.map((c) => c.slug).join(",")}`);
-            }}
-          >
-            {picks.length < 2 ? "한 곳 더 담기" : `${picks.length}곳 비교하기`}
-          </button>
-        </div>
+        <PickBar
+          names={picks.map((c) => c.name)}
+          onCompare={() => {
+            trackEvent("trip_compare");
+            router.push(`/overseas/compare${tripQuery(trip)}&c=${picks.map((c) => c.slug).join(",")}`);
+          }}
+        />
       )}
     </section>
   );

@@ -1,6 +1,7 @@
 """
 "이번 주말 날씨 좋은 곳" 페이지(/weekend)에 쓸 장소별 주말 예보를 모아 R2 weekend/latest.json에 올린다.
 함께 장소별 16일 하루 요약을 weekend/days.json에 올린다 (화면에는 안 쓰고 매일 블로그 초안에 쓴다).
+산은 산행 시간(06~18시) 요약을 hiking/days.json에 따로 올린다 (등산홈 산 비교, 기준은 src/lib/hike.ts hikeRow와 같다).
 장소 목록은 src/lib/places.ts에서 읽고, 예보는 사이트의 /api/forecast로 받는다 (점수 계산은 사이트가 한다).
 
 환경 변수: CLOUDFLARE_ACCOUNT_ID·R2_ACCESS_KEY_ID·R2_SECRET_ACCESS_KEY, R2_BUCKET(기본 tripnal-data), SITE_URL(기본 https://tripnalc.com)
@@ -77,14 +78,51 @@ def day_summary(d):
     }
 
 
+def half_up(x):
+    """JS Math.round와 같게 (.5는 위로)"""
+    return int((x + 0.5) // 1)
+
+
+def rime_slot(s):
+    """상고대가 자랄 만한 칸 (src/lib/hike.ts rimeSlot)"""
+    t, dew, vis = s.get("temp"), s.get("dew"), s.get("visibility")
+    return t is not None and t <= -2 and dew is not None and t - dew <= 2 and vis is not None and vis <= 1 and (s.get("wind") or 0) >= 1
+
+
+def hike_row(day, prev):
+    """[가장 나쁜 날씨 코드, 강수 mm, 강수확률 최대, 돌풍 최대, 최저, 최고, 12시 체감, 전날부터 아침까지 눈 cm, 상고대 칸 수]"""
+    slots = day.get("slots") or []
+    walk = [s for s in slots if 6 <= s["hour"] < 18]
+    if len(walk) < 4 or all(s.get("temp") is None for s in walk):
+        return None
+    dawn = [s for s in slots if s["hour"] < 9]
+    before = (prev or {}).get("slots") or []
+    vals = lambda k: [s[k] for s in walk if s.get(k) is not None]  # noqa: E731
+    temps, probs, gusts = vals("temp"), vals("precipProb"), vals("gust")
+    noon = next((s.get("feels") for s in walk if s["hour"] == 12), None)
+    return [
+        max(vals("code"), default=None),
+        round(sum(s.get("precip") or 0 for s in walk), 1),
+        half_up(max(probs)) if probs else None,
+        round(max(gusts), 1) if gusts else None,
+        half_up(min(temps)),
+        half_up(max(temps)),
+        None if noon is None else half_up(noon),
+        round(sum(s.get("snow") or 0 for s in before + dawn), 1),
+        sum(rime_slot(s) for s in [s for s in before if s["hour"] >= 18] + dawn),
+    ]
+
+
 def summary(p, dates):
-    """(주말 요약, 16일 전체 요약). 전체는 매일 블로그 초안(요일별 주제)에 쓴다"""
+    """(주말 요약, 16일 전체 요약, 산이면 {날짜: 산행 요약}). 전체는 매일 블로그 초안(요일별 주제)에 쓴다"""
     f = forecast(p)
+    fdays = f.get("days", [])
+    hikes = {d["date"]: hike_row(d, prev) for prev, d in zip([None, *fdays], fdays)} if p["leisure"] == "hiking" else None
     every = [day_summary(d) for d in f.get("days", [])]
     days = {d["date"]: d for d in every}
     if any(date not in days for date in dates):
-        return None, every
-    return [days[date] for date in dates], every
+        return None, every, hikes
+    return [days[date] for date in dates], every, hikes
 
 
 def main():
@@ -93,13 +131,13 @@ def main():
     a = ap.parse_args()
 
     def gather(dates):
-        result, every, failed = {}, {}, 0
+        result, every, hiking, failed = {}, {}, {}, 0
         with cf.ThreadPoolExecutor(3) as ex:
             futs = {ex.submit(summary, p, dates): p for p in places()}
             for fut in cf.as_completed(futs):
                 p = futs[fut]
                 try:
-                    s, all_days = fut.result()
+                    s, all_days, hikes = fut.result()
                 except Exception as e:  # 한두 곳 실패는 건너뛴다
                     print("실패", p["slug"], e, flush=True)
                     failed += 1
@@ -108,21 +146,35 @@ def main():
                     result[p["slug"]] = s
                 if all_days:
                     every[p["slug"]] = all_days
+                if hikes:
+                    hiking[p["slug"]] = hikes
         print(f"주말 {dates} · {len(result)}곳 · 실패 {failed}곳", flush=True)
-        return result, every
+        return result, every, hiking
 
     def this_weekend():
         return [d.isoformat() for d in weekend(dt.datetime.now(KST).date())]
 
     dates = this_weekend()
-    result, every = gather(dates)
+    result, every, hiking = gather(dates)
     # 한국 시간 자정 무렵에 돌면 모으는 도중 날짜가 바뀌어 사이트 예보에서 토요일이 빠진다
     # (2026-10-31 23:59 KST 시작 → 30곳만 모임). 주말 기간이 바뀌었으면 새 기간으로 한 번 더 모은다.
     if len(result) < 100 and this_weekend() != dates:
         dates = this_weekend()
-        result, every = gather(dates)
+        result, every, hiking = gather(dates)
     if len(result) < 100:
         sys.exit("모은 장소가 너무 적어 올리지 않음")
+
+    hike_dates = sorted({d for days in hiking.values() for d in days})
+    hike_body = json.dumps(
+        {
+            "generated": dt.datetime.now(KST).isoformat(timespec="minutes"),
+            "dates": hike_dates,
+            "places": {slug: [days.get(d) for d in hike_dates] for slug, days in sorted(hiking.items())},
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode()
+    print(f"산행 요약 {len(hiking)}곳 · {hike_dates[:1]}~{hike_dates[-1:]} · {len(hike_body)} bytes", flush=True)
 
     body = json.dumps(
         {"generated": dt.datetime.now(KST).isoformat(timespec="minutes"), "dates": dates, "places": result},
@@ -131,6 +183,7 @@ def main():
     ).encode()
     if a.dry_run:
         print(body[:500].decode(errors="ignore"))
+        print(hike_body[:500].decode(errors="ignore"))
         return
     sys.path.insert(0, os.path.dirname(__file__))
     from upload import client
@@ -145,6 +198,8 @@ def main():
     ).encode()
     s3.put_object(Bucket=bucket, Key="weekend/days.json", Body=days_body, ContentType="application/json")
     print("uploaded weekend/days.json", len(days_body), "bytes", flush=True)
+    s3.put_object(Bucket=bucket, Key="hiking/days.json", Body=hike_body, ContentType="application/json")
+    print("uploaded hiking/days.json", flush=True)
 
 
 if __name__ == "__main__":

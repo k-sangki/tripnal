@@ -43,7 +43,7 @@ export function nightsText(t: TripDates): string {
 }
 
 /** 이어서 쉬는 날(주말·대체공휴일 포함). 평일 하루만 쉬는 공휴일은 뺀다 */
-const HOLIDAYS: (TripDates & { label: string })[] = [
+export const HOLIDAYS: (TripDates & { label: string })[] = [
   { label: "신정 연휴", from: "2027-01-01", to: "2027-01-03" },
   { label: "설 연휴", from: "2027-02-06", to: "2027-02-09" },
   { label: "삼일절 연휴", from: "2027-02-27", to: "2027-03-01" },

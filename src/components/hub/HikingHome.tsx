@@ -6,18 +6,19 @@ import { useMemo, useState } from "react";
 import { AD_SLOTS } from "@/lib/adSlots";
 import { matchScore } from "@/lib/fuzzy";
 import { GOLF_WEATHER_FILTERS, passes, type GolfWeatherFilter } from "@/lib/golfDays";
-import { rowDay } from "@/lib/hubDays";
-import { dayChip, rankByWeather, weekendDays, type RankItem } from "@/lib/hubRank";
+import { hikeDates, hikeDayRow } from "@/lib/hike";
+import { weekendDays } from "@/lib/hubRank";
 import { weekdayKo } from "@/lib/time";
+import { HikeRank } from "../hiking/HikeRank";
+import { MyHikes } from "../hiking/MyHikes";
+import { useHikeDays } from "../hiking/useHikeDays";
 import { MyPlaces } from "../MyPlaces";
 import { TopAd } from "../TopAd";
 import { FoldForecast } from "./FoldForecast";
 import { HubMap } from "./HubMap";
 import { HubSearch } from "./HubSearch";
-import { useHubDays, rankState } from "./useHubDays";
 import { useNearby } from "./useNearby";
-import { useToday } from "./useToday";
-import { ChipRow, WeatherRank } from "./WeatherRank";
+import { useHourPast, useToday } from "./useToday";
 
 export interface HikingRow {
   slug: string;
@@ -60,7 +61,7 @@ function HikingCards({ list, note, show }: { list: HikingRow[]; note?: (slug: st
   );
 }
 
-/** 등산 탭 홈(/hiking, SK 2026-12-25 "골프탭과 같은 방식으로"): 검색 → 내 산 → 주말 날씨 순위 → 지도 → 산 목록 → 접어 둔 16일 예보 */
+/** 등산 탭 홈(/hiking, SK 2026-12-25 "골프탭과 같은 방식으로"): 검색 → 내 산행 → 주말에 갈 산 비교(SK 2026-12-26) → 지도 → 산 목록 → 접어 둔 16일 예보 */
 export function HikingHome({ mountains, regions, title, serverToday }: { mountains: HikingRow[]; regions: string[]; title: string; serverToday: string }) {
   const router = useRouter();
   const today = useToday(serverToday);
@@ -76,18 +77,11 @@ export function HikingHome({ mountains, regions, title, serverToday }: { mountai
   }, [text, mountains]);
 
   const days = useMemo(() => weekendDays(today), [today]);
-  const [chosen, setDate] = useState<string | null>(null);
-  const date = chosen ?? days[0];
-  const state = useHubDays("hiking", days[0], days[days.length - 1]);
-  const ranked = useMemo(() => {
-    const i = state?.data?.dates.indexOf(date) ?? -1;
-    const list: RankItem[] = [];
-    for (const m of i < 0 ? [] : mountains) {
-      const row = state!.data!.places[m.slug]?.[i];
-      if (row) list.push({ slug: m.slug, name: m.name, region: m.region, day: rowDay(row) });
-    }
-    return rankByWeather(list, "hiking", "active");
-  }, [state, mountains, date]);
+  const { state, rowOf } = useHikeDays();
+  // 아침 9시가 지나면 오늘 대신 다음 날짜를 먼저 골라 둔다
+  const late = useHourPast(9);
+  const first = useMemo(() => hikeDates(today).find((d) => !late || d.date !== today)!.date, [today, late]);
+  const names = useMemo(() => mountains.map(({ slug, name, region, aliases }) => ({ slug, name, country: region, aliases })), [mountains]);
 
   const [region, setRegion] = useState<string | null>(null);
   /** 켜면 100대 명산을 모두 펼치고, 지역·날씨 칩은 그 안에서 거른다 */
@@ -96,15 +90,17 @@ export function HikingHome({ mountains, regions, title, serverToday }: { mountai
   const toggle = (f: GolfWeatherFilter) => setFilters((xs) => (xs.includes(f) ? xs.filter((x) => x !== f) : [...xs, f]));
   /** 날씨 칩을 켰을 때 slug → 조건에 맞는 주말 요일 ("토·일") */
   const matches = useMemo(() => {
-    const d = state?.data;
-    if (!filters.length || !d) return null;
+    if (!filters.length || state !== "ready") return null;
     const out: Record<string, string> = {};
     for (const m of mountains) {
-      const ok = d.dates.filter((x, i) => days.includes(x) && d.places[m.slug]?.[i] && filters.every((f) => passes(d.places[m.slug][i]!, f)));
+      const ok = days.filter((x) => {
+        const row = rowOf(m.slug, x);
+        return row && filters.every((f) => passes(hikeDayRow(row), f));
+      });
       if (ok.length) out[m.slug] = [...new Set(ok.map(weekdayKo))].join("·");
     }
     return out;
-  }, [state, filters, mountains, days]);
+  }, [state, rowOf, filters, mountains, days]);
   const fits = (m: HikingRow) => !matches || !!matches[m.slug];
   const keep = (m: HikingRow) => (!only100 || !!m.top100) && fits(m);
   const total = mountains.filter(keep).length;
@@ -147,12 +143,11 @@ export function HikingHome({ mountains, regions, title, serverToday }: { mountai
         </section>
       )}
       <div hidden={!!found}>
+        <MyHikes mountains={names} today={today} first={first} rowOf={rowOf} />
         <div className="hub-gap">
           {/* 저장소에 담아 둔 산만. 산 페이지로 바로 간다 */}
           <MyPlaces today={today} only="hiking" onPick={(p) => router.push(`/?${new URLSearchParams({ lat: String(p.lat), lon: String(p.lon), name: p.name, act: "hiking" })}`)} />
-          <WeatherRank title="주말 산 날씨 순위" kind="hiking" regions={regions} inRegion={inRegion} items={ranked} state={rankState(state)}>
-            <ChipRow label="날짜" chips={days.map((d) => ({ id: d, label: dayChip(d, today) }))} value={date} onChange={setDate} />
-          </WeatherRank>
+          <HikeRank mountains={mountains} regions={regions} inRegion={inRegion} today={today} first={first} state={state} rowOf={rowOf} />
           <TopAd slot={AD_SLOTS.mid} fixed={{ width: 320, height: 100 }} />
         </div>
         <div className="hub-gap">
@@ -198,7 +193,7 @@ export function HikingHome({ mountains, regions, title, serverToday }: { mountai
           </div>
           {filters.length > 0 && (
             <p className="golf-count" aria-live="polite">
-              {!state ? "예보 불러오는 중…" : state.failed ? "예보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요." : `조건에 맞는 산 ${total}곳`}
+              {state === "loading" ? "예보 불러오는 중…" : state === "failed" ? "예보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요." : `조건에 맞는 산 ${total}곳`}
             </p>
           )}
         </section>

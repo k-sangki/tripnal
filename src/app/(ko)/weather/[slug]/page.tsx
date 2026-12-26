@@ -32,6 +32,7 @@ import { getLeisure } from "@/lib/leisure";
 import { getPlace, nearbyPlaces } from "@/lib/places";
 import { placeAnswerLine, placeLiveDescription, placeSchemaType, placeSummaryRows, placeTitle, topic } from "@/lib/seo";
 import { campHeadline, campReport, nightLabel, parseNight } from "@/lib/campNight";
+import { hikeHeadline, hikeReport, parseHike } from "@/lib/hike";
 import { headline, parseTee, roundReport, teeParam, teeShareTitle } from "@/lib/teeTime";
 import { KST_OFFSET_MIN, kstDate, shortDate } from "@/lib/time";
 import { verdictShareTitle } from "@/lib/verdict";
@@ -78,15 +79,20 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/wea
   const tee = place.leisure === "golf" && typeof sp.tee === "string" ? parseTee(sp.tee, kstDate()) : null;
   // 캠핑장 1박 링크(?night=)도 같다
   const night = place.leisure === "camping" && typeof sp.night === "string" ? parseNight(sp.night, kstDate()) : null;
-  const trip: Record<string, string> | null = tee ? { tee: teeParam(tee) } : night ? { night } : null;
+  // 산행 링크(?hike=)도 같다
+  const hike = place.leisure === "hiking" && typeof sp.hike === "string" ? parseHike(sp.hike, kstDate()) : null;
+  const trip: Record<string, string> | null = tee ? { tee: teeParam(tee) } : night ? { night } : hike ? { hike } : null;
   const image = trip ? `/api/og?${new URLSearchParams({ slug: place.slug, ...trip })}` : ogImage(place.slug, sp);
   // 판정 카드에서 보낸 링크는 미리보기 제목을 "○○, 11/7(토) 가도 될까?"로
   const shareTitle = tee
     ? teeShareTitle(place.name, tee, shortDate(tee.date))
     : night
       ? `${place.name} ${nightLabel(night)} 날씨`
+      : hike
+        ? `${place.name} ${shortDate(hike)} 산행 날씨`
       : verdictShareTitle(place.name, getLeisure(typeof sp.act === "string" ? sp.act : place.leisure).label, typeof sp.vd === "string" ? sp.vd : undefined);
-  const tripLine = !forecast ? null : tee ? headline(roundReport(forecast.days, tee)) : night ? campHeadline(campReport(forecast.days, night, place.lat, place.lon)) : null;
+  const hikeDay = hike && forecast ? hikeReport(forecast.days, hike) : null;
+  const tripLine = !forecast ? null : tee ? headline(roundReport(forecast.days, tee)) : night ? campHeadline(campReport(forecast.days, night, place.lat, place.lon)) : hikeDay ? hikeHeadline(hikeDay) : null;
   return {
     // 구글 결과 위에 사이트 이름(트립날씨)이 따로 나오니 뒤에 "| 트립날씨"를 붙이지 않는다
     title: { absolute: title },
@@ -115,7 +121,7 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
   if (!place) notFound();
   const camp = place.leisure === "camping" ? await loadCampDetail(place.slug) : null;
 
-  const { tee, night } = await searchParams;
+  const { tee, night, hike } = await searchParams;
   const { forecast, error: forecastError } = await loadPlaceForecast(place.lat, place.lon, place.elevation);
   logForecastStatus({ route: "/weather/[slug]", slug: place.slug, forecast, error: forecastError });
 
@@ -218,7 +224,7 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
 
   return (
     <div className="shell">
-      <SiteHeader overseasBanner={false} tab={golf ? "golf" : place.leisure === "camping" ? "camping" : undefined} />
+      <SiteHeader overseasBanner={false} tab={golf ? "golf" : place.leisure === "camping" || place.leisure === "hiking" ? place.leisure : undefined} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* 예보를 못 그린 판이나 최근 정상 폴백 판은 정상 엣지 캐시에 넣지 않는다 (src/lib/edgePageCache.ts) */}
       {!forecast && <div hidden data-forecast-missing="" />}
@@ -231,6 +237,7 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
         answerLine={forecast ? placeAnswerLine(place, forecast) : null}
         initialTee={golf && typeof tee === "string" ? tee : null}
         initialNight={place.leisure === "camping" && typeof night === "string" ? night : null}
+        initialHike={place.leisure === "hiking" && typeof hike === "string" ? hike : null}
       />
 
       {camp && !intro && <CampInfo name={place.name} detail={camp} intro />}

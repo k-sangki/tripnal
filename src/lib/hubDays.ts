@@ -3,12 +3,11 @@ import type { VerdictDay } from "@/lib/verdict";
 import type { DayForecast } from "@/lib/weather/types";
 
 /**
- * 등산홈·해외홈 날씨 순위용 하루 요약 (/api/hub-days).
+ * 해외홈 날씨 순위용 하루 요약 (/api/hub-days).
  * 하루 = 골프 1·2·3부 요약과 같은 모양 [날씨 코드, 강수 합 mm, 강수확률 최대 %, 돌풍 최대 m/s, 최저 °C, 최고 °C]
- * - hiking: collector/weekend.py의 weekend/days.json (정상 고도로 보정한 기온)
- * - overseas: collector/overseas_days.py의 overseas/days.json (현지 날짜)
+ * 자료: collector/overseas_days.py의 overseas/days.json (현지 날짜)
  */
-export type HubKind = "hiking" | "overseas";
+export type HubKind = "overseas";
 export type DayRow = GolfPartRow;
 
 export interface HubDaysData {
@@ -18,7 +17,7 @@ export interface HubDaysData {
   places: Record<string, (DayRow | null)[]>;
 }
 
-export const HUB_KINDS: readonly HubKind[] = ["hiking", "overseas"];
+export const HUB_KINDS: readonly HubKind[] = ["overseas"];
 
 const round = (x: number | null | undefined) => (x == null ? null : Math.round(x));
 
@@ -33,8 +32,8 @@ interface DaySummary {
 }
 
 /** 장소별 하루 요약 목록을 고른 기간(from~to)의 표로 */
-export function toHubDays(generated: string, places: Record<string, DaySummary[]>, from: string, to: string, keep: (slug: string) => boolean = () => true): HubDaysData {
-  const slugs = Object.keys(places).filter(keep);
+export function toHubDays(generated: string, places: Record<string, DaySummary[]>, from: string, to: string): HubDaysData {
+  const slugs = Object.keys(places);
   const dates = [...new Set(slugs.flatMap((s) => places[s].map((d) => d.date)))].filter((d) => d >= from && d <= to).sort();
   const out: HubDaysData["places"] = {};
   for (const s of slugs) {

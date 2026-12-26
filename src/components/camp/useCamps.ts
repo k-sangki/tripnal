@@ -1,23 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { CampNightsData, NightRow } from "@/lib/campNight";
 import { cellKey, mergeCamps, type CampList, type CampRow, type CampTuple } from "@/lib/camps";
-
-function useJson<T>(url: string) {
-  const [state, setState] = useState<{ data: T | null; failed: boolean } | null>(null);
-  useEffect(() => {
-    let alive = true;
-    fetch(url)
-      .then((r) => (r.ok ? (r.json() as Promise<T>) : Promise.reject(r.status)))
-      .then((data) => alive && setState({ data, failed: false }))
-      .catch(() => alive && setState({ data: null, failed: true }));
-    return () => {
-      alive = false;
-    };
-  }, [url]);
-  return state;
-}
+import { useJson } from "../hub/useJson";
 
 const NONE: CampTuple[] = [];
 

@@ -9,11 +9,7 @@ jobs:
       - run: |
           set +e; mkdir -p fetched
           A="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          curl -sL -m 40 -A "$A" "https://image.fnnews.com/resource/media/image/2026/12/21/202612211048422923_e.jpg" -o fetched/bl_fn.jpg
-          curl -sL -m 40 -A "$A" "https://main.bluelinepark.com/file/banner/20261215153332_01697.jpg" -o fetched/bl_b1.jpg
-          curl -sL -m 40 -A "$A" "https://main.bluelinepark.com/file/banner/20261115140904_62562.jpg" -o fetched/bl_b2.jpg
-          curl -sL -m 40 -A "$A" "https://main.bluelinepark.com/file/banner/20261027175857_62999.jpg" -o fetched/bl_b3.jpg
-          curl -sL -m 40 -A "$A" "https://www.bluelinepark.com/images/banner/screen_sub/capsule.jpg" -o fetched/bl_cap.jpg
-          for u in "https://www.bluelinepark.com/jpn/index.php" "https://www.bluelinepark.com/jpn/main.php"; do n=$(echo "$u" | md5sum | cut -c1-6); echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; done
+          curl -sL -m 40 -A "$A" "https://cphoto.asiae.co.kr/listimglink/1/2026122510022358676_1798160543.png" -o fetched/jeju_asiae.png
+          for u in "https://www.visitjeju.net/u/3ri" "https://www.visitjeju.net/jp/" "https://www.visitjeju.net/zh_tw/" "https://www.seoul.go.kr/story/bell/pc.html" "https://www.seoul.go.kr/story/bell/mobile.html" "https://www.segye.com/newsView/20261227505774" "https://news.nate.com/view/20261227n04716"; do n=$(echo "$u" | md5sum | cut -c1-6); echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; done
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add fetched && git commit -qm "temp: fetched [skip ci]" && git push -q

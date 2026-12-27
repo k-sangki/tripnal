@@ -9,7 +9,11 @@ jobs:
       - run: |
           set +e; mkdir -p fetched
           A="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          curl -sL -m 40 -A "$A" "https://cphoto.asiae.co.kr/listimglink/1/2026122510022358676_1798160543.png" -o fetched/jeju_asiae.png
-          for u in "https://www.visitjeju.net/u/3ri" "https://www.visitjeju.net/jp/" "https://www.visitjeju.net/zh_tw/" "https://www.seoul.go.kr/story/bell/pc.html" "https://www.seoul.go.kr/story/bell/mobile.html" "https://www.segye.com/newsView/20261227505774" "https://news.nate.com/view/20261227n04716"; do n=$(echo "$u" | md5sum | cut -c1-6); echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; done
+          curl -sL -m 40 -A "$A" "https://www.seoul.go.kr/story/bell/images/fb-pic-2027.jpg" -o fetched/bell_fb.jpg
+          curl -sL -m 40 -A "$A" "https://www.seoul.go.kr/story/bell/images/2027/img_title.png" -o fetched/bell_title.png
+          curl -sL -m 40 -A "$A" "https://www.seoul.go.kr/story/bell/images/2027/img_sheep.png" -o fetched/bell_sheep.png
+          curl -sL -m 40 -A "$A" "https://img1.newsis.com/2026/12/24/NISI20261224_0002329598_web.jpg" -o fetched/bs_newsis.jpg
+          curl -sL -m 40 -A "$A" "https://image.fnnews.com/resource/media/image/2026/12/24/202612240939095374_l.png" -o fetched/bs_kv.png
+          curl -sL -m 40 -A "$A" "https://www.segye.com/content/image/2026/12/27/20261227505996.jpg" -o fetched/bell_segye.jpg
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add fetched && git commit -qm "temp: fetched [skip ci]" && git push -q

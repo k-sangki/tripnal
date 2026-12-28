@@ -9,11 +9,10 @@ jobs:
       - run: |
           set +e; mkdir -p fetched
           A="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          curl -sL -m 40 -A "$A" "https://www.seoul.go.kr/story/bell/images/fb-pic-2027.jpg" -o fetched/bell_fb.jpg
-          curl -sL -m 40 -A "$A" "https://www.seoul.go.kr/story/bell/images/2027/img_title.png" -o fetched/bell_title.png
-          curl -sL -m 40 -A "$A" "https://www.seoul.go.kr/story/bell/images/2027/img_sheep.png" -o fetched/bell_sheep.png
-          curl -sL -m 40 -A "$A" "https://img1.newsis.com/2026/12/24/NISI20261224_0002329598_web.jpg" -o fetched/bs_newsis.jpg
-          curl -sL -m 40 -A "$A" "https://image.fnnews.com/resource/media/image/2026/12/24/202612240939095374_l.png" -o fetched/bs_kv.png
-          curl -sL -m 40 -A "$A" "https://www.segye.com/content/image/2026/12/27/20261227505996.jpg" -o fetched/bell_segye.jpg
+          curl -sL -m 40 -A "$A" "https://mediahub.seoul.go.kr/uploads/mediahub/2026/12/FNKbnObcmFvZLNTDRNDihXCvWlSBFLvF.png?ver=1.0" -o fetched/sl_gwh.png
+          curl -sL -m 40 -A "$A" "https://img.segye.com/content/image/2026/11/28/20261128503339.jpg" -o fetched/pc1.jpg
+          curl -sL -m 40 -A "$A" "https://img.segye.com/content/image/2026/11/28/20261128503338.jpg" -o fetched/pc2.jpg
+          curl -sL -m 40 -A "$A" "https://img.segye.com/content/image/2026/11/28/20261128503337.jpg" -o fetched/pc3.jpg
+          for u in "http://www.pcsongeo.com/" "https://www.pcsongeo.com/" "https://mediahub.seoul.go.kr/archives/2020235" "https://www.seoul.go.kr/story/seoullight/pc.html"; do n=$(echo "$u" | md5sum | cut -c1-6); echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; done
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add fetched && git commit -qm "temp: fetched [skip ci]" && git push -q

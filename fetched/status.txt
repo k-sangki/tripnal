@@ -1,0 +1,4 @@
+http://www.pcsongeo.com/ b05923 000 http://www.pcsongeo.com/
+https://www.pcsongeo.com/ 6ffdeb 000 https://www.pcsongeo.com/
+https://mediahub.seoul.go.kr/archives/2020235 42bb26 200 https://mediahub.seoul.go.kr/archives/2020235
+https://www.seoul.go.kr/story/seoullight/pc.html 1d64bd 200 https://www.seoul.go.kr/common/errorAccess.html

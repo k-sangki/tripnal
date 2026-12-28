@@ -9,10 +9,6 @@ jobs:
       - run: |
           set +e; mkdir -p fetched
           A="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          curl -sL -m 40 -A "$A" "https://mediahub.seoul.go.kr/uploads/mediahub/2026/12/FNKbnObcmFvZLNTDRNDihXCvWlSBFLvF.png?ver=1.0" -o fetched/sl_gwh.png
-          curl -sL -m 40 -A "$A" "https://img.segye.com/content/image/2026/11/28/20261128503339.jpg" -o fetched/pc1.jpg
-          curl -sL -m 40 -A "$A" "https://img.segye.com/content/image/2026/11/28/20261128503338.jpg" -o fetched/pc2.jpg
-          curl -sL -m 40 -A "$A" "https://img.segye.com/content/image/2026/11/28/20261128503337.jpg" -o fetched/pc3.jpg
-          for u in "http://www.pcsongeo.com/" "https://www.pcsongeo.com/" "https://mediahub.seoul.go.kr/archives/2020235" "https://www.seoul.go.kr/story/seoullight/pc.html"; do n=$(echo "$u" | md5sum | cut -c1-6); echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; done
+          for u in "https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_2_1.jsp?cid=661861" "https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_2_1.jsp?cid=386053"; do n=$(echo "$u" | md5sum | cut -c1-6); echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; grep -o "https://tong.visitkorea.or.kr/cms/resource/[0-9]*/[0-9]*_image2_1\.[A-Za-z]*" fetched/p_$n.html | sort -u | head -6 > fetched/list_$n.txt; i=0; for img in $(cat fetched/list_$n.txt); do i=$((i+1)); curl -sL -m 40 -A "$A" "$img" -o fetched/img_${n}_$i.jpg; done; done
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add fetched && git commit -qm "temp: fetched [skip ci]" && git push -q

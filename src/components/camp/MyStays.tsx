@@ -9,6 +9,7 @@ import { searchCamps, type CampRow } from "@/lib/camps";
 import { addStay } from "@/lib/stays";
 import { dayAway } from "@/lib/teeTime";
 import { shortDate } from "@/lib/time";
+import { NO_FULL_AD } from "@/lib/adSlots";
 import { trackEvent } from "@/lib/track";
 import { NightPicker } from "./NightPicker";
 import { useStays } from "./useStays";
@@ -91,7 +92,7 @@ export function MyStays({ camps, today, firstNight }: { camps: CampRow[]; today:
         <ul className="round-list">
           {stays.map((s) => (
             <li key={`${s.slug} ${s.night}`}>
-              <Link href={`/weather/${s.slug}?night=${s.night}`} prefetch={false}>
+              <Link href={`/weather/${s.slug}?night=${s.night}`} prefetch={false} {...NO_FULL_AD}>
                 <span className="when">
                   {dayAway(s.night, today)}
                   <br />

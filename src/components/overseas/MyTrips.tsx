@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { dayAway } from "@/lib/teeTime";
+import { NO_FULL_AD } from "@/lib/adSlots";
 import { trackEvent } from "@/lib/track";
 import { degrees, nightsText, tripLabel, tripNormal, tripQuery, tripWeather, usualWet, type MonthRow, type TripDates } from "@/lib/trip";
 import { addTrip } from "@/lib/trips";
@@ -64,7 +65,7 @@ export function MyTrips({
         <ul className="round-list">
           {trips.map((t) => (
             <li key={`${t.slug} ${t.from}`}>
-              <Link href={`/overseas/${t.slug}${tripQuery(t)}`} prefetch={false}>
+              <Link href={`/overseas/${t.slug}${tripQuery(t)}`} prefetch={false} {...NO_FULL_AD}>
                 <span className="when">
                   {t.from < today ? "여행 중" : dayAway(t.from, today)}
                   <br />

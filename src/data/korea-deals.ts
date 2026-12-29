@@ -13,6 +13,9 @@
  * 6. 영어판(/en/deals, 2026-12-24 SK "영어도 일어·중국어와 싱크"): 일본 출발 노선처럼 특정 나라 사람만 쓰는 혜택이 아니면
  *    text.en·imageCredit.en도 함께 적는다. 출처 이름이 새로 나오면 SOURCE_NAMES에 중국어·영어 이름을 넣는다.
  */
+import { chipPeriod, clampPeriod, lastDay } from "@/lib/period";
+import { addDays } from "@/lib/time";
+
 export type DealLocale = "ja" | "zh" | "en";
 
 export type DealImageSourceType = "official" | "ai-fallback";
@@ -58,6 +61,8 @@ export type Deal = {
   officialUrl: string | Partial<Record<DealLocale, string>>;
   /** 기간 날씨로 이어 줄 장소 (외국어 장소 페이지 slug) */
   weather?: string;
+  /** 날씨 링크가 열 날짜. 기간은 길지만 볼거리가 특정한 날에 있을 때만 적는다 (제야 행사 = 12/31~1/1). 없으면 start~end로 정한다 */
+  weatherDays?: [from: string, to: string];
   /** 공유 그림 오른쪽 그림 (src/app/api/og/dealArt.ts) */
   art?: "xmas" | "plane";
   /** 공유 그림 오른쪽 사진의 출처 (사진은 src/app/api/og/dealPhotos.ts, 있으면 art 대신) */
@@ -389,6 +394,7 @@ export const DEALS: Deal[] = [
     imageCredit: { ja: "公式画像：ソウル市", zh: "官方圖片：首爾市", en: "Official image: Seoul Metropolitan Government" },
     officialUrl: "https://www.seoul.go.kr/story/bell/pc.html",
     weather: "seoul",
+    weatherDays: ["2026-12-31", "2027-01-01"],
     source: { name: "ソウル市", url: "https://www.seoul.go.kr/story/bell/pc.html", date: "2026-12-27" },
     checked: "2026-12-28",
     text: {
@@ -446,6 +452,7 @@ export const DEALS: Deal[] = [
     imageCredit: { ja: "公式写真：ロッテ物産", zh: "官方照片：樂天物產", en: "Official photo: Lotte Corporation" },
     officialUrl: "https://view.asiae.co.kr/en/article/2026122309302499578",
     weather: "seoul",
+    weatherDays: ["2026-12-31", "2027-01-01"],
     source: { name: "聯合ニュース（ロッテ物産・ソウル松坡区発表）", url: "https://www.koreancenter.or.kr/news/articleView.html?idxno=1458705", date: "2026-12-24" },
     checked: "2026-12-27",
     text: {
@@ -507,6 +514,7 @@ export const DEALS: Deal[] = [
     },
     officialUrl: "https://view.asiae.co.kr/en/article/2026122313165406205",
     weather: "seoul",
+    weatherDays: ["2026-12-31", "2027-01-01"],
     source: { name: "京郷新聞・聯合ニュース（主催：ソウル中区）", url: "https://khan.co.kr/article/202612231351001", date: "2026-12-23" },
     checked: "2026-12-26",
     text: {
@@ -796,6 +804,7 @@ export const DEALS: Deal[] = [
       en: "https://www.gwangallimdrone.co.kr/notice-en/gwangalli-m-dronexlaser-show-dec-31-thu-new-years-countdown-special-show",
     },
     weather: "gwangalli-beach",
+    weatherDays: ["2026-12-31", "2027-01-01"],
     source: { name: "釜山広域市・水営区（広安里Mドローンショー公式）", url: "https://www.busan.go.kr/eng/bsnews01/1766064", date: "2026-12-03" },
     checked: "2026-12-23",
     text: {
@@ -1647,6 +1656,21 @@ export function dealStatus(d: Deal, today: string): DealStatus {
   if (d.end && d.end < today) return "ended";
   if (d.start > today) return "soon";
   return "live";
+}
+
+/**
+ * 혜택 카드의 날씨 링크가 열 기간 (2026-12-29 SK). 없으면 null = 날씨 화면 기본 기간(주말).
+ * - 사흘까지인 행사(해맞이·제야)는 그 날들 그대로
+ * - 긴 행사는 주말이 기간 안이면 기본 그대로, 아직 안 시작했거나 주말 전에 끝나면 남은 기간의 처음 이틀
+ * - 16일 예보 밖이면 null
+ */
+export function dealWeatherPeriod(d: Deal, today: string): { from: string; to: string } | null {
+  const [start, end] = d.weatherDays ?? [d.start, d.end ?? "9999-12-31"];
+  if (start > lastDay(today) || end < today) return null;
+  const { from, to } = clampPeriod(start, end, today);
+  if (daysBetween(from, to) <= 2) return { from, to };
+  const w = chipPeriod("weekend", today);
+  return w.from >= from && w.to <= to ? null : { from, to: addDays(from, 1) };
 }
 
 /** 두 KST 날짜 사이 날 수 */

@@ -8,6 +8,7 @@ import { loadSdk, sdkSearch } from "@/lib/kakaoSdk";
 import { guessLeisure } from "@/lib/leisure";
 import { useRouter } from "next/navigation";
 import { foreignMatch, romanName } from "@/lib/foreignSearch";
+import type { SpotHit } from "@/lib/spotSearch";
 import { placeText } from "@/data/places-i18n";
 import { isForeignLocale, type Locale } from "@/lib/i18n";
 import { markPicked } from "./WelcomePopup";
@@ -66,7 +67,8 @@ export function localMatches(places: Place[], term: string, locale: Locale = "ko
     .map(({ p, f }): SearchItem => {
       if (isForeignLocale(locale)) {
         const tx = placeText(p.slug, locale);
-        return { name: tx?.name ?? `${romanName(p.slug)} · ${p.name}`, address: tx?.region ?? p.region, lat: p.lat, lon: p.lon, elevation: p.elevation, act: p.leisure };
+        // 외국어 이름만으로는 지도·택시에서 쓰기 어려워 한글 이름을 같이 보인다 (2026-12-29 SK)
+        return { name: tx?.name ?? `${romanName(p.slug)} · ${p.name}`, address: tx ? `${tx.region} · ${p.name}` : p.region, lat: p.lat, lon: p.lon, elevation: p.elevation, act: p.leisure };
       }
       return f
         ? { name: f.name, address: `${p.name} · ${p.region}`, lat: p.lat, lon: p.lon, href: f.href, lang: f.label }
@@ -104,6 +106,27 @@ export function withOverseas(list: Destination[] | null, term: string, domestic:
   return list ? [...overseasMatches(list, term), ...domestic] : domestic;
 }
 
+/** 외국어 이름으로 찾은 관광지를 한글 검색어로 다시 찾는다. 한 곳이 실패해도 나머지는 보인다 */
+async function searchSpots(hits: SpotHit[], locale: Locale, signal: AbortSignal): Promise<{ item: SearchItem; exact: boolean }[]> {
+  if (!hits.length) return [];
+  const { pickSpot } = await import("@/lib/spotSearch");
+  const found = await Promise.all(
+    hits.map(async ({ spot, exact }) => {
+      const item = pickSpot(spot, await searchRemote(spot.query, signal).catch(() => []), locale);
+      return item && { item, exact };
+    }),
+  );
+  return found.filter((x) => x != null);
+}
+
+/** 이름이 똑같은 관광지 → 우리 장소 → 이름이 비슷한 관광지 → 카카오. 가까운 같은 곳은 한 번만 */
+export function mergeSpots(spots: { item: SearchItem; exact: boolean }[], local: SearchItem[], remote: PlaceResult[]): SearchItem[] {
+  const pickBy = (exact: boolean) => spots.filter((x) => x.exact === exact).map((x) => x.item);
+  const close = (a: PlaceResult, b: PlaceResult) => Math.abs(a.lat - b.lat) < 0.0005 && Math.abs(a.lon - b.lon) < 0.0005;
+  const head = [...pickBy(true), ...local, ...pickBy(false)];
+  return merge(head, remote.filter((r) => !spots.some((x) => close(x.item, r))));
+}
+
 /** 우리 장소 결과를 앞에 두고, 이름이 같고 가까운(약 2km) 카카오 결과는 뺀다 */
 export function merge<T extends PlaceResult>(local: T[], remote: T[]): T[] {
   const near = (a: PlaceResult, b: PlaceResult) => Math.abs(a.lat - b.lat) < 0.02 && Math.abs(a.lon - b.lon) < 0.02;
@@ -130,6 +153,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const places = useRef<Place[] | null>(null);
   const overseas = useRef<Destination[] | null>(null);
+  const findSpots = useRef<((term: string) => SpotHit[]) | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   // 검색 결과가 오기 전에 Enter(키보드 "검색")를 누르면, 그 검색어의 결과가 오는 대로 첫 번째를 고른다
   const pendingEnter = useRef<string | null>(null);
@@ -152,6 +176,7 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
   const loadPlaces = () => {
     if (!places.current) import("@/lib/places").then((m) => (places.current = m.PLACES));
     if (!overseas.current) import("@/lib/overseas").then((m) => (overseas.current = m.DESTINATIONS));
+    if (!findSpots.current) import("@/lib/spotSearch").then((m) => (findSpots.current = m.spotMatches));
     // 카카오 SDK도 미리 불러 둔다 (첫 검색 대기 줄이기)
     if (!sdkBroken) loadSdk().catch(() => (sdkBroken = true));
   };
@@ -169,9 +194,12 @@ export function SearchBar({ onSelect, onLocate, locating }: Props) {
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
       try {
-        const remote = await searchRemote(term, ctrl.signal);
+        const [remote, spots] = await Promise.all([
+          searchRemote(term, ctrl.signal),
+          searchSpots(findSpots.current?.(term) ?? [], locale, ctrl.signal),
+        ]);
         if (ctrl.signal.aborted) return;
-        const merged = withOverseas(foreign ? null : overseas.current, term, merge(places.current ? localMatches(places.current, term, locale) : [], remote));
+        const merged = withOverseas(foreign ? null : overseas.current, term, mergeSpots(spots, places.current ? localMatches(places.current, term, locale) : [], remote));
         setResults(merged);
         doneFor.current = term;
         if (pendingEnter.current === term && merged[0]) return pickRef.current(merged[0]);

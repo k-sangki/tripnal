@@ -16,3 +16,9 @@ export const AD_SLOTS = {
   /* 반응형 단위에 349×100 같은 비표준 크기를 요청하니 아이폰에서 unfilled → 고정 320×100 단위(SK 12/17 생성) */
   mid: "9830473039",
 };
+
+/**
+ * 저장한 일정을 여는 링크에 붙인다: 다시 찾아온 사람이 자기 일정을 열 때는 전면 광고(비네트)를 띄우지 않는다 (2026-12-29 SK).
+ * 애드센스 공식 방법: https://support.google.com/adsense/answer/17016693
+ */
+export const NO_FULL_AD = { "data-google-vignette": "false" } as const;

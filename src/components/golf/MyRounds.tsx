@@ -9,6 +9,7 @@ import { weekendDays } from "@/lib/hubRank";
 import { addRound } from "@/lib/rounds";
 import { dayAway, parseTee, roundBrief, roundReport } from "@/lib/teeTime";
 import { shortDate } from "@/lib/time";
+import { NO_FULL_AD } from "@/lib/adSlots";
 import { trackEvent } from "@/lib/track";
 import type { GolfRow } from "../GolfFinder";
 import { TeePicker } from "./TeePicker";
@@ -98,7 +99,7 @@ export function MyRounds({ courses, today }: { courses: GolfRow[]; today: string
         <ul className="round-list">
           {rounds.map((r) => (
             <li key={`${r.slug} ${r.tee}`}>
-              <Link href={`/weather/${r.slug}?tee=${r.tee}`} prefetch={false}>
+              <Link href={`/weather/${r.slug}?tee=${r.tee}`} prefetch={false} {...NO_FULL_AD}>
                 <span className="when">
                   {dayAway(r.tee.slice(0, 10), today)}
                   <br />

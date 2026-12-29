@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, type MouseEvent } from "react";
 import {
   DEALS,
   daysBetween,
   dealStatus,
+  dealWeatherPeriod,
   kstToday,
   resolveOfficialUrl,
   sourceName,
@@ -109,6 +111,16 @@ function Card({ d, s, today, locale }: { d: Deal; s: DealStatus; today: string; 
   const tag = s === "soon" ? t.soon(daysBetween(today, d.start)) : s === "live" ? t.live : t.ended(md(d.end!));
   const officialUrl = resolveOfficialUrl(d, locale);
   const credit = d.imageCredit[locale] ?? (locale === "en" ? undefined : (d.imageCredit.ja ?? d.imageCredit.zh));
+  const router = useRouter();
+  // 행사 날짜로 연다. href는 날짜 없는 원래 주소라 검색 로봇은 날짜 주소를 따라가지 않는다
+  const openWeather = (e: MouseEvent<HTMLAnchorElement>) => {
+    const p = dealWeatherPeriod(d, kstToday());
+    if (!p) return;
+    e.preventDefault();
+    const url = `${localePath(locale, `/weather/${d.weather}`)}?from=${p.from}&to=${p.to}`;
+    if (e.metaKey || e.ctrlKey || e.shiftKey) window.open(url, "_blank", "noopener");
+    else router.push(url);
+  };
   const isAi = d.imageSourceType === "ai-fallback";
 
   return (
@@ -143,7 +155,7 @@ function Card({ d, s, today, locale }: { d: Deal; s: DealStatus; today: string; 
               <ExternalArrowIcon />
             </a>
             {s !== "ended" && d.weather && (
-              <Link className="deal-weather" href={localePath(locale, `/weather/${d.weather}`)}>
+              <Link className="deal-weather" href={localePath(locale, `/weather/${d.weather}`)} onClick={openWeather}>
                 {t.weather(t.places[d.weather] ?? d.weather)}
               </Link>
             )}

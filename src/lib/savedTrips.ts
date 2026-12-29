@@ -10,8 +10,14 @@ interface Trip {
 }
 
 /** key: 저장소 이름이자 바뀜을 알리는 이벤트 이름, when: 정렬·구분에 쓰는 날짜 글("YYYY-MM-DD…"), shape: 그 글의 형식,
- *  last: 이 날이 지나면 목록에서 뺀다 (기본은 when의 날짜) */
-export function tripStore<T extends Trip>(key: string, when: (x: T) => string, shape: RegExp, last: (x: T) => string = (x) => when(x).slice(0, 10)) {
+ *  last: 이 날이 지나면 목록에서 뺀다 (기본은 when의 날짜), same: 같은 일정인지 (기본은 곳과 날짜가 모두 같을 때) */
+export function tripStore<T extends Trip>(
+  key: string,
+  when: (x: T) => string,
+  shape: RegExp,
+  last: (x: T) => string = (x) => when(x).slice(0, 10),
+  same: (a: T, b: T) => boolean = (a, b) => a.slug === b.slug && when(a) === when(b),
+) {
   /** 저장소 글을 읽어 지난 것·깨진 것을 빼고 가까운 순으로 */
   const upcoming = (raw: string | null, today: string): T[] => {
     let list: unknown;
@@ -53,7 +59,6 @@ export function tripStore<T extends Trip>(key: string, when: (x: T) => string, s
     window.dispatchEvent(new Event(key));
   };
 
-  const same = (a: T, b: T) => a.slug === b.slug && when(a) === when(b);
   const others = (x: T, today: string) => upcoming(raw(), today).filter((y) => !same(x, y));
 
   return {

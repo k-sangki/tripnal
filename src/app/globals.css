@@ -281,6 +281,10 @@ a[data-nocrawl] {
 .o-search {
   order: 1;
 }
+/* 메인 "다가오는 일정": 검색창 바로 아래 */
+.o-plan {
+  order: 1;
+}
 /* 날씨 검색이 중심: 검색 → 지도 → 장소 → 기간 → 판정 → 예보표 (SK 2026-11-10) */
 .o-map {
   order: 2;
@@ -6100,4 +6104,77 @@ button.cc-col.on {
   font-size: 14px;
   font-weight: 700;
   text-align: center;
+}
+
+/* ---------- 메인 "다가오는 일정" (SK 2026-12-29 시안) ---------- */
+.plans ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plans li + li {
+  border-top: 1px solid var(--line);
+}
+.plans li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+.plans li:first-child a {
+  padding-top: 0;
+}
+.plans .when {
+  flex: none;
+  width: 52px;
+  padding: 8px 0;
+  border-radius: 12px;
+  background: #e9f8f1;
+  color: var(--pine);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+}
+.plans .when small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.plans .who {
+  flex: 1;
+  min-width: 0;
+}
+.plans .who b {
+  font-size: 15.5px;
+}
+.plans .who small {
+  display: block;
+  margin-top: 2px;
+  color: #4a5560;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.nb {
+  white-space: nowrap;
+}
+.plans .chg {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: #fff4d6;
+  color: #5c4400;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.plans .chg em {
+  margin-right: 5px;
+  color: #7a5c10;
+  font-style: normal;
+  font-weight: 600;
+}
+.plans li a > i {
+  color: #9aa4ae;
+  font-style: normal;
 }

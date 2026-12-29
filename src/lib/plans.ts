@@ -5,6 +5,7 @@ import { daySummaries, rowDay, toHubDays } from "@/lib/hubDays";
 import { isSnow } from "@/lib/hubRank";
 import { muldae } from "@/lib/muldae";
 import type { Round } from "@/lib/rounds";
+import { seaDay } from "@/lib/seaDays";
 import type { SavedSea } from "@/lib/seas";
 import type { Stay } from "@/lib/stays";
 import { parseTee, roundReport } from "@/lib/teeTime";
@@ -119,7 +120,8 @@ export function planWeather(p: Plan, days: DayForecast[], at: { lat: number; lon
   if (p.kind === "sea") {
     const d = days.find((x) => x.date === p.date);
     if (!d) return null;
-    const { wave, gust } = seaValues(d);
+    const { wave, gust: g } = seaDay(d);
+    const gust = round(g);
     const parts = [muldae(p.date), wave == null ? "" : `파도 ${wave.toFixed(1)}m`, gust == null ? "" : `돌풍 ${gust}m/s`].filter(Boolean);
     return { parts, snow: false, values: some({ wave, gust }) };
   }
@@ -128,13 +130,6 @@ export function planWeather(p: Plan, days: DayForecast[], at: { lat: number; lon
   // 여행 날짜가 모두 예보 안에 있을 때만 (예보와 평년을 섞지 않는다)
   const w = rows.length === diffDays(from, p.to!) + 1 && rows.every((r) => r) ? tripWeather(rows.map((r) => rowDay(r!))) : null;
   return w && { parts: [`낮 ${degrees(...w.hi)}`, `${w.snow ? "눈" : "비"} ${w.wet}일`], snow: w.snow, values: { hi: w.hi[1], wet: w.wet } };
-}
-
-/** 낮(06~18시) 가장 높은 파도와 가장 센 돌풍 */
-export function seaValues(d: DayForecast): { wave: number | null; gust: number | null } {
-  const day = d.slots.filter((s) => s.hour >= 6 && s.hour < 18);
-  const wave = hi(day.map((s) => s.wave));
-  return { wave: wave == null ? null : Math.round(wave * 10) / 10, gust: round(hi(day.map((s) => s.gust))) };
 }
 
 /** 예보가 아직 없는 여행: 날짜와 평년값 */

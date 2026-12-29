@@ -48,6 +48,7 @@ import { trackEvent } from "@/lib/track";
 import { FavButton } from "./FavButton";
 import { MyPlaces } from "./MyPlaces";
 import { PlanCard } from "./PlanCard";
+import { TideCard } from "./sea/TideCard";
 import { markPicked, WelcomePopup } from "./WelcomePopup";
 import { Flag, withFlags } from "./Flag";
 
@@ -169,6 +170,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
   // 캠핑장 1박 화면도 같다
   const campSlug = initialPlace?.slug && initialLeisure === "camping" && !foreign ? initialPlace.slug : null;
   const night = useMemo(() => (campSlug ? parseNight(initialNight, today) : null), [campSlug, initialNight, today]);
+  /** 물때 탭 "내 바다"에 저장할 수 있는 항구 페이지 */
+  const seaSlug = initialPlace?.slug && initialLeisure === "fishing" && !foreign ? initialPlace.slug : null;
   // 산행 화면도 같다
   const hikeSlug = initialPlace?.slug && initialLeisure === "hiking" && !foreign ? initialPlace.slug : null;
   const hike = useMemo(() => (hikeSlug ? parseHike(initialHike, today) : null), [hikeSlug, initialHike, today]);
@@ -469,6 +472,10 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
             </div>
           )}
         </div>
+        {/* 바다 활동이고 만조·간조 자료가 있는 곳: 고른 첫날의 물때 곡선 (SK 2026-12-29) */}
+        {forecast && !farOn && !foreign && !simple && !tripMode && leisure.group === "marine" && (
+          <TideCard key={`${forecast.latitude},${forecast.longitude} ${period.from}`} days={forecast.days} from={period.from} today={today} station={forecast.tideStation} port={seaSlug && place ? { slug: seaSlug, name: place.name } : null} />
+        )}
         {/* 모바일: 날짜 선택 카드와 예보 사이 낮은 배너 (높이 100px 고정, 비면 아래 띠가 보여 흔들림 없음. SK 2026-12-17) */}
         {ads && !tripMode && <TopAd className="ad-mid" slot={AD_SLOTS.mid} fixed={{ width: 320, height: 100 }} house={MID_HOUSE[locale]} />}
         {ads && !tripMode && (

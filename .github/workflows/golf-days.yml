@@ -3,7 +3,7 @@ name: Golf days
 # 전국 골프장 보기(/golf) 날씨 필터용 골프장 1·2·3부 요약(R2 golf/days.json)만 따로 다시 만들 때 손으로 돌린다.
 # what=overseas면 해외홈 순위용 도시 요약(R2 overseas/days.json)만 만든다.
 # what=camping이면 캠핑홈 순위용 밤 요약(R2 camping/nights.json)만 만든다.
-# what=hiking이면 등산홈 산 비교용 산행 요약(R2 hiking/days.json)과 주말 요약(weekend/)을 만든다.
+# what=hiking이면 등산홈 산 비교용 산행 요약(R2 hiking/days.json)과 물때 탭 바다 비교용 요약(R2 sea/days.json), 주말 요약(weekend/)을 만든다.
 # what=camps면 캠핑장 목록·시설(R2 camping/camps.json, 고캠핑 공개 자료)을 새로 받는다. 이것만 매주 월요일 새벽에도 돈다.
 # 평소에는 collect.yml의 golf 잡이 하루 두 번 만든다.
 on:

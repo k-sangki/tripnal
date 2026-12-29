@@ -37,8 +37,8 @@ const windText = (x: TideItem) =>
   `${x.wind == null ? "바람 -" : `바람 ${Math.round(x.wind)}m/s`} · ${x.gust == null ? "돌풍 -" : `돌풍 ${Math.round(x.gust)}m/s`}`;
 
 /**
- * 물때표 바다 고르기와 캡처 공유. 처음엔 전체를 보여 주고(검색 로봇도 전체를 본다),
- * 서해·남해·동해·제주를 누르면 그 바다만 남긴다. 같은 칩을 다시 누르면 전체로 돌아간다.
+ * 바다별 오늘 물때표와 캡처 공유. 서해·남해·동해·제주를 누르면 그 바다를 펼친다 (SK 2026-12-29).
+ * 접힌 목록도 문서에는 남긴다. 아무것도 펼치지 않았으면 캡처는 전체로 한다.
  */
 export function TideBoard({ seas, week, dateText }: { seas: TideSea[]; week: TideWeekDay[]; dateText: string }) {
   const [pick, setPick] = useState<string | null>(null);
@@ -52,15 +52,13 @@ export function TideBoard({ seas, week, dateText }: { seas: TideSea[]; week: Tid
   return (
     <>
       <nav className="tf-chips tide-chips" aria-label="바다" style={{ marginTop: 12 }}>
-        <button type="button" className={pick ? undefined : "on"} aria-pressed={!pick} onClick={() => setPick(null)}>
-          전체
-        </button>
         {seas.map((s) => (
           <button
             key={s.id}
             type="button"
             className={pick === s.id ? "on" : undefined}
-            aria-pressed={pick === s.id}
+            aria-expanded={pick === s.id}
+            aria-controls={s.id}
             onClick={() => setPick(pick === s.id ? null : s.id)}
           >
             {s.label}
@@ -68,8 +66,8 @@ export function TideBoard({ seas, week, dateText }: { seas: TideSea[]; week: Tid
         ))}
       </nav>
 
-      {shown.map((s) => (
-        <section key={s.id} id={s.id} className="card" style={{ marginTop: 12 }}>
+      {seas.map((s) => (
+        <section key={s.id} id={s.id} className="card" style={{ marginTop: 12 }} hidden={pick !== s.id}>
           <h2 className="card-title">
             🌊 {s.label} 물때표·바다날씨 ({s.items.length}곳)
           </h2>

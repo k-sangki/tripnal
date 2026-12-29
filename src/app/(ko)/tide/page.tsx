@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
-import { TideBoard } from "@/components/TideBoard";
-import { WeatherApp } from "@/components/WeatherApp";
+import { SeaHome } from "@/components/hub/SeaHome";
 import { seasonDays } from "@/lib/seasonal";
-import { loadTideDay, muldaeWeek, SEAS, TIDE_PLACES, tideRows } from "@/lib/tide";
-import { kstDate, shortDateKo } from "@/lib/time";
+import { loadTideDay, muldaeWeek, seaOf, SEAS, TIDE_PLACES, tideRows } from "@/lib/tide";
+import { kstDate, shortDateKo, weekdayKo } from "@/lib/time";
 import { Flag } from "@/components/Flag";
 
 /** 만조·간조와 바람은 R2 자료를 요청 때 읽는다 (엣지 캐시 1시간) */
@@ -25,33 +24,13 @@ export default async function TidePage() {
 
   return (
     <div className="shell">
-      {/* 예보 화면 안에 홍보 띠가 있어 머리 띠는 끈다 (메인과 같게) */}
       <SiteHeader overseasBanner={false} />
-      {/* 상단 물때 탭: 메인과 같은 예보 화면을 낚시 기준으로 (SK 2026-12-17) */}
-      <WeatherApp initialPlace={null} initialLeisure="fishing" tabMode lockLeisure />
-      <h1 style={{ fontSize: 24, letterSpacing: "-0.03em" }}>물때표 · 전국 바다날씨</h1>
-      <p className="sub" style={{ margin: "4px 0 0" }}>
-        {shortDateKo(today)} · 만조·간조는 가장 가까운 국립해양조사원 관측소 기준
-      </p>
-
-      <section className="card" style={{ marginTop: 12 }}>
-        <p className="season-summary">
-          오늘은 <b className={`tide-mul ${week[0].tone ?? ""}`}>{week[0].name}</b>
-          {week[0].tone === "sari" ? ", 물살이 센 사리 때예요." : week[0].tone === "jogeum" ? ", 물살이 약한 조금 때예요." : "이에요."}
-        </p>
-        <ol className="tide-week">
-          {week.map((d) => (
-            <li key={d.date} className={d.tone ?? ""}>
-              <small>{shortDateKo(d.date).replace(/^\d+\//, "")}</small>
-              <b>{d.name}</b>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <TideBoard
+      <SeaHome
+        title="물때표 · 전국 바다날씨"
+        serverToday={today}
         dateText={shortDateKo(today)}
-        week={week.map((d) => ({ ...d, label: shortDateKo(d.date).replace(/^\d+\//, "") }))}
+        ports={TIDE_PLACES.map((p) => ({ slug: p.slug, name: p.name, region: p.region, aliases: p.aliases, lat: p.lat, lon: p.lon, sea: seaOf(p)! }))}
+        week={week.map((d) => ({ ...d, label: weekdayKo(d.date) }))}
         seas={SEAS.map((s) => ({
           id: s.id,
           label: s.label,
@@ -74,7 +53,7 @@ export default async function TidePage() {
           가장 약해요. 서해에서 흔히 쓰는 7물때식으로 표시했어요.
         </p>
         <p>
-          만조는 바닷물이 가장 높이 찬 때, 간조는 가장 많이 빠진 때예요. 하루에 대개 두 번씩 오고, 날마다 50분쯤 늦어져요. 장소를 누르면 3시간 간격의
+          만조는 바닷물이 가장 높이 찬 때, 간조는 가장 많이 빠진 때예요. 하루에 대개 두 번씩 오고, 날마다 50분쯤 늦어져요. 시각은 가장 가까운 국립해양조사원 관측소 기준이에요. 장소를 누르면 3시간 간격의
           바다날씨(파고·바람·돌풍)와 2주 물때를 함께 볼 수 있어요.
         </p>
         <h2>바다날씨는 돌풍부터</h2>

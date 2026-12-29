@@ -160,6 +160,7 @@ export function aggregate(raw: RawForecast, now: Date = new Date()): Forecast {
     elevation: raw.elevation,
     ...(raw.utcOffset != null && raw.utcOffset !== KST_OFFSET_MIN ? { utcOffset: raw.utcOffset } : {}),
     source: raw.source,
+    ...(raw.tideStation ? { tideStation: raw.tideStation } : {}),
     generatedAt: now.toISOString(),
     days,
   };

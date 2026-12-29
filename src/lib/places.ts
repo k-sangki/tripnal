@@ -32,7 +32,7 @@ export const PLACES: Place[] = [
   { slug: "oido", name: "오이도", region: "경기 시흥시", lat: 37.345, lon: 126.688, leisure: "fishing", aliases: ["오이도 물때표", "오이도 배낚시", "오이도 쭈꾸미낚시"] },
   { slug: "jumunjin-port", name: "주문진항", region: "강원 강릉시", lat: 37.892, lon: 128.83, leisure: "fishing" },
   { slug: "sokcho", name: "속초", region: "강원 속초시", lat: 38.207, lon: 128.592, leisure: "fishing" },
-  { slug: "yeosu", name: "여수", region: "전남 여수시", lat: 34.76, lon: 127.662, leisure: "fishing" },
+  { slug: "yeosu", name: "여수", region: "전남 여수시", lat: 34.739, lon: 127.745, leisure: "fishing" },
   { slug: "tongyeong", name: "통영", region: "경남 통영시", lat: 34.854, lon: 128.433, leisure: "fishing" },
   { slug: "seogwipo", name: "서귀포", region: "제주 서귀포시", lat: 33.254, lon: 126.56, leisure: "fishing" },
 

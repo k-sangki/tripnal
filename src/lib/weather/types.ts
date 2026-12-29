@@ -45,6 +45,8 @@ export interface RawForecast {
   source: string;
   /** 관측소 예보 만조·간조. 있으면 해수면 자료에서 찾지 않고 이 시각을 쓴다 */
   tideEvents?: DatedTideEvent[];
+  /** 그 관측소 이름 */
+  tideStation?: string;
   /** 날짜("YYYY-MM-DD")별 예측 가능성 % (모델·앙상블이 얼마나 비슷하게 내다보는지) */
   predictability?: Record<string, number>;
   /** 날짜별 지난 예보(약 하루 전) 대비 변화 */
@@ -154,6 +156,8 @@ export interface Forecast {
   /** 해외 장소: 날짜·시각의 기준인 현지 시간대(UTC와의 차이, 분). 없으면 한국 시간 */
   utcOffset?: number;
   source: string;
+  /** 만조·간조를 가져온 국립해양조사원 관측소 이름 */
+  tideStation?: string;
   /** ISO, 생성 시각 */
   generatedAt: string;
   /** 최신 예보 계산에 실패해 최근 정상 예보를 대신 반환한 경우 true */

@@ -1,7 +1,7 @@
 import { getPosition } from "suncalc";
 import { KST_OFFSET_MIN, addDays, kstDate } from "@/lib/time";
 import type { DatedTideEvent, ForecastChange, HourlySeries, RawForecast, WeatherProvider } from "./types";
-import { applyTempCorrection, calibrateProb, stationWeights, tempCorrection, type TempCalib } from "./calibrate";
+import { applyTempCorrection, calibrateProbs, stationWeights, tempCorrection, type TempCalib } from "./calibrate";
 
 /**
  * 직접 수집한 ECMWF·GFS·ICON 예보(collector/, R2 버킷 tripnal-data)를 읽는 provider.
@@ -743,8 +743,9 @@ export async function loadCollected(b: DataBucket, lat: number, lon: number, ele
   const tide = overseas ? null : await loadTide(b, lat, lon, keys, w != null).catch(() => null);
   if (tide) hourly.seaLevel = tide.seaLevel;
   const p = await prob;
-  // 한국은 GEFS 확률이 실제보다 높게 나와 절반쯤 낮춘다 (예측 가능성 계산엔 원래 값)
-  if (p) hourly.precipitationProbability = overseas ? p : p.map(calibrateProb);
+  // 한국은 GEFS 확률이 실제보다 높게 나와 관측에 맞춘다 (예측 가능성 계산엔 원래 값)
+  const leadHours = (k: string) => (Date.parse(`${k.slice(0, 16)}:00+09:00`) - now.getTime()) / 3_600_000;
+  if (p) hourly.precipitationProbability = overseas ? p : calibrateProbs(keys, p, hourly.precipitation, leadHours);
   const q = await air;
   if (q) Object.assign(hourly, q);
   const prevModels = (await previous).filter((m) => m != null);

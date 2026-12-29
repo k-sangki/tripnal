@@ -47,6 +47,7 @@ import { HIKE_CAPS, HikeView } from "./hiking/HikeView";
 import { trackEvent } from "@/lib/track";
 import { FavButton } from "./FavButton";
 import { MyPlaces } from "./MyPlaces";
+import { PlanCard } from "./PlanCard";
 import { markPicked, WelcomePopup } from "./WelcomePopup";
 import { Flag, withFlags } from "./Flag";
 
@@ -396,6 +397,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
             />
           </div>
         )}
+        {/* 메인 탭에서만: 저장한 라운드·산행·캠핑·여행·바다 (SK 2026-12-29) */}
+        {tabMode && !lockLeisure && !foreign && !simple && <PlanCard today={today} />}
         {place && !simple && (
           <div className={`o-map card map-card${mapOpen ? " open" : ""}`}>
             <button className="map-toggle" aria-expanded={mapOpen} onClick={() => setMapOpen((o) => !o)}>

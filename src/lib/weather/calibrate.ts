@@ -83,18 +83,42 @@ export function applyTempCorrection<T extends { temp: Num[]; dew: Num[] }>(m: T,
 }
 
 /**
- * GEFS 강수 확률을 실제로 비가 온 비율 쪽으로 낮춘다.
- * 4주(2026-10-22~11-15) 사이트 예보에서 50~60%라고 한 칸에 실제 비(0.1mm 이상)가 온 건 33%였다.
- * 기간 앞뒤로 차이가 커서 실제 비율까지 다 내리지 않고 절반만 내린다 (뒤쪽 기간에서도 오차가 줄어드는 만큼).
+ * GEFS 강수 확률을 실제로 비·눈이 온 비율에 맞춘다 (한국만, 3시간 칸 하나).
+ *
+ * GEFS는 격자가 넓고(0.5°) 6시간 단위라, 세 모델이 모두 "비 없음"인데도 확률만 70%로 나오는 일이 많았다.
+ * 전국 관측소 97곳에서 사이트가 보여 준 예보와 실제 강수(3시간 0.1mm 이상)를 맞춰 보니(2026-10-19~12-28, 158만 칸)
+ * 확률 60~79%라고 한 칸에 실제로 온 건 36%였고, 같은 확률이라도 세 모델 중간값 강수량이 있느냐에 따라 14%와 80%로 갈렸다.
+ * 그래서 확률과 강수량, 며칠 뒤인지를 함께 넣은 식(로지스틱 회귀)으로 바꿨다. 다섯 기간 중 하나씩 빼고 배워 그 기간에 맞춰 보면
+ * 10%p 구간마다 예보 확률과 실제 비율이 5%p 안에서 맞고, 하루 전 예보의 오차(Brier)가 37% 줄었다.
+ * 가을·겨울 자료로만 배웠다. 소나기가 많은 여름 전에 다시 맞춰 볼 것 (정확도 카드의 강수확률 구간표로 어긋나는지 볼 수 있다).
  */
-const PROB_FROM = [0, 20, 30, 40, 50, 60, 70, 80, 90, 100];
-const PROB_TO = [0, 20, 28, 34, 41, 48, 56, 66, 79, 94];
+const PROB_FIT = { base: -4.31, prob: 3.16, amount: 6.83, both: -2.87, lead: 2.53, leadProb: 0.24, leadAmount: -7.19 };
 
-export function calibrateProb(p: Num): Num {
+export function calibrateProb(p: Num, amount3h: Num, leadHours: number): Num {
   if (p == null) return null;
-  const x = Math.min(100, Math.max(0, p));
-  let i = 1;
-  while (i < PROB_FROM.length - 1 && x > PROB_FROM[i]) i++;
-  const f = (x - PROB_FROM[i - 1]) / (PROB_FROM[i] - PROB_FROM[i - 1]);
-  return Math.round(PROB_TO[i - 1] + (PROB_TO[i] - PROB_TO[i - 1]) * f);
+  const g = Math.min(100, Math.max(0, p)) / 100;
+  // 강수량은 0.1mm와 1mm의 차이가 10mm와 11mm의 차이보다 크므로 로그로 (5mm 이상 = 1)
+  const a = Math.min(1, Math.log1p(Math.max(0, amount3h ?? 0) / 0.1) / Math.log(51));
+  // 12일 넘게 앞은 배운 자료의 끝에 맞춘다
+  const l = Math.min(14, Math.max(0, leadHours / 24)) / 16;
+  const f = PROB_FIT;
+  // 먼 날일수록 강수량은 덜 믿는다. 0 아래로 내려가 "비가 많을수록 확률이 낮은" 일은 없게
+  const amount = Math.max(0, f.amount + f.both * g + f.leadAmount * l);
+  const z = f.base + f.prob * g + amount * a + l * (f.lead + f.leadProb * g);
+  return Math.round(100 / (1 + Math.exp(-z)));
+}
+
+/** 시각별 값에 적용: 화면의 3시간 칸(0·3·…·21시)마다 가장 큰 확률과 강수량 합으로 한 값을 정한다 */
+export function calibrateProbs(keys: string[], prob: Num[], precip: Num[], leadHours: (key: string) => number): Num[] {
+  const block = (k: string) => `${k.slice(0, 11)}${Math.floor(Number(k.slice(11, 13)) / 3)}`;
+  const slots = new Map<string, { p: Num; mm: number; lead: number }>();
+  keys.forEach((k, i) => {
+    const b = block(k);
+    const s = slots.get(b) ?? { p: null, mm: 0, lead: leadHours(k) };
+    if (prob[i] != null) s.p = Math.max(s.p ?? 0, prob[i]!);
+    s.mm += precip[i] ?? 0;
+    slots.set(b, s);
+  });
+  const out = new Map([...slots].map(([b, s]) => [b, calibrateProb(s.p, s.mm, s.lead)]));
+  return keys.map((k) => out.get(block(k)) ?? null);
 }

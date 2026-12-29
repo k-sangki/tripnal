@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyTempCorrection, calibrateProb, stationWeights, tempCorrection, type TempCalib } from "./calibrate";
+import { applyTempCorrection, calibrateProb, calibrateProbs, stationWeights, tempCorrection, type TempCalib } from "./calibrate";
 
 const calib: TempCalib = {
   generated: "2026-11-17T09:00+00:00",
@@ -9,13 +9,30 @@ const calib: TempCalib = {
 const now = new Date("2026-11-17T00:00:00Z");
 
 describe("calibrateProb", () => {
-  it("확률을 절반쯤 낮춘다", () => {
-    expect(calibrateProb(0)).toBe(0);
-    expect(calibrateProb(20)).toBe(20);
-    expect(calibrateProb(50)).toBe(41);
-    expect(calibrateProb(55)).toBe(45);
-    expect(calibrateProb(100)).toBe(94);
-    expect(calibrateProb(null)).toBeNull();
+  it("확률이 같아도 강수량이 없으면 낮고 있으면 높다 (전국 관측 비율)", () => {
+    expect(calibrateProb(75, 0, 24)).toBeLessThan(20); // 실제 14%
+    expect(calibrateProb(75, 0.5, 24)).toBeGreaterThan(45); // 실제 56%
+    expect(calibrateProb(95, 5, 24)).toBeGreaterThan(88); // 실제 93%
+    expect(calibrateProb(0, 0, 24)).toBeLessThan(3);
+    expect(calibrateProb(null, 1, 24)).toBeNull();
+  });
+  it("확률과 강수량이 커지면 결과도 커진다", () => {
+    for (const lead of [0, 24, 72, 168, 360]) {
+      for (const mm of [0, 0.1, 0.5, 2, 5, 30]) {
+        const row = [0, 20, 40, 60, 80, 100].map((p) => calibrateProb(p, mm, lead)!);
+        expect(row, `${lead}시간 ${mm}mm`).toEqual([...row].sort((x, y) => x - y));
+      }
+      for (const p of [0, 50, 100]) {
+        const col = [0, 0.1, 0.5, 2, 5, 30].map((mm) => calibrateProb(p, mm, lead)!);
+        expect(col, `${lead}시간 ${p}%`).toEqual([...col].sort((x, y) => x - y));
+      }
+    }
+  });
+  it("3시간 칸은 한 값: 칸 안의 가장 큰 확률과 강수량 합", () => {
+    const keys = ["09", "10", "11", "12", "13", "14"].map((h) => `2026-12-30T${h}:00`);
+    const out = calibrateProbs(keys, [40, 80, 80, 80, 80, 80], [0, 0.2, 0.3, 0, 0, 0], () => 24);
+    expect(out.slice(0, 3)).toEqual(Array(3).fill(calibrateProb(80, 0.5, 24)));
+    expect(out.slice(3)).toEqual(Array(3).fill(calibrateProb(80, 0, 24)));
   });
 });
 

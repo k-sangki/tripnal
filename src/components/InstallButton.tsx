@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { INSTALL_GUIDE_EVENT } from "@/lib/pushClient";
 import { createPortal } from "react-dom";
 import { useLocale } from "./LocaleContext";
 import type { Locale } from "@/lib/i18n";
@@ -391,6 +392,9 @@ export function InstallButton({
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
+    // 아이폰에서 일정 알림을 켜려 할 때 설치 안내를 연다
+    const onGuide = () => variant === "fab" && setGuide(true);
+    window.addEventListener(INSTALL_GUIDE_EVENT, onGuide);
     if (!remembered()) {
       const p: Platform = isIos() ? "ios" : isAndroid() ? "android" : "desktop";
       // eslint-disable-next-line react-hooks/set-state-in-effect -- 브라우저 환경과 설치 여부는 클라이언트 마운트 뒤에만 확인 가능
@@ -400,8 +404,9 @@ export function InstallButton({
     return () => {
       window.removeEventListener("beforeinstallprompt", onPrompt);
       window.removeEventListener("appinstalled", onInstalled);
+      window.removeEventListener(INSTALL_GUIDE_EVENT, onGuide);
     };
-  }, []);
+  }, [variant]);
 
   if (!prompt && !platform) return null;
 

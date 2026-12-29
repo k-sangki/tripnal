@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { NO_FULL_AD } from "@/lib/adSlots";
 import { fetchForecast } from "@/lib/forecastClient";
 import { inForecast, markSeen, planChange, planNormal, plansOf, planWeather, planWhen, spotKey, spotsUrl, type PlanSpot } from "@/lib/plans";
+import { anyOn, dueKey } from "@/lib/planAlerts";
+import { syncPlanAlerts } from "@/lib/planAlertsClient";
 import { shortDate } from "@/lib/time";
 import { trackEvent } from "@/lib/track";
 import { useStays } from "./camp/useStays";
@@ -12,6 +14,7 @@ import { useRounds } from "./golf/useRounds";
 import { useHikes } from "./hiking/useHikeDays";
 import { useTrips } from "./overseas/useTrips";
 import { useSeas } from "./sea/useSeas";
+import { PlanAlerts, usePlanAlerts } from "./PlanAlerts";
 
 /** 처음 보여 줄 일정 수 */
 const FIRST = 3;
@@ -59,14 +62,27 @@ export function PlanCard({ today }: { today: string }) {
     return () => ctrl.abort();
   }, [shown, plans, today]);
 
+  const alerts = usePlanAlerts();
+  const alertsOn = !!alerts && anyOn(alerts.on);
+  // 방금 본 예보를 알림의 새 기준으로 보낸다 (이미 본 변화를 다시 알리지 않게)
+  useEffect(() => {
+    if (!alertsOn) return;
+    const t = setTimeout(syncPlanAlerts, 3000);
+    return () => clearTimeout(t);
+  }, [alertsOn, lines, plans]);
+
   if (!plans.length) return null;
   return (
     <section className="card plans o-plan">
-      <h2 className="card-title">다가오는 일정</h2>
+      <div className="plan-head">
+        <h2 className="card-title">다가오는 일정</h2>
+        <PlanAlerts plans={plans} today={today} state={alerts} />
+      </div>
       <ul>
         {shown.map((p) => {
           const [d, w] = planWhen(p, today);
           const line = lines[p.key];
+          const due = alertsOn && alerts.on.due ? alerts.dues[dueKey(p)] : undefined;
           return (
             <li key={p.key}>
               <Link href={p.href} prefetch={false} {...NO_FULL_AD} onClick={() => trackEvent("plan_open", { kind: p.kind })}>
@@ -92,6 +108,7 @@ export function PlanCard({ today }: { today: string }) {
                       {line.change}
                     </span>
                   )}
+                  {due && due >= today && <span className="due">취소 기한 {shortDate(due)}</span>}
                 </span>
                 <i aria-hidden>›</i>
               </Link>

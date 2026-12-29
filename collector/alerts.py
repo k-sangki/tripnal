@@ -10,6 +10,10 @@
 
 환경 변수: CLOUDFLARE_ACCOUNT_ID·R2_ACCESS_KEY_ID·R2_SECRET_ACCESS_KEY, SITE_URL(기본 https://tripnalc.com)
 사용: python collector/alerts.py [--dry-run]
+
+저장한 일정(메인 "다가오는 일정")의 알림도 여기서 보낸다: R2 plan-alerts/{id}.json (형식은 src/lib/planAlerts.ts)
+- 글과 지금 값은 사이트 /api/plan-message가 만들고, 여기서는 무엇을 언제 보낼지만 정한다 (pick).
+
 """
 
 import argparse
@@ -88,9 +92,116 @@ def forecast(alert, bust):
     q = {"lat": alert["lat"], "lon": alert["lon"], "v": f"alert{bust}"}
     if alert.get("elevation") is not None:
         q["elev"] = alert["elevation"]
-    req = urllib.request.Request(f"{SITE}/api/forecast?{urllib.parse.urlencode(q)}", headers={"User-Agent": "tripnalc-alerts"})
+    return fetch_json(f"{SITE}/api/forecast?{urllib.parse.urlencode(q)}")
+
+
+def fetch_json(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "tripnalc-alerts"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.load(r)
+
+
+def plan_message(plan, base):
+    """일정 하나의 알림 글과 지금 값 (/api/plan-message)"""
+    q = {k: plan[k] for k in ("kind", "slug", "date", "to", "tee", "due") if plan.get(k)}
+    if base:
+        q["base"] = ",".join(f"{k}:{v}" for k, v in base.items())
+    return fetch_json(f"{SITE}/api/plan-message?{urllib.parse.urlencode(q)}")
+
+
+def due_day(plan, on, sent, now):
+    """보낼 때가 된 전날 알림: [("due"|"eve", 보낸 기록에 남길 이름), ...]
+    저녁 수집(15시 뒤)이면 내일 것을 보낸다. 저녁에 못 보낸 취소 기한은 그날 아침에라도 보낸다"""
+    today = now.date().isoformat()
+    tomorrow = (now.date() + dt.timedelta(days=1)).isoformat()
+    evening = now.hour >= 15
+    out = []
+    due = plan.get("due")
+    if on.get("due") and due and ((evening and due == tomorrow) or (now.hour < 12 and due == today)):
+        out.append(("due", f"due {plan['key']} {due}"))
+    if on.get("eve") and evening and plan["date"] == tomorrow:
+        out.append(("eve", f"eve {plan['key']}"))
+    return [x for x in out if x[1] not in sent]
+
+
+def pick(plan, msg, on, sent, now):
+    """이 일정으로 보낼 글 하나와 보낸 기록에 남길 이름들. 없으면 (None, [])
+    한 번에 한 통만: 취소 기한 > 전날 > 예보 달라짐. 달라짐은 밤(22~5시)에 보내지 않고 다음 수집으로 넘긴다"""
+    day = [(k, tag) for k, tag in due_day(plan, on, sent, now) if msg.get(k)]
+    if day:
+        return msg[day[0][0]], [tag for _, tag in day]
+    # 그날 낮이 지나면 라운드·산행·바다는 이미 끝났다 (캠핑 밤과 여행은 아직)
+    over = plan["kind"] in ("golf", "hike", "sea") and plan["date"] == now.date().isoformat() and now.hour >= 12
+    if on.get("change") and msg.get("change") and 5 <= now.hour < 22 and not over:
+        return msg["change"], []
+    return None, []
+
+
+def run_plans(s3, vapid, dry_run):
+    """저장한 일정 알림"""
+    from pywebpush import WebPushException
+
+    now = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)
+    today = now.date().isoformat()
+    keys = []
+    for page in s3.get_paginator("list_objects_v2").paginate(Bucket=BUCKET, Prefix="plan-alerts/"):
+        keys += [o["Key"] for o in page.get("Contents", [])]
+    print("plan alerts", len(keys), flush=True)
+    sent = removed = 0
+    for k in keys:
+        try:
+            rec = json.loads(s3.get_object(Bucket=BUCKET, Key=k)["Body"].read())
+            plans = [p for p in rec["plans"] if (p.get("to") or p["date"]) >= today]
+            if not plans:
+                # 일정이 모두 끝났으면 지운다. 새 일정을 저장하면 브라우저가 다시 만든다
+                if not dry_run:
+                    s3.delete_object(Bucket=BUCKET, Key=k)
+                removed += 1
+                continue
+            base, tags, gone = {}, [], False
+            for p in plans:
+                try:
+                    old = rec["base"].get(p["key"], {}).get("v")
+                    msg = plan_message(p, old)
+                    text, marks = pick(p, msg, rec["on"], rec["sent"], now)
+                    if text:
+                        print(k, text["title"], "|", text["body"], flush=True)
+                        if not dry_run:
+                            send(rec["sub"], {**text, "url": msg["url"], "tag": f"{rec['id']} {p['key']}"}, vapid)
+                        sent += 1
+                        tags += marks
+                    # 처음이거나 방금 알린 값이 다음에 견줄 기준
+                    if msg.get("values") and (text or not old):
+                        base[p["key"]] = {"v": msg["values"], "at": int(time.time() * 1000)}
+                except WebPushException as e:
+                    if e.response is not None and e.response.status_code in (404, 410):
+                        gone = True
+                        break
+                    print(f"::warning::{k} {p['key']}: {type(e).__name__}: {e}", flush=True)
+                except Exception as e:
+                    print(f"::warning::{k} {p['key']}: {type(e).__name__}: {e}", flush=True)
+            if dry_run:
+                continue
+            if gone:
+                s3.delete_object(Bucket=BUCKET, Key=k)
+                removed += 1
+            elif base or tags:
+                # 그 사이 브라우저가 바꾼 설정·일정을 덮지 않게 다시 읽어 기준값과 보낸 기록만 고친다
+                rec = json.loads(s3.get_object(Bucket=BUCKET, Key=k)["Body"].read())
+                rec["base"].update(base)
+                rec["sent"] = sorted(set(rec["sent"]) | set(tags))
+                s3.put_object(Bucket=BUCKET, Key=k, Body=json.dumps(rec, ensure_ascii=False).encode(), ContentType="application/json")
+        except s3.exceptions.NoSuchKey:
+            pass  # 그 사이 알림을 껐다
+        except Exception as e:
+            print(f"::warning::{k}: {type(e).__name__}: {e}", flush=True)
+    print("plan sent", sent, "removed", removed, flush=True)
+
+
+def send(sub, msg, vapid):
+    from pywebpush import webpush
+
+    webpush(sub, json.dumps(msg, ensure_ascii=False), vapid_private_key=vapid, vapid_claims={"sub": "mailto:contact@tripnalc.com"}, ttl=12 * 3600)
 
 
 def main():
@@ -105,7 +216,7 @@ def main():
         print("VAPID 키가 아직 없음 (알림을 켠 사람이 없음)")
         return
     from py_vapid import Vapid
-    from pywebpush import WebPushException, webpush
+    from pywebpush import WebPushException
 
     vapid = Vapid.from_raw(key["d"].encode())
 
@@ -142,7 +253,7 @@ def main():
             if a.dry_run:
                 continue
             try:
-                webpush(alert["sub"], json.dumps(msg, ensure_ascii=False), vapid_private_key=vapid, vapid_claims={"sub": "mailto:contact@tripnalc.com"}, ttl=12 * 3600)
+                send(alert["sub"], msg, vapid)
                 sent += 1
             except WebPushException as e:
                 status = e.response.status_code if e.response is not None else None
@@ -157,6 +268,7 @@ def main():
         except Exception as e:
             print(f"::warning::{k}: {type(e).__name__}: {e}", flush=True)
     print("sent", sent, "removed", removed, flush=True)
+    run_plans(s3, vapid, a.dry_run)
 
 
 if __name__ == "__main__":

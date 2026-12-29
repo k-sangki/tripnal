@@ -20,13 +20,13 @@ export function parseHike(s: string | null | undefined, today: string): string |
   return s >= today && s <= lastDay(today) ? s : null;
 }
 
-/** 고를 날짜 칩: 이번·다음 주말과 예보 안에 있는 연휴 평일 */
-export function hikeDates(today: string): { date: string; label: string }[] {
+/** 고를 날짜 칩: 이번·다음 주말과 예보 안에 있는 연휴 평일 (more: 늘 넣을 날) */
+export function hikeDates(today: string, more: string[] = []): { date: string; label: string }[] {
   const near = weekendDays(today);
   const weekends = [...near, ...near.filter((d) => d !== today || weekday(d) === 6).map((d) => addDays(d, 7))];
   const off = new Map<string, string>();
   for (const h of HOLIDAYS) for (let d = h.from; d <= h.to; d = addDays(d, 1)) if (weekday(d) % 6) off.set(d, h.label.replace(" 연휴", ""));
-  return [...new Set([...weekends, ...off.keys()])]
+  return [...new Set([...more, ...weekends, ...off.keys()])]
     .filter((d) => parseHike(d, today))
     .sort()
     .map((date) => ({ date, label: dateLabel(date, today, off.get(date)) }));

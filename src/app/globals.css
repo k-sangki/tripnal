@@ -700,6 +700,13 @@ a[data-nocrawl] {
   outline: none;
   box-shadow: var(--shadow);
 }
+/* 좁은 휴대폰에서 안내 글이 오른쪽에서 잘리지 않게 (입력 글자는 16px 그대로) */
+@media (max-width: 374px) {
+  .search-input::placeholder {
+    font-size: 13px;
+    letter-spacing: -0.03em;
+  }
+}
 .search-input:focus {
   box-shadow: 0 0 0 2px var(--mint);
 }
@@ -956,6 +963,12 @@ a[data-nocrawl] {
 }
 .ad-top-house b {
   font-size: 18px;
+}
+@media (max-width: 374px) {
+  .ad-top-house b {
+    font-size: 16px;
+    white-space: nowrap;
+  }
 }
 .ad-top-house .ov-banner-text {
   display: flex;
@@ -6177,4 +6190,115 @@ button.cc-col.on {
 .plans li a > i {
   color: #9aa4ae;
   font-style: normal;
+}
+
+/* ---------- 물때 탭·항구 화면 (SK 2026-12-29 시안) ---------- */
+.hub-rank .tide-times {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+.hub-rank .tide-times > span,
+.sea-rank .who small {
+  display: block;
+}
+.sea-rank li,
+.my-seas li {
+  display: block;
+}
+.sea-rank .who b {
+  overflow: visible;
+  white-space: normal;
+}
+.my-seas ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.my-seas li + li {
+  border-top: 1px solid var(--line);
+}
+.my-seas li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.my-seas li a {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+  border-top: 0;
+}
+.my-seas .who b {
+  overflow: visible;
+  white-space: normal;
+}
+.sea-off {
+  flex: none;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.tide-week li.now,
+.tide-week li.now :is(small, b) {
+  background: var(--pine);
+  color: #fff;
+}
+.o-tide {
+  order: 4;
+}
+.tide-card .hub-head {
+  margin-bottom: 4px;
+}
+.tide-card .hub-head small {
+  flex: none;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.tide-card svg {
+  display: block;
+  width: 100%;
+}
+.tide-card svg .dark {
+  fill: #eef1f4;
+}
+.tide-card polygon {
+  fill: #cfe4fb;
+}
+.tide-card polyline {
+  fill: none;
+  stroke: #1d6fd6;
+  stroke-width: 2.5;
+}
+.tide-card svg text {
+  font-size: 13px;
+  font-weight: 800;
+}
+.tide-card svg .hi {
+  fill: #d63c3c;
+}
+.tide-card svg .lo {
+  fill: #1d6fd6;
+}
+.tide-card svg .axis {
+  fill: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.tide-card .rd-share {
+  display: flex;
+  margin-top: 12px;
+}
+.tide-card .rd-share button {
+  flex: 1 1 auto;
+}
+.tide-card .rd-share .back {
+  flex: none;
+  width: 44px;
+}
+.tide-card .rd-share button {
+  white-space: nowrap;
 }

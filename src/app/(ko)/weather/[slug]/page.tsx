@@ -224,7 +224,7 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
 
   return (
     <div className="shell">
-      <SiteHeader overseasBanner={false} tab={golf ? "golf" : place.leisure === "camping" || place.leisure === "hiking" ? place.leisure : undefined} />
+      <SiteHeader overseasBanner={false} tab={golf ? "golf" : place.leisure === "fishing" ? "tide" : place.leisure === "camping" || place.leisure === "hiking" ? place.leisure : undefined} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* 예보를 못 그린 판이나 최근 정상 폴백 판은 정상 엣지 캐시에 넣지 않는다 (src/lib/edgePageCache.ts) */}
       {!forecast && <div hidden data-forecast-missing="" />}

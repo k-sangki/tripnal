@@ -763,7 +763,7 @@ export async function loadCollected(b: DataBucket, lat: number, lon: number, ele
     ...(overseas ? { utcOffset: off } : {}),
     hourly,
     source: ok.map((m) => names[m.model]).join("·"),
-    ...(tide ? { tideEvents: tide.tideEvents } : {}),
+    ...(tide ? { tideEvents: tide.tideEvents, tideStation: tide.station } : {}),
     predictability: predictability(perModel, keys, p),
     ...(change ? { change } : {}),
   };

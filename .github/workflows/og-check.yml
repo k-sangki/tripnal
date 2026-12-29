@@ -9,10 +9,11 @@ jobs:
       - run: |
           set +e; mkdir -p fetched
           A="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          curl -sL -m 40 -A "$A" "https://www.busan.go.kr/comm/getImage?srvcId=MEDIA&upperNo=24680&fileTy=MEDIA&fileNo=1" -o fetched/bell1.jpg
-          curl -sL -m 40 -A "$A" "https://www.busan.go.kr/comm/getImage?srvcId=MEDIA&upperNo=24680&fileTy=MEDIA&fileNo=2" -o fetched/bell2.jpg
-          curl -sL -m 40 -A "$A" "https://cdn.knnews.co.kr/edb/nimages/2026/12/2026120211184196520.jpg" -o fetched/peng1.jpg
-          curl -sL -m 40 -A "$A" "https://img.seoul.co.kr/img/upload/2026/01/01/SSI_20260101141158.jpg" -o fetched/peng2.jpg
-          for u in "https://festivalbusan.com/busanbell/" "https://www.busan.go.kr/eng/bsevents/1766347" "https://www.busan.go.kr/zht/bsevents/1766347"; do n=$(echo "$u" | md5sum | cut -c1-6); echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; done
+          curl -sL -m 40 -A "$A" "https://festivalbusan.com/busanbell/image/og-busanbell-2027.jpg" -o fetched/og.jpg
+          curl -sL -m 40 -A "$A" "https://festivalbusan.com/data/file/bell_sns/thumb-bell-2027-poster-Dg_9Mk0sq6f_720x0.jpg" -o fetched/poster.jpg
+          curl -sL -m 40 -A "$A" "https://festivalbusan.com/data/file/bell_sns/thumb-bell-2027-program-DhSCrt2H8lT_720x0.jpg" -o fetched/program.jpg
+          curl -sL -m 40 -A "$A" "https://festivalbusan.com/data/file/bell_sns/thumb-bell-2027-control-Dhhi2xIH9Ta_720x0.jpg" -o fetched/control.jpg
+          curl -sL -m 40 -A "$A" "https://festivalbusan.com/data/file/bell_mainimages/thumb-e200ed8c409308bc34fd2941156f8951_Oq3uvMeg_e0afeefd0540d9506c2aafb4011d9feac106f833_2000x750.jpg" -o fetched/main.jpg
+          for u in "https://festivalbusan.com/busanbell/eng/" "https://festivalbusan.com/busanbell/en/"; do n=$(echo "$u" | md5sum | cut -c1-6); echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; done
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add fetched && git commit -qm "temp: fetched [skip ci]" && git push -q

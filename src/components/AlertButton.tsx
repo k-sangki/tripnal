@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { subscribePush } from "@/lib/pushClient";
 
 interface Props {
   place: { name: string; lat: number; lon: number; elevation?: number; slug?: string };
@@ -54,19 +55,6 @@ function short(date: string) {
   return `${m}/${d}`;
 }
 
-function isIos() {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-}
-
-function isStandalone() {
-  return window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
-}
-
-function keyBytes(b64: string) {
-  const s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4));
-  return Uint8Array.from(s, (c) => c.charCodeAt(0));
-}
-
 /**
  * "날씨 바뀌면 알림" 버튼. 회원가입 없이 브라우저 푸시로, 비·바람·기온 예보가 크게 바뀌면(좋아지든 나빠지든) 알려 준다.
  * 아이폰은 홈 화면에 추가한 앱에서만 웹 푸시를 받을 수 있어 그 방법을 안내한다.
@@ -95,28 +83,15 @@ export function AlertButton({ place, act, from, to, today, onPeriod }: Props) {
   const on = !!current;
 
   const turnOn = async () => {
-    if (isIos() && !isStandalone()) {
-      setMsg("아이폰은 아래 '홈 화면에 추가'로 앱을 추가한 뒤, 그 앱에서 알림을 켤 수 있어요.");
+    const push = await subscribePush();
+    if ("msg" in push) {
+      setMsg(push.msg);
       return;
     }
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-      setMsg("이 브라우저는 알림을 지원하지 않아요.");
-      return;
-    }
-    const perm = await Notification.requestPermission();
-    if (perm !== "granted") {
-      setMsg("알림이 차단되어 있어요. 브라우저 설정에서 tripnalc.com 알림을 허용해 주세요.");
-      return;
-    }
-    const reg = await navigator.serviceWorker.register("/sw.js");
-    await navigator.serviceWorker.ready;
-    const { publicKey } = await fetch("/api/alerts").then((r) => r.json());
-    if (!publicKey) throw new Error("no key");
-    const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(publicKey) }));
     const res = await fetch("/api/alerts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ subscription: sub.toJSON(), place, act, from, to }),
+      body: JSON.stringify({ subscription: push.sub, place, act, from, to }),
     }).then((r) => r.json());
     if (!res.id) throw new Error(res.error);
     const next = [...load(today), { id: res.id, lat, lon, from, to }];

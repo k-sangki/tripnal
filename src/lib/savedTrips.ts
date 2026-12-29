@@ -4,6 +4,17 @@
  */
 export const TRIP_MAX = 8;
 
+/** 일정 알림 설정 (planAlertsClient.ts). 켠 적이 없으면 그 코드를 받지 않는다 */
+export const PLAN_ALERTS_KEY = "tripnal:plan-alerts";
+
+function alertsOn() {
+  try {
+    return window.localStorage.getItem(PLAN_ALERTS_KEY) != null;
+  } catch {
+    return false;
+  }
+}
+
 interface Trip {
   slug: string;
   name: string;
@@ -57,6 +68,8 @@ export function tripStore<T extends Trip>(
       // 저장이 막힌 브라우저(사생활 보호 모드)
     }
     window.dispatchEvent(new Event(key));
+    // 일정 알림을 켜 두었으면 바뀐 일정을 서버에도 알린다
+    if (alertsOn()) void import("@/lib/planAlertsClient").then((m) => m.syncPlanAlerts());
   };
 
   const others = (x: T, today: string) => upcoming(raw(), today).filter((y) => !same(x, y));

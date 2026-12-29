@@ -1,4 +1,5 @@
 import { snapshot, validSubscription, vapidPublicKey, type AlertRecord } from "@/lib/alerts";
+import { dataBucket, type Bucket } from "@/lib/dataBucket";
 import { getLeisure } from "@/lib/leisure";
 import { clampPeriod } from "@/lib/period";
 import { kstDate } from "@/lib/time";
@@ -9,21 +10,8 @@ import { getForecast, isInKorea } from "@/lib/weather";
  * GET: 브라우저 구독에 쓸 VAPID 공개키 / POST: 장소·기간 알림 저장 / DELETE ?id=: 알림 끄기
  */
 
-interface Bucket {
-  get(key: string): Promise<{ json<T>(): Promise<T> } | null>;
-  put(key: string, value: string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
-  delete(key: string): Promise<void>;
-}
-
 /** 비공개 키는 버킷 안에만 두고(발송은 collector/alerts.py), 화면에는 공개키만 준다 */
 const KEY_PATH = "alerts-keys/vapid.json";
-
-async function bucket(): Promise<Bucket> {
-  const { getCloudflareContext } = await import("@opennextjs/cloudflare");
-  const env = (await getCloudflareContext({ async: true })).env as unknown as { DATA?: Bucket };
-  if (!env.DATA) throw new Error("R2 바인딩(DATA)이 없음");
-  return env.DATA;
-}
 
 type Jwk = { kty: string; crv: string; x: string; y: string; d: string };
 let keyMemo: Promise<Jwk> | null = null;
@@ -47,7 +35,7 @@ function vapidKey(b: Bucket): Promise<Jwk> {
 
 export async function GET() {
   try {
-    const key = await vapidKey(await bucket());
+    const key = await vapidKey(await dataBucket());
     return Response.json({ publicKey: vapidPublicKey(key) }, { headers: { "Cache-Control": "public, max-age=3600" } });
   } catch (e) {
     console.error(e);
@@ -101,7 +89,7 @@ export async function POST(request: Request) {
       created: new Date().toISOString(),
       base: snapshot(forecast.days, period.from, period.to),
     };
-    await (await bucket()).put(`alerts/${record.id}.json`, JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
+    await (await dataBucket()).put(`alerts/${record.id}.json`, JSON.stringify(record), { httpMetadata: { contentType: "application/json" } });
     return Response.json({ id: record.id });
   } catch (e) {
     console.error(e);
@@ -113,7 +101,7 @@ export async function DELETE(request: Request) {
   const id = new URL(request.url).searchParams.get("id") ?? "";
   if (!/^[0-9a-f-]{36}$/.test(id)) return Response.json({ error: "id가 올바르지 않습니다." }, { status: 400 });
   try {
-    await (await bucket()).delete(`alerts/${id}.json`);
+    await (await dataBucket()).delete(`alerts/${id}.json`);
     return Response.json({ ok: true });
   } catch (e) {
     console.error(e);

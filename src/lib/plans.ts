@@ -185,7 +185,8 @@ export function seeNow(prev: Seen | undefined, values: PlanValues, now: number):
 
 const SEEN_KEY = "tripnal:seen";
 
-function readSeen(): Record<string, Seen> {
+/** 저장해 둔 "본 값" 모두 (일정 알림이 견줄 첫 기준으로도 쓴다) */
+export function readSeen(): Record<string, Seen> {
   try {
     const x: unknown = JSON.parse(window.localStorage.getItem(SEEN_KEY) ?? "{}");
     return x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, Seen>) : {};

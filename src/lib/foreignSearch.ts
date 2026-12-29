@@ -6,17 +6,57 @@ import { LOCALE_NAME, localePath, type ForeignLocale } from "@/lib/i18n";
  * 이름은 외국어 페이지가 있는 곳(src/data/places-i18n.ts)만. 페이지는 늘지 않는다.
  * 같은 한자를 간체·일본 신자체·번체로 다르게 쓰므로(济/済/濟) 한 글자로 모아서 비교한다.
  */
-const FOLD: Record<string, string> = {
-  济: "濟", 済: "濟", 尔: "爾", 庆: "慶", 汉: "漢", 岳: "嶽", 龙: "龍", 凤: "鳳", 广: "廣", 広: "廣", 挟: "挾",
-  宝: "寶", 绿: "綠", 緑: "綠", 阳: "陽", 统: "統", 营: "營", 営: "營", 徳: "德", 乐: "樂", 爱: "愛", 臺: "台",
-  岛: "島", 东: "東", 丽: "麗", 云: "雲", 异: "異", 园: "園", 临: "臨", 阁: "閣", 顺: "順", 穑: "穡", 达: "達",
-  滩: "灘", 韩: "韓", 国: "國", 玉: "玉", 归: "歸", 浅: "淺",
-};
+const FOLD: Record<string, string> = Object.fromEntries(
+  // 간체·신자체 → 번체 (한 줄에 "모을 글자들>대표 글자"를 띄어 적는다)
+  `济済>濟 尔>爾 庆>慶 汉>漢 岳>嶽 龙竜>龍 凤>鳳 广広>廣 挟>挾 宝>寶 绿緑>綠 阳>陽 统>統 营営>營 徳>德 乐楽>樂 爱>愛 臺>台 岛>島 东>東 丽>麗 云>雲 异>異 园>園
+   临>臨 阁>閣 顺>順 穑>穡 达>達 滩>灘 韩>韓 国>國 归帰>歸 浅>淺 宫>宮 寿>壽 门>門 馆舘>館 桥>橋 乡郷>鄉 场>場 沟渓>溪 贤>賢 礼>禮 关関>關 观観>觀 实実>實 会>會
+   仏>佛 图図>圖 书>書 楼>樓 湾>灣 湿>濕 号>號 来>來 双>雙 发発>發 铁鉄>鐵 动>動 区>區 庙>廟 义>義 兴>興 设>設 计>計 术芸>藝 战戦>戰 争>爭 纪>紀 军>軍 购>購
+   树>樹 静>靜 汤>湯 车>車 驿駅>驛 码>碼 头>頭 鱼>魚 产>產 産>產 蚕>蠶 体>體 综総>綜 运>運 鸥鴎>鷗 狮>獅 鹭>鷺 县>縣 乌>烏 兰>蘭 庄>莊 历>歷 晋>晉 鸭>鴨
+   与>與 内>內 传伝>傳 鲜>鮮 鸡鶏>雞 马>馬 灵霊>靈 灯>燈 扬>揚 缆>纜 滨>濱 线>線 胶>膠 险>險 剧>劇 蔵>藏 余>餘 万>萬 郁>鬱 仑>崙 镇>鎮 镜>鏡 旧>舊 艺>藝
+   涂>塗 画>畫 赞>讚 沢泽>澤 华>華 兽>獸 儿児>兒 圣>聖 滝>瀑 团団>團 状>狀 节>節 带帯>帶 瀬>瀨 绝絶>絕 贯>貫 荣>榮 罗>羅 晓>曉 辉>輝 机>機 权>權 离>離 钟>鐘
+   条>條 齐>齊 飞>飛 际>際 两>兩 长>長 陆>陸 边辺>邊 尽>盡 荫>蔭 环>環 垦>墾 处>處 学>學 宪>憲 层>層 顶>頂 馀>餘 远>遠 奥>奧 竞>競 现>現 货>貨 盘>盤
+   记>記 骆>駱 亚亜>亞 维>維 岭>嶺 蓝>藍 无>無 渊>淵 游>遊 话>話 峯>峰`
+    .split(/\s+/)
+    .flatMap((pair) => {
+      const [from, to] = pair.split(">");
+      return [...from].filter((c) => c !== to).map((c) => [c, to] as const);
+    }),
+);
 
-/** 띄어쓰기·괄호 읽기·대소문자를 무시하고 한자 변형을 모은다 */
+/** 띄어쓰기·괄호 읽기·가운뎃점·붙임표·대소문자를 무시하고, 히라가나는 가타카나로, 한자 변형은 한 글자로 모은다 */
 export function foldName(s: string): string {
-  return [...s.replace(/[\s（）()・·]/g, "").toLowerCase()].map((c) => FOLD[c] ?? c).join("");
+  return [...s.normalize("NFKC").replace(/[\s（）()・·\-‐–'’]/g, "").toLowerCase()]
+    .map((c) => (c >= "\u3041" && c <= "\u3096" ? String.fromCharCode(c.charCodeAt(0) + 0x60) : (FOLD[c] ?? c)))
+    .join("");
 }
+
+/** 외국어판 장소의 다른 이름·읽기 (검색에만 쓴다) */
+const EXTRA_NAMES: Record<string, Partial<Record<ForeignLocale, string[]>>> = {
+  busan: { en: ["Pusan"], ja: ["プサン"] },
+  incheon: { ja: ["インチョン"] },
+  gyeongju: { ja: ["キョンジュ"] },
+  gangneung: { ja: ["カンヌン"] },
+  sokcho: { ja: ["ソクチョ"] },
+  jeonju: { ja: ["チョンジュ"] },
+  daegu: { ja: ["テグ"] },
+  yeosu: { ja: ["ヨス"] },
+  "haeundae-beach": { ja: ["海雲台海水浴場", "ヘウンデ"], zh: ["海雲台"] },
+  "gwangalli-beach": { en: ["Gwangan Bridge"], ja: ["広安里海水浴場", "クァンアルリ", "広安大橋"], zh: ["廣安大橋"] },
+  "hyeopjae-beach": { ja: ["挟才海水浴場", "ヒョプチェ"] },
+  seongsanpo: { en: ["Seongsan Sunrise Peak"], ja: ["ソンサンイルチュルボン"] },
+  "jeonju-hanok-village": { ja: ["チョンジュ韓屋村"] },
+  andong: { ja: ["アンドン"] },
+  suwon: { ja: ["スウォン"] },
+  "seoraksan-daecheongbong": { ja: ["雪岳山", "ソラクサン"], zh: ["雪岳山"] },
+  hallasan: { ja: ["ハルラサン", "ハンラサン"] },
+  "bukhansan-baegundae": { ja: ["プッカンサン", "ブッカンサン"] },
+  "jirisan-cheonwangbong": { ja: ["チリサン"] },
+  everland: { zh: ["Everland"] },
+  "boseong-green-tea": { ja: ["ポソン緑茶畑"] },
+  "damyang-juknokwon": { ja: ["竹緑苑", "タミャン"], zh: ["竹綠苑"] },
+  "hamdeok-beach": { ja: ["咸徳海水浴場", "ハムドク"] },
+  "jungmun-beach": { ja: ["中文海水浴場"], zh: ["中文海水浴場"] },
+};
 
 /** slug → 언어별 외국어 이름들 (괄호 안 읽기도 따로: "済州島（チェジュ）" → 済州島, チェジュ) */
 const NAMES: Record<string, { lang: ForeignLocale; name: string; keys: string[] }[]> = Object.fromEntries(
@@ -25,7 +65,7 @@ const NAMES: Record<string, { lang: ForeignLocale; name: string; keys: string[] 
     (Object.entries(langs) as [ForeignLocale, { name: string }][]).map(([lang, t]) => ({
       lang,
       name: t.name,
-      keys: [t.name, ...t.name.split(/[（）()]/).filter(Boolean)].map(foldName),
+      keys: [t.name, ...t.name.split(/[（）()]/).filter(Boolean), ...(EXTRA_NAMES[slug]?.[lang] ?? [])].map(foldName),
     })),
   ]),
 );

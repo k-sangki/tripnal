@@ -7,6 +7,7 @@ import { hikeBrief, type HikeRow } from "@/lib/hike";
 import { addHike } from "@/lib/hikes";
 import { dayAway } from "@/lib/teeTime";
 import { shortDate, weekdayName } from "@/lib/time";
+import { NO_FULL_AD } from "@/lib/adSlots";
 import { trackEvent } from "@/lib/track";
 import { CityPick, type CityName } from "../overseas/CityPick";
 import { HikeDatePicker } from "./HikeDatePicker";
@@ -46,7 +47,7 @@ export function MyHikes({ mountains, today, first, rowOf }: { /** country 자리
             const row = rowOf(h.slug, h.date);
             return (
               <li key={`${h.slug} ${h.date}`}>
-                <Link href={`/weather/${h.slug}?hike=${h.date}`} prefetch={false}>
+                <Link href={`/weather/${h.slug}?hike=${h.date}`} prefetch={false} {...NO_FULL_AD}>
                   <span className="when">
                     {dayAway(h.date, today)}
                     <br />

@@ -531,17 +531,6 @@ a[data-nocrawl] {
   font-size: 12.5px;
   font-weight: 700;
 }
-/* 좁은 휴대폰(340px)에서 두 줄로 넘친 글이 배너 위아래로 잘리지 않게 */
-@media (max-width: 374px) {
-  .promo-face .ov-banner-text b {
-    font-size: 18px;
-    line-height: 1.1;
-  }
-  .promo-face .ov-banner-text small {
-    font-size: 11px;
-    line-height: 1.2;
-  }
-}
 .promo-golf {
   background: linear-gradient(100deg, #d1f4de 0%, #eafbf0 50%, #ffffff 100%);
   --promo-ink: #0f5132;
@@ -623,6 +612,15 @@ a[data-nocrawl] {
   }
   .promo-face .ov-banner-text small {
     font-size: 11px;
+  }
+}
+/* 더 좁으면 설명이 두 줄이 되므로, 위아래가 잘리지 않게 배너를 높인다 */
+@media (max-width: 389px) {
+  .promo-stage {
+    height: 60px;
+  }
+  .promo-face .ov-banner-text small {
+    line-height: 1.25;
   }
 }
 /* 좁은 화면에서는 헤더 슬로건을 빼서 메뉴 두 개가 한 줄에 들어가게 (푸터·캡처에는 그대로) */

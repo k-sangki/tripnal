@@ -92,6 +92,8 @@ interface Props {
   koreaTrip?: boolean;
   /** 골프·등산·물때·캠핑 탭: 다른 곳을 검색·선택해도 활동은 그 탭 것으로 둔다 (메인 탭은 검색한 곳에 맞게 바뀜) */
   lockLeisure?: boolean;
+  /** 이름 아래에 지역 대신 보여 줄 자세한 주소 (캠핑장, SK 2026-12-31). 특보·저장에는 지역(initialPlace.address)을 그대로 쓴다 */
+  heroAddress?: string;
   /** 골프장 페이지의 티타임(?tee=YYYY-MM-DDTHH:mm). 맞는 값이면 티타임 칸이 펼쳐진 채 시작한다 */
   initialTee?: string | null;
   /** 캠핑장 페이지의 자는 날(?night=YYYY-MM-DD). 맞는 값이면 1박 칸이 펼쳐진 채 시작한다 */
@@ -131,7 +133,7 @@ const MID_HOUSE: Record<string, TopAdHouse> = {
   en: { href: "/en/deals", title: "🎁 Korea travel deals", sub: "Discounts & free events", more: "See →" },
 };
 
-export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, answerLine, overseasOffset, ads = true, defaultForecast, tabMode = false, koreaTrip = false, lockLeisure = false, initialTee, initialNight, initialHike }: Props) {
+export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, heroAddress, answerLine, overseasOffset, ads = true, defaultForecast, tabMode = false, koreaTrip = false, lockLeisure = false, initialTee, initialNight, initialHike }: Props) {
   const router = useRouter();
   const { locale, units, setUnits } = useLocale();
   const t = useT();
@@ -519,7 +521,7 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
               {place?.name ?? t("위치 확인 중")}
               {headingSuffix && <span className="h1-suffix"> {headingSuffix}</span>}
             </HeroName>
-            {place?.address && place.address !== place.name && <div className="hero-addr">{place.address}</div>}
+            {place?.address && place.address !== place.name && <div className="hero-addr">{(place.slug && place.slug === initialPlace?.slug && heroAddress) || place.address}</div>}
             {answerLine && place?.slug && place.slug === initialPlace?.slug && <p className="hero-answer">{answerLine}</p>}
             <div className="hero-meta">
               <span className="pill mint">{farOn ? farLabel(far!, locale) : periodLabel(period, locale)}</span>

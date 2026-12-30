@@ -2082,7 +2082,7 @@ export const GUIDES: Guide[] = [
       },
       {
         name: "국립공원공단 탐방로 통제 정보",
-        url: "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000174",
+        url: "https://www.knps.or.kr/front/portal/safe/acsCtrList.do?menuNo=8000340",
         note: "기상특보 및 계절별 탐방로 통제·입산 시각 공식 확인",
       },
     ],

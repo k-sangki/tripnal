@@ -47,6 +47,7 @@ import { HIKE_CAPS, HikeView } from "./hiking/HikeView";
 import { trackEvent } from "@/lib/track";
 import { FavButton } from "./FavButton";
 import { MyPlaces } from "./MyPlaces";
+import { KoreaTripCard } from "./koreatrip/KoreaTripCard";
 import { PlanCard } from "./PlanCard";
 import { TideCard } from "./sea/TideCard";
 import { markPicked, WelcomePopup } from "./WelcomePopup";
@@ -90,6 +91,8 @@ interface Props {
    * 마지막에 본 활동을 저장소에서 되살리지 않는다 (탭마다 그 활동 항목이 위로 오게).
    */
   tabMode?: boolean;
+  /** 외국어 메인: 검색창 아래 "내 한국 여행" */
+  koreaTrip?: boolean;
   /** 골프·등산·물때·캠핑 탭: 다른 곳을 검색·선택해도 활동은 그 탭 것으로 둔다 (메인 탭은 검색한 곳에 맞게 바뀜) */
   lockLeisure?: boolean;
   /** 골프장 페이지의 티타임(?tee=YYYY-MM-DDTHH:mm). 맞는 값이면 라운드 화면이 먼저 나오고 16일 예보는 접힌다 (SK 2026-12-25) */
@@ -131,7 +134,7 @@ const MID_HOUSE: Record<string, TopAdHouse> = {
   en: { href: "/en/deals", title: "🎁 Korea travel deals", sub: "Discounts & free events", more: "See →" },
 };
 
-export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, answerLine, overseasOffset, ads = true, defaultForecast, tabMode = false, lockLeisure = false, initialTee, initialNight, initialHike }: Props) {
+export function WeatherApp({ initialPlace, initialForecast, initialLeisure, initialFrom, initialTo, initialInterval, headingSuffix, answerLine, overseasOffset, ads = true, defaultForecast, tabMode = false, koreaTrip = false, lockLeisure = false, initialTee, initialNight, initialHike }: Props) {
   const router = useRouter();
   const { locale, units, setUnits } = useLocale();
   const t = useT();
@@ -402,6 +405,8 @@ export function WeatherApp({ initialPlace, initialForecast, initialLeisure, init
         )}
         {/* 메인 탭에서만: 저장한 라운드·산행·캠핑·여행·바다 (SK 2026-12-29) */}
         {tabMode && !lockLeisure && !foreign && !simple && <PlanCard today={today} />}
+        {/* 일본어·번체·영어 메인에서만: 내 한국 여행 (SK 2026-12-30) */}
+        {koreaTrip && locale !== "ko" && !simple && <KoreaTripCard today={today} locale={locale} />}
         {place && !simple && (
           <div className={`o-map card map-card${mapOpen ? " open" : ""}`}>
             <button className="map-toggle" aria-expanded={mapOpen} onClick={() => setMapOpen((o) => !o)}>

@@ -83,7 +83,7 @@ export default async function ForeignHome({ params }: PageProps<"/[lang]">) {
       <ForeignHeader locale={lang} path="/" />
       {/* 한국어 메인처럼 검색·지도·기간·예보표 (SK 2026-12-06). 장소는 마지막 장소 → 현재 위치 → 서울 */}
       <NewsTicker locale={lang} />
-      <WeatherApp initialPlace={null} initialLeisure="travel" />
+      <WeatherApp initialPlace={null} initialLeisure="travel" koreaTrip />
       <section className="card seo-text" style={{ marginTop: 16 }}>
         <h2 style={{ fontSize: 20, margin: "0 0 8px" }}>{h.h1}</h2>
         {h.lead.map((x) => (

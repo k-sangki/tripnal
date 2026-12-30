@@ -6469,3 +6469,286 @@ button.cc-col.on {
 .tide-card .rd-share button {
   white-space: nowrap;
 }
+
+/* ---------- 내 한국 여행 (외국어 메인 카드·고르기 창·/{lang}/trip) ---------- */
+.kt-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.kt-top .card-title {
+  margin: 0;
+}
+.kt-top button {
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--pine);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.kt-sheet h3 {
+  margin: 14px 0 8px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.kt-mo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.kt-mo button {
+  width: 44px;
+  height: 40px;
+  font-size: 22px;
+}
+.kt-mo button:disabled,
+.kt-cal button:disabled,
+.kt-ct button:disabled {
+  color: #c4cad0;
+  cursor: default;
+}
+.kt-cal {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+.kt-cal i {
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+}
+.kt-cal button {
+  padding: 9px 0;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.kt-cal .s {
+  background: #e3f9f0;
+}
+.kt-cal .e {
+  background: var(--pine);
+  color: #fff;
+}
+.kt-ct {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+.kt-ct b {
+  font-size: 15.5px;
+}
+.kt-ct div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kt-ct button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--pine);
+  font-size: 18px;
+}
+.kt-ct span {
+  min-width: 40px;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+.kt-ch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+.kt-ch button {
+  padding: 9px 13px;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.kt-go {
+  width: 100%;
+  margin-top: 16px;
+  padding: 15px 8px;
+  border-radius: 14px;
+  background: var(--pine);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+}
+.kt-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.kt-page > * {
+  margin: 0;
+}
+.kt-page .kt-when {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  opacity: 0.9;
+}
+.kt-wx {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+.kt-wx td {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+}
+.kt-wx tr:first-child td {
+  padding-top: 0;
+  border-top: 0;
+}
+.kt-wx tr:last-child td {
+  padding-bottom: 0;
+}
+.kt-wx td + td {
+  padding-left: 6px;
+}
+.kt-wx .d {
+  font-weight: 800;
+}
+.kt-wx .c,
+.kt-wx .p {
+  color: #4a5560;
+  font-size: 13.5px;
+}
+.kt-wx .i {
+  font-size: 20px;
+}
+.kt-wx .h,
+.kt-wx .l {
+  font-weight: 800;
+  text-align: right;
+}
+.kt-wx .h {
+  color: #d9480f;
+}
+.kt-wx .l {
+  color: #1971c2;
+}
+.kt-wx .p {
+  text-align: right;
+}
+.kt-wx td > small {
+  font-size: 12px;
+  font-weight: 600;
+}
+.kt-src {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.kt-src a {
+  color: var(--pine);
+  font-weight: 700;
+}
+.kt-deals ul,
+.kt-pack {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kt-deals li + li {
+  border-top: 1px solid var(--line);
+}
+.kt-deals li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+}
+.kt-deals li:first-child a {
+  padding-top: 0;
+}
+.kt-deals img {
+  flex: none;
+  width: 84px;
+  height: 56px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.kt-deals li span {
+  flex: 1;
+  min-width: 0;
+}
+.kt-deals b {
+  display: block;
+  font-size: 14.5px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+.kt-deals small {
+  display: block;
+  margin-top: 3px;
+  color: #4a5560;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.kt-deals em {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: #fff4d6;
+  color: #5c4400;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 700;
+}
+.kt-deals em.g {
+  background: #e9f8f1;
+  color: #0f6b52;
+}
+.kt-pack {
+  font-size: 14.5px;
+}
+.kt-pack li {
+  padding: 6px 0;
+  line-height: 1.45;
+}
+.rd-share .line {
+  background: #06c755;
+  color: #fff;
+}
+@media (max-width: 380px) {
+  .kt-wx {
+    font-size: 13px;
+  }
+  .kt-wx td + td {
+    padding-left: 4px;
+  }
+  .kt-wx .c,
+  .kt-wx .p {
+    font-size: 12px;
+  }
+  .kt-wx .i {
+    font-size: 17px;
+  }
+  .kt-wx td > small {
+    font-size: 11px;
+  }
+}

@@ -1437,7 +1437,7 @@ ins.ad-slot[data-ad-status="unfilled"] {
 }
 .sum-rows > div {
   display: grid;
-  grid-template-columns: 92px 1fr;
+  grid-template-columns: 100px minmax(0, 1fr);
   gap: 8px;
   padding: 10px 0;
   border-top: 1px solid var(--line);
@@ -1448,7 +1448,9 @@ ins.ad-slot[data-ad-status="unfilled"] {
 .sum-rows dt {
   font-weight: 700;
   color: var(--ink);
-  white-space: nowrap;
+  /* 긴 이름("🌅 일출·하산 체감")은 줄을 바꾼다 (오른쪽 글과 겹치지 않게) */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .sum-rows dd {
   margin: 0;

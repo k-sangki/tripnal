@@ -6754,3 +6754,147 @@ button.cc-col.on {
     font-size: 11px;
   }
 }
+
+/* ---------- 골프장 달마다 라운딩 날씨 (src/components/golf/GolfMonths.tsx) ---------- */
+.gm-ms {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.gm-ms button {
+  padding: 9px 0;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.gm-ms button[aria-pressed="true"] {
+  background: var(--pine);
+  color: #fff;
+}
+.gm table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+.gm td,
+.gm tbody th {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.gm thead th {
+  padding: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+}
+.gm tbody th {
+  font-weight: 800;
+  text-align: left;
+}
+.gm tbody small {
+  margin-left: 6px;
+  color: #4a5560;
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.gm .t,
+.gm .f {
+  font-weight: 800;
+}
+.gm .f {
+  color: #1971c2;
+}
+.gm .f.hot {
+  color: #d9480f;
+}
+.gm-mo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+.gm-mo div {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg);
+  color: #4a5560;
+  font-size: 13px;
+}
+.gm-mo b {
+  display: block;
+  color: var(--ink);
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.gm-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 14px;
+  color: #4a5560;
+  font-size: 11.5px;
+  text-align: center;
+  white-space: nowrap;
+}
+.gm-bars i {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 56px;
+}
+.gm-bars u {
+  width: 8px;
+  border-radius: 3px 3px 0 0;
+  background: #74b0f4;
+}
+.gm-bars u + u {
+  background: #aab4bd;
+}
+.gm-bars .on {
+  color: var(--ink);
+  font-weight: 800;
+}
+@media (max-width: 380px) {
+  .gm-bars {
+    font-size: 10px;
+    letter-spacing: -0.03em;
+  }
+}
+.gm-lg {
+  display: flex;
+  gap: 12px;
+  margin: 8px 0 0;
+  color: #4a5560;
+  font-size: 12px;
+}
+.gm-lg span::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 3px;
+  background: #74b0f4;
+}
+.gm-lg span + span::before {
+  background: #aab4bd;
+}
+.gm-wear {
+  margin: 12px 0 0;
+  font-size: 14.5px;
+}
+.gm-wear + .gm-wear {
+  margin-top: 4px;
+}
+.gm-src {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}

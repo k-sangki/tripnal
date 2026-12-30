@@ -226,6 +226,12 @@ const WEAR: [max: number, icon: string, title: string][] = [
   [Infinity, "👕", "반팔·모자·자외선 차단제"],
 ];
 
+/** 체감온도에 맞는 골프 옷차림 */
+export function wearFor(feels: number): { icon: string; title: string } {
+  const [, icon, title] = WEAR.find(([max]) => feels <= max)!;
+  return { icon, title };
+}
+
 /** 챙길 것 (옷차림은 늘, 나머지는 예보에 걸릴 때만). 최대 4개 */
 export function packing(r: RoundReport): PackItem[] {
   const halves = [r.front, r.back].filter((h): h is HalfWeather => h != null);
@@ -233,7 +239,7 @@ export function packing(r: RoundReport): PackItem[] {
   const max = hi(nums(halves.map((h) => h.feelsMax)));
   if (min == null || max == null) return [];
   const out: PackItem[] = [];
-  const [, icon, title] = WEAR.find(([m]) => min <= m)!;
+  const { icon, title } = wearFor(min);
   out.push({ icon, title, why: min === max ? `라운드 내내 체감 ${min}°예요.` : `체감 ${min}°에서 ${max}° 사이예요.` });
 
   const wets = halves.filter(wet);

@@ -49,7 +49,8 @@ export default async function GolfRegionPage({ params, searchParams }: PageProps
   let forecastError: unknown;
   try {
     const c = centerOf(list);
-    forecast = await getForecast(c.lat, c.lon);
+    // _w: 예보를 미리 채우는 작업(collector/prewarm.py). 직전 예보로 때우지 않고 새로 계산한다
+    forecast = await getForecast(c.lat, c.lon, undefined, undefined, undefined, { previousFirst: (await searchParams)._w == null });
   } catch (e) {
     forecastError = e;
   }
@@ -78,7 +79,7 @@ export default async function GolfRegionPage({ params, searchParams }: PageProps
     <div className="shell">
       <SiteHeader />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      {forecast?.stale && <div hidden data-forecast-stale="" />}
+      {(forecast?.stale || forecast?.refreshing) && <div hidden data-forecast-stale="" />}
       <h1 style={{ fontSize: 24, letterSpacing: "-0.03em" }}>⛳ {r.name} 골프장 날씨</h1>
       <p className="sub" style={{ margin: "4px 0 12px" }}>
         {list.length}곳 · 골프장을 누르면 이번주·주말 날씨를 3시간 간격으로 볼 수 있어요

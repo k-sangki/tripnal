@@ -61,7 +61,7 @@ export default async function ForeignPlacePage({ params }: PageProps<"/[lang]/we
 
   let forecast: Forecast | null = null;
   try {
-    forecast = await getForecast(place.lat, place.lon, place.elevation);
+    forecast = await getForecast(place.lat, place.lon, place.elevation, undefined, undefined, { previousFirst: true });
   } catch (e) {
     console.error(e);
   }
@@ -91,6 +91,7 @@ export default async function ForeignPlacePage({ params }: PageProps<"/[lang]/we
 
   return (
     <div className="shell">
+      {(forecast?.stale || forecast?.refreshing) && <div hidden data-forecast-stale="" />}
       <ForeignHeader locale={l} path={path} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <WeatherApp

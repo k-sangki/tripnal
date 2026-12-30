@@ -91,6 +91,7 @@ export function logForecastStatus(info: {
     ...(info.slug ? { slug: info.slug } : {}),
     status,
     ...(info.forecast ? { source: info.forecast.source, generatedAt: info.forecast.generatedAt } : {}),
+    ...(info.forecast?.refreshing ? { refreshing: true } : {}),
     ...(info.error ? { error: info.error instanceof Error ? info.error.message : String(info.error) } : {}),
   };
   if (status === "missing") console.error(JSON.stringify(payload));
@@ -104,8 +105,18 @@ export function logForecastStatus(info: {
  * 예보 계산(격자점 수십 개 보간·모델 중간값)은 요청 하나에 수십 ms가 들어 무료 플랜 CPU 한도(10ms)를 넘으므로,
  * 같은 지점·날짜·원자료 판이면 엣지 캐시에 둔 결과를 쓴다 (페이지·/api/forecast·미리보기 이미지가 같이 씀).
  * 계산이나 원자료 조회가 일시 실패하면 R2에 보관된 최근 정상 예보(fc-last/)가 유효할 때 stale=true로 대신 반환한다.
+ *
+ * opts.previousFirst: 새 원자료로 아직 계산하지 않은 지점이면 오늘 계산해 둔 직전 예보를 refreshing=true로 바로 돌려주고
+ * 새 계산은 응답 뒤에 한다 (사람·검색 로봇이 여는 페이지용). 수집 작업이 읽는 /api/forecast와 prewarm은 쓰지 않는다.
  */
-export async function getForecast(lat: number, lon: number, elevation?: number, provider?: string, utcOffset?: number): Promise<Forecast> {
+export async function getForecast(
+  lat: number,
+  lon: number,
+  elevation?: number,
+  provider?: string,
+  utcOffset?: number,
+  opts?: { previousFirst?: boolean },
+): Promise<Forecast> {
   const p = getProvider(provider);
   const la = snapCoord(lat);
   const lo = snapCoord(lon);
@@ -127,7 +138,24 @@ export async function getForecast(lat: number, lon: number, elevation?: number, 
   }
   const key = ["forecast", await deployId(), p.name, `${la}_${lo}`, elevation ?? "", utcOffset ?? "", day, version].join("/");
   const storeKey = `fc/${day}/${STORE_FORMAT}/${p.name}/${la}_${lo}/${elevation ?? "-"}/${utcOffset ?? "-"}/${version}.json`;
-  return cachedJson(key, FORECAST_TTL, () => storedForecast(storeKey, compute, undefined, { fallbackKey, today: day }), (fc) => !fc.stale);
+  const background = opts?.previousFirst ? await backgroundRunner() : undefined;
+  return cachedJson(
+    key,
+    FORECAST_TTL,
+    () => storedForecast(storeKey, compute, undefined, { fallbackKey, today: day, background }),
+    (fc) => !fc.stale && !fc.refreshing,
+  );
+}
+
+/** 응답을 보낸 뒤에도 끝까지 돌게 맡기는 함수 (Workers waitUntil). 없는 환경이면 undefined */
+async function backgroundRunner(): Promise<((p: Promise<unknown>) => void) | undefined> {
+  try {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const { ctx } = await getCloudflareContext({ async: true });
+    return (p) => ctx.waitUntil(p);
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -171,11 +199,27 @@ async function readValidFallback(
   return { ...prev, stale: true, staleReason: reason };
 }
 
+/** 직전 예보를 먼저 보여 줄 수 있는 최대 나이. 수집은 하루 두 번이라, 더 오래됐으면 새로 계산한다 */
+const MAX_PREVIOUS_MS = 14 * 3600 * 1000;
+
+/** 먼저 보여 줘도 되는 직전 예보인지: 오늘 날짜로 시작하고(16일이 다 있고) 14시간 안에 계산한 것만 */
+export function isUsablePrevious(fc: Forecast | null | undefined, today: string, nowMs = Date.now()): fc is Forecast {
+  if (!isUsableFallback(fc, today, nowMs)) return false;
+  return fc.days[0].date === today && nowMs - Date.parse(fc.generatedAt) <= MAX_PREVIOUS_MS;
+}
+
+/** 뒤에서 계산 중인 키 → 시작 시각. 같은 페이지가 잇달아 열려도 계산은 한 번만 한다 */
+const refreshingSince = new Map<string, number>();
+/** 중간에 끊긴 계산이 다음 계산을 막지 않게, 이 시간이 지나면 다시 시작한다 */
+const REFRESH_RETRY_MS = 60_000;
+
 export interface StoredForecastOptions {
   /** 최근 정상 예보 백업 키 (fc-last/...). 실패 시 폴백으로 사용 */
   fallbackKey?: string;
   /** 오늘 날짜("YYYY-MM-DD"). 폴백 유효성 검사에 사용 */
   today?: string;
+  /** 있으면 직전 예보를 먼저 돌려주고 새 계산은 이 함수에 맡긴다 */
+  background?: (p: Promise<unknown>) => void;
   /** 테스트용 현재 시각(epoch ms) */
   nowMs?: number;
 }
@@ -193,15 +237,26 @@ export async function storedForecast(
     .then((o) => (o ? o.json<Forecast>() : null))
     .catch(() => null);
   if (hit) return hit;
-  try {
-    const value = await compute();
-    // 보관에 실패해도 예보는 보여준다
-    const puts = [b.put(key, JSON.stringify(value), { httpMetadata: { contentType: "application/json" } }).catch(() => null)];
-    if (opts?.fallbackKey) {
-      puts.push(b.put(opts.fallbackKey, JSON.stringify(value), { httpMetadata: { contentType: "application/json" } }).catch(() => null));
+  if (opts?.background && opts.fallbackKey) {
+    const now = opts.nowMs ?? Date.now();
+    const prev = await b
+      .get(opts.fallbackKey)
+      .then((o) => (o ? o.json<Forecast>() : null))
+      .catch(() => null);
+    if (isUsablePrevious(prev, opts.today ?? kstDate(), now)) {
+      if (now - (refreshingSince.get(key) ?? -Infinity) > REFRESH_RETRY_MS) {
+        refreshingSince.set(key, now);
+        opts.background(
+          computeAndStore(key, compute, b, opts.fallbackKey)
+            .catch((e) => console.error(JSON.stringify({ event: "forecast_refresh_failed", key, error: String(e) })))
+            .finally(() => refreshingSince.delete(key)),
+        );
+      }
+      return { ...prev, refreshing: true };
     }
-    await Promise.all(puts);
-    return value;
+  }
+  try {
+    return await computeAndStore(key, compute, b, opts?.fallbackKey);
   } catch (err) {
     if (opts?.fallbackKey) {
       const fb = await readValidFallback(opts.fallbackKey, opts.today ?? kstDate(), b, "최신 예보 계산 일시 실패", opts.nowMs);
@@ -209,6 +264,16 @@ export async function storedForecast(
     }
     throw err;
   }
+}
+
+async function computeAndStore(key: string, compute: () => Promise<Forecast>, b: StoreBucket, fallbackKey?: string): Promise<Forecast> {
+  const value = await compute();
+  const body = JSON.stringify(value);
+  // 보관에 실패해도 예보는 보여준다
+  await Promise.all(
+    [key, ...(fallbackKey ? [fallbackKey] : [])].map((k) => b.put(k, body, { httpMetadata: { contentType: "application/json" } }).catch(() => null)),
+  );
+  return value;
 }
 
 export type { Forecast, DayForecast, Slot } from "./types";

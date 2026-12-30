@@ -164,5 +164,7 @@ export interface Forecast {
   stale?: boolean;
   /** stale=true일 때 최신성 안내에 쓰기 위한 참고 사유 */
   staleReason?: string;
+  /** 새 원자료로 뒤에서 다시 계산하는 동안 먼저 보여 주는 직전 예보 (고장이 아니라 안내 문구 없음) */
+  refreshing?: boolean;
   days: DayForecast[];
 }

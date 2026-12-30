@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/overseas/[slug]/f
   const url = `/overseas/${d.slug}/forecast`;
   const image = `/api/og?slug=${d.slug}`;
   // 본문과 같은 예보 (getForecast가 캐시하므로 두 번 계산하지 않는다)
-  const forecast = await getForecast(d.lat, d.lon, d.elevation, undefined, destinationOffset(d)).catch(() => null);
+  const forecast = await getForecast(d.lat, d.lon, d.elevation, undefined, destinationOffset(d), { previousFirst: true }).catch(() => null);
   const desc = liveDescription(d, forecast);
   return {
     title: title(d),
@@ -57,7 +57,7 @@ export default async function DestinationForecastPage({ params }: PageProps<"/ov
 
   let forecast: Forecast | null = null;
   try {
-    forecast = await getForecast(d.lat, d.lon, d.elevation, undefined, offset);
+    forecast = await getForecast(d.lat, d.lon, d.elevation, undefined, offset, { previousFirst: true });
   } catch (e) {
     console.error(e);
   }
@@ -81,6 +81,7 @@ export default async function DestinationForecastPage({ params }: PageProps<"/ov
 
   return (
     <div className="shell">
+      {(forecast?.stale || forecast?.refreshing) && <div hidden data-forecast-stale="" />}
       <SiteHeader overseasBanner={false} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Link href={`/overseas/${d.slug}`} className="city-crumb">

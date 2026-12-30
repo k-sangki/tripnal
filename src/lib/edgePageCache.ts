@@ -76,6 +76,7 @@ export const NO_FORECAST_MARK = "data-forecast-missing";
 /**
  * 최신 예보 대신 최근 정상 예보(폴백)로 그린 페이지 표시.
  * 최신 자료가 복구되는 즉시 새 예보를 서빙할 수 있도록 정상 HTML 엣지 캐시에 저장하지 않는다.
+ * 새 계산을 뒤에서 하는 동안 직전 예보로 그린 판(refreshing)에도 붙인다: 다음 방문은 바로 새 예보를 받는다.
  */
 export const STALE_FORECAST_MARK = "data-forecast-stale";
 

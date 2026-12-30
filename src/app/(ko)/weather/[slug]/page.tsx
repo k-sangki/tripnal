@@ -46,9 +46,9 @@ export const dynamic = "force-dynamic";
 
 /** 같은 요청의 generateMetadata와 본문이 예보를 두 번 계산하지 않도록 요청 단위로 묶는다 */
 const loadPlaceForecast = cache(
-  async (lat: number, lon: number, elevation?: number): Promise<{ forecast: Forecast | null; error?: unknown }> => {
+  async (lat: number, lon: number, elevation: number | undefined, fresh: boolean): Promise<{ forecast: Forecast | null; error?: unknown }> => {
     try {
-      return { forecast: await getForecast(lat, lon, elevation) };
+      return { forecast: await getForecast(lat, lon, elevation, undefined, undefined, { previousFirst: !fresh }) };
     } catch (error) {
       return { forecast: null, error };
     }
@@ -73,10 +73,10 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/wea
   if (!place) return {};
   const title = placeTitle(place);
   // 본문과 같은 예보 (요청 단위 cache로 한 번만 계산)
-  const { forecast } = await loadPlaceForecast(place.lat, place.lon, place.elevation);
+  const sp = await searchParams;
+  const { forecast } = await loadPlaceForecast(place.lat, place.lon, place.elevation, sp._w != null);
   const description = placeLiveDescription(place, forecast);
   const url = `/weather/${place.slug}`;
-  const sp = await searchParams;
   // 티타임 링크(?tee=)는 미리보기에 티오프 시각과 그 시간 날씨를 넣는다. 검색용 제목·설명·canonical은 그대로
   const tee = place.leisure === "golf" && typeof sp.tee === "string" ? parseTee(sp.tee, kstDate()) : null;
   // 캠핑장 1박 링크(?night=)도 같다
@@ -123,8 +123,11 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
   if (!place) notFound();
   const camp = place.leisure === "camping" ? await loadCampDetail(place.slug) : null;
 
-  const { tee, night, hike } = await searchParams;
-  const { forecast, error: forecastError } = await loadPlaceForecast(place.lat, place.lon, place.elevation);
+  // _w: 예보를 미리 채우는 작업(collector/prewarm.py)이 붙인다. 직전 예보로 때우지 않고 그 자리에서 새로 계산한다
+  const { tee, night, hike, _w } = await searchParams;
+  const { forecast, error: forecastError } = await loadPlaceForecast(place.lat, place.lon, place.elevation, _w != null);
+  /** 이웃 장소까지 하나라도 직전 예보로 그렸으면 이 판은 엣지 캐시에 두지 않는다 */
+  let refreshing = Boolean(forecast?.refreshing);
   logForecastStatus({ route: "/weather/[slug]", slug: place.slug, forecast, error: forecastError });
 
   const leisure = getLeisure(place.leisure);
@@ -153,12 +156,13 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
     const nearbyFetched = await Promise.all(
       nearbyTargets.map(async ({ place: q, km }): Promise<NearbyForecastInput | null> => {
         const nbFc = await Promise.race([
-          getForecast(q.lat, q.lon, q.elevation).catch(() => null),
+          getForecast(q.lat, q.lon, q.elevation, undefined, undefined, { previousFirst: _w == null }).catch(() => null),
           new Promise<null>((r) => setTimeout(() => r(null), 1500)),
         ]);
         return nbFc ? { place: q, km, forecast: nbFc } : null;
       }),
     );
+    refreshing ||= nearbyFetched.some((x) => x?.forecast.refreshing);
     golfReport = buildGolfDetailReport(
       place,
       forecast,
@@ -172,12 +176,13 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
     const nearbyFetched = await Promise.all(
       nearbyTargets.map(async ({ place: q, km }): Promise<NearbyMountainForecastInput | null> => {
         const nbFc = await Promise.race([
-          getForecast(q.lat, q.lon, q.elevation).catch(() => null),
+          getForecast(q.lat, q.lon, q.elevation, undefined, undefined, { previousFirst: _w == null }).catch(() => null),
           new Promise<null>((r) => setTimeout(() => r(null), 1500)),
         ]);
         return nbFc ? { place: q, km, forecast: nbFc } : null;
       }),
     );
+    refreshing ||= nearbyFetched.some((x) => x?.forecast.refreshing);
     mountainReport = buildMountainDetailReport(
       place,
       forecast,
@@ -232,7 +237,7 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* 예보를 못 그린 판이나 최근 정상 폴백 판은 정상 엣지 캐시에 넣지 않는다 (src/lib/edgePageCache.ts) */}
       {!forecast && <div hidden data-forecast-missing="" />}
-      {forecast?.stale && <div hidden data-forecast-stale="" />}
+      {(forecast?.stale || refreshing) && <div hidden data-forecast-stale="" />}
       <WeatherApp
         initialPlace={{ name: place.name, lat: place.lat, lon: place.lon, address: place.region, elevation: place.elevation, slug: place.slug }}
         initialForecast={forecast}

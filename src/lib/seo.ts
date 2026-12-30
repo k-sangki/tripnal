@@ -225,30 +225,21 @@ function hikingRows(p: Pick<Place, "elevation">, days: Forecast["days"]): Summar
 }
 
 /**
- * 장소 페이지 제목(h1) 바로 아래 "한 줄 답". AI 검색(ChatGPT 등)은 h1 뒤 첫 200자 안팎만 읽고 출처를 고르는 일이 많아,
- * 예보 숫자·기준 시각·자료 출처를 한 문장에 담는다 (2026-12-23 AI 답변 출처 노출 작업).
+ * 장소 페이지 제목(h1)·주소 바로 아래 한 줄: "주말 약한 눈 1mm, 기온 -11~-1°, 돌풍 13m/s".
+ * AI 검색(ChatGPT 등)은 h1 뒤 첫 200자 안팎만 읽는 일이 많아 예보 숫자는 남기되,
+ * 휴대폰에서도 한 줄에 들어가게 장소 이름·날짜·갱신 시각은 뺀다 (SK 2026-12-31).
  */
-export function placeAnswerLine(p: Pick<Place, "name" | "leisure">, f: Forecast, now = new Date()): string | null {
+export function placeAnswerLine(f: Forecast, now = new Date()): string | null {
   const today = kstDate(now, f.utcOffset);
-  let days = f.days.filter((d) => inPeriod(d.date, presetPeriod("weekend", today)));
-  let label = "이번 주말";
-  if (!days.length) {
-    days = f.days.slice(0, 1);
-    label = "오늘";
-  }
+  const weekend = f.days.filter((d) => inPeriod(d.date, presetPeriod("weekend", today)));
+  const days = weekend.length ? weekend : f.days.slice(0, 1);
   if (!days.length) return null;
-  const md = (date: string) => shortDateKo(date);
-  const when = days.length > 1 ? `${md(days[0].date)}~${md(days[days.length - 1].date)}` : md(days[0].date);
   const lo = Math.round(Math.min(...days.map((d) => d.tMin ?? 99)));
   const hi = Math.round(Math.max(...days.map((d) => d.tMax ?? -99)));
   const rain = Math.round(days.reduce((a, d) => a + d.precipSum, 0));
   const gust = Math.round(Math.max(...days.map((d) => d.gustMax ?? 0)));
-  const skies = [...new Set(days.map((d) => codeInfo(d.code).label))].join("·");
-  const ms = Date.parse(f.generatedAt);
-  let stamp = "";
-  if (Number.isFinite(ms)) {
-    const k = new Date(ms + 9 * 3600_000);
-    stamp = ` ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일 ${k.getUTCHours()}시 갱신.`;
-  }
-  return `${label} ${when} ${p.name} 날씨는 ${skies}, 기온 ${lo}~${hi}°C, 강수 ${rain}mm, 돌풍 최대 ${gust}m/s 예상이에요.${stamp}`;
+  // 이틀 날씨가 다르면 더 궂은 쪽 (코드가 클수록 구름 → 비 → 눈 → 뇌우)
+  const code = Math.max(...days.map((d) => d.code ?? 0));
+  const sky = codeInfo(code).label + (code >= 51 && rain >= 1 ? ` ${rain}mm` : "");
+  return `${weekend.length ? "주말" : "오늘"} ${sky}, 기온 ${lo}~${hi}°, 돌풍 ${gust}m/s`;
 }

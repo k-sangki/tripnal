@@ -330,5 +330,5 @@ const KNPS = new Set([
   "paryeongsan",
   "hongdo-gitdaebong",
 ]);
-export const KNPS_CONTROL_URL = "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000174";
+export const KNPS_CONTROL_URL = "https://www.knps.or.kr/front/portal/safe/acsCtrList.do?menuNo=8000340";
 export const isKnps = (slug: string) => KNPS.has(slug);

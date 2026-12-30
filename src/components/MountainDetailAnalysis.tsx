@@ -131,7 +131,7 @@ export function MountainDetailAnalysis({ name, report }: { name: string; report:
           — 대설·강풍·한파·호우 특보 발표 여부 확인
         </li>
         <li>
-          <a href="https://www.knps.or.kr/portal/main/contents.do?menuNo=8000174" target="_blank" rel="noopener noreferrer">
+          <a href="https://www.knps.or.kr/front/portal/safe/acsCtrList.do?menuNo=8000340" target="_blank" rel="noopener noreferrer">
             국립공원공단 탐방로 통제 정보
           </a>{" "}
           ·{" "}

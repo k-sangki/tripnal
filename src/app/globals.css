@@ -6084,7 +6084,8 @@ button.cc-col.on {
   margin-top: 8px;
   padding: 12px;
   border-radius: 12px;
-  background: var(--chip);
+  background: #d9480f;
+  color: #fff;
   font-size: 14px;
   font-weight: 700;
   text-align: center;

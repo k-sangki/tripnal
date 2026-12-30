@@ -6,7 +6,7 @@ declare global {
   }
 }
 
-export type ShareMethod = "kakao" | "image" | "image_copy" | "save" | "link" | "copy" | "naver";
+export type ShareMethod = "kakao" | "image" | "image_copy" | "save" | "link" | "copy" | "naver" | "line";
 
 /**
  * 공유 버튼 누름을 GA4 추천 이벤트 share 로 남긴다.
@@ -21,7 +21,7 @@ export function trackShare(method: ShareMethod, contentType: string) {
 }
 
 /** 그 밖의 참여 이벤트 (내 장소 추가, 가까운 대안 누름 등) */
-export function trackEvent(name: "favorite_add" | "favorite_remove" | "favorite_open" | "alt_place_click" | "nearby_best_click" | "tee_open" | "tee_save" | "night_open" | "night_save" | "trip_open" | "trip_save" | "trip_compare" | "hike_open" | "hike_save" | "hike_compare" | "rank_click" | "plan_open" | "sea_save" | "plan_alert_on" | "plan_due_set", params: Record<string, string> = {}) {
+export function trackEvent(name: "favorite_add" | "favorite_remove" | "favorite_open" | "alt_place_click" | "nearby_best_click" | "tee_open" | "tee_save" | "night_open" | "night_save" | "trip_open" | "trip_save" | "trip_compare" | "hike_open" | "hike_save" | "hike_compare" | "rank_click" | "plan_open" | "sea_save" | "plan_alert_on" | "plan_due_set" | "korea_trip_save" | "korea_trip_open" | "korea_trip_deal", params: Record<string, string> = {}) {
   try {
     window.gtag?.("event", name, { item_id: location.pathname, ...params });
   } catch {

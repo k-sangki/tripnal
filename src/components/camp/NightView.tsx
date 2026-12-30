@@ -1,20 +1,21 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { campHeadline, campPacking, campReport, dewText, nightLabel, starText, wetSpan, type CampReport } from "@/lib/campNight";
 import { addStay, removeStay, sameStay, type Stay } from "@/lib/stays";
-import { dayAway, hm, type HalfWeather } from "@/lib/teeTime";
+import { hm, type HalfWeather } from "@/lib/teeTime";
 import { addDays, weekdayName } from "@/lib/time";
 import { trackEvent } from "@/lib/track";
 import { codeIcon } from "@/lib/weather/codes";
 import type { DayForecast } from "@/lib/weather/types";
 import { PackCard } from "../PackCard";
 import { ShareCard, useToast } from "../ShareCard";
+import { TripCard, TripHead } from "../TripCard";
 import { NightPicker } from "./NightPicker";
 import { useStays } from "./useStays";
 
 /** 캡처 창을 열 때 먼저 골라 둘 카드 이름 */
-export const NIGHT_CAPS = ["1박 날씨", "설치·밤·철수 날씨", "밤새 체감온도", "텐트와 밤하늘", "챙길 것"];
+export const NIGHT_CAPS = ["1박 날씨"];
 
 const range = (a: number | null, b: number | null) => (a == null || b == null ? "-" : a === b ? `${a}°` : `${a}~${b}°`);
 
@@ -109,88 +110,84 @@ function NightChart({ r }: { r: CampReport }) {
   );
 }
 
-/** 캠핑장 페이지의 1박 화면(?night=): 설치·밤·철수 날씨, 밤새 체감온도, 이슬·별, 챙길 것, 보내기 (SK 2026-12-25 시안) */
-export function NightView({
+/** 캠핑장 페이지의 1박 칸(?night=): 설치·밤·철수 날씨, 밤새 체감온도, 이슬·별, 챙길 것, 보내기. 같은 화면에서 펼친다 */
+export function NightCard({
   place,
   days,
   night,
+  initial,
   today,
   onNight,
+  onClose,
   onCapture,
 }: {
   place: { slug: string; name: string; lat: number; lon: number };
   days: DayForecast[];
-  night: string;
+  night: string | null;
+  initial: string;
   today: string;
-  /** keep: 저장해 둔 캠핑의 날짜를 바꾸는 것이면 새 날짜도 저장한다 */
+  /** keep: "내 캠핑"에 저장할지. 처음 넣을 때와, 저장해 둔 캠핑의 날짜를 바꿀 때 */
   onNight: (night: string, keep: boolean) => void;
+  onClose: () => void;
   onCapture: () => void;
 }) {
-  const { slug, name, lat, lon } = place;
+  const stays = useStays(today);
+  const me: Stay | null = night ? { slug: place.slug, name: place.name, night } : null;
+  const saved = me != null && stays.some((x) => sameStay(x, me));
+  return (
+    <TripCard
+      title="🏕️ 1박 날씨"
+      cap={NIGHT_CAPS[0]}
+      onClose={onClose}
+      picker={
+        <NightPicker
+          today={today}
+          initial={night ?? initial}
+          onSubmit={(n) => {
+            // 저장해 둔 캠핑의 날짜를 바꾸면 옛 날짜는 지운다
+            if (me && saved) removeStay(me, today);
+            onNight(n, me ? saved : true);
+          }}
+        />
+      }
+    >
+      {me && <NightResult me={me} saved={saved} lat={place.lat} lon={place.lon} days={days} today={today} onCapture={onCapture} />}
+    </TripCard>
+  );
+}
+
+function NightResult({ me, saved, lat, lon, days, today, onCapture }: { me: Stay; saved: boolean; lat: number; lon: number; days: DayForecast[]; today: string; onCapture: () => void }) {
+  const { slug, night } = me;
   const r = useMemo(() => campReport(days, night, lat, lon), [days, night, lat, lon]);
   const items = useMemo(() => campPacking(r), [r]);
-  const stays = useStays(today);
-  const me: Stay = { slug, name, night };
-  const saved = stays.some((x) => sameStay(x, me));
-  const [editing, setEditing] = useState(false);
   const [toast, setToast] = useToast();
   const dew = dewText(r);
   const stars = r.stars && starText(r.stars, hm);
 
   return (
     <>
-      <section className="rd-hero" data-cap={NIGHT_CAPS[0]}>
-        <div className="rd-top">
-          <span>🏕️ 캠핑 날씨</span>
-          <span>{dayAway(night, today)}</span>
-        </div>
-        <h1>{name}</h1>
-        <p className="rd-tee">{nightLabel(night)}</p>
-        <p className="rd-do">{campHeadline(r)}</p>
-        <div className="rd-pills">
-          <span className="on">설치 15시 · 철수 11시</span>
-          <button type="button" className="no-capture" aria-expanded={editing} onClick={() => setEditing((x) => !x)}>
-            날짜 바꾸기
-          </button>
-          <button
-            type="button"
-            className="no-capture"
-            aria-pressed={saved}
-            onClick={() => {
-              if (saved) removeStay(me, today);
-              else {
-                addStay(me, today);
-                trackEvent("night_save");
-              }
-              setToast(saved ? "내 캠핑에서 뺐어요" : "캠핑 탭 '내 캠핑'에 저장했어요");
-            }}
-          >
-            {saved ? "★ 저장됨" : "☆ 저장"}
-          </button>
-        </div>
-        {editing && (
-          <div className="rd-edit no-capture">
-            <NightPicker
-              today={today}
-              initial={night}
-              onSubmit={(n) => {
-                // 저장해 둔 캠핑의 날짜를 바꾸면 옛 날짜는 지운다
-                if (saved) removeStay(me, today);
-                setEditing(false);
-                onNight(n, saved);
-              }}
-            />
-          </div>
-        )}
-      </section>
+      <TripHead
+        when={nightLabel(night)}
+        pill="설치 15시 · 철수 11시"
+        line={campHeadline(r)}
+        saved={saved}
+        onSave={() => {
+          if (saved) removeStay(me, today);
+          else {
+            addStay(me, today);
+            trackEvent("night_save");
+          }
+          setToast(saved ? "내 캠핑에서 뺐어요" : "캠핑 탭 '내 캠핑'에 저장했어요");
+        }}
+      />
 
-      <section className="card" data-cap={NIGHT_CAPS[1]}>
+      <section className="card">
         <h2 className="card-title">설치·밤·철수 날씨</h2>
         <Plan r={r} />
       </section>
 
       {r.points.length > 1 && (
-        <section className="card" data-cap={NIGHT_CAPS[2]}>
+        <section className="card">
           <h2 className="card-title">밤새 체감온도와 돌풍</h2>
           <NightChart r={r} />
           <p className="nv-key">위: 체감온도 · 아래: 돌풍 m/s</p>
@@ -198,7 +195,7 @@ export function NightView({
       )}
 
       {(dew || stars) && (
-        <section className="card" data-cap={NIGHT_CAPS[3]}>
+        <section className="card">
           <h2 className="card-title">텐트와 밤하늘</h2>
           <div className="nv-tiles">
             {dew && (
@@ -219,7 +216,7 @@ export function NightView({
         </section>
       )}
 
-      <PackCard items={items} cap={NIGHT_CAPS[4]} />
+      <PackCard items={items} />
       <ShareCard title="같이 갈 사람에게 보내기" path={`/weather/${slug}?night=${night}`} kind="night" onCapture={onCapture} />
       {toast}
     </>

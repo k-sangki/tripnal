@@ -1,19 +1,20 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { addRound, removeRound, sameRound, type Round } from "@/lib/rounds";
-import { dayAway, headline, hm, packing, roundReport, teeParam, type HalfWeather, type Tee } from "@/lib/teeTime";
+import { headline, hm, packing, roundReport, teeParam, type HalfWeather, type Tee } from "@/lib/teeTime";
 import { shortDate } from "@/lib/time";
 import { trackEvent } from "@/lib/track";
 import { codeIcon, windDir } from "@/lib/weather/codes";
 import type { DayForecast } from "@/lib/weather/types";
 import { PackCard } from "../PackCard";
 import { ShareCard, useToast } from "../ShareCard";
+import { TripCard, TripHead } from "../TripCard";
 import { TeePicker } from "./TeePicker";
 import { useRounds } from "./useRounds";
 
 /** 캡처 창을 열 때 먼저 골라 둘 카드 이름 */
-export const ROUND_CAPS = ["라운드 날씨", "전반·후반 날씨", "챙길 것"];
+export const ROUND_CAPS = ["티타임 날씨"];
 
 const range = (a: number | null, b: number | null) => (a == null || b == null ? "-" : a === b ? `${a}°` : `${a}~${b}°`);
 
@@ -52,31 +53,58 @@ function Half({ name, w, from, to }: { name: string; w: HalfWeather | null; from
   );
 }
 
-/** 골프장 페이지의 티타임 화면(?tee=): 티오프·종료 예상, 전반·후반 날씨, 챙길 것, 동반자에게 보내기 (SK 2026-12-25 시안) */
-export function RoundView({
+/** 골프장 페이지의 티타임 칸(?tee=): 티오프·종료 예상, 전반·후반 날씨, 챙길 것, 동반자에게 보내기. 같은 화면에서 펼친다 */
+export function TeeCard({
   name,
   slug,
   days,
   tee,
+  initialDate,
   today,
   onTee,
+  onClose,
   onCapture,
 }: {
   name: string;
   slug: string;
   days: DayForecast[];
-  tee: Tee;
+  tee: Tee | null;
+  initialDate: string;
   today: string;
-  /** keep: 저장해 둔 라운드의 시각을 바꾸는 것이면 새 시각도 저장한다 */
+  /** keep: "내 라운드"에 저장할지. 처음 넣을 때와, 저장해 둔 라운드의 시각을 바꿀 때 */
   onTee: (tee: string, keep: boolean) => void;
+  onClose: () => void;
   onCapture: () => void;
 }) {
+  const rounds = useRounds(today);
+  const me: Round | null = tee && { slug, name, tee: teeParam(tee) };
+  const saved = me != null && rounds.some((x) => sameRound(x, me));
+  return (
+    <TripCard
+      title="⛳ 티타임 날씨"
+      cap={ROUND_CAPS[0]}
+      onClose={onClose}
+      picker={
+        <TeePicker
+          today={today}
+          initial={tee}
+          initialDate={initialDate}
+          onSubmit={(t) => {
+            // 저장해 둔 라운드의 시각을 바꾸면 옛 시각은 지운다
+            if (me && saved) removeRound(me, today);
+            onTee(t, me ? saved : true);
+          }}
+        />
+      }
+    >
+      {tee && me && <RoundResult me={me} saved={saved} days={days} tee={tee} today={today} onCapture={onCapture} />}
+    </TripCard>
+  );
+}
+
+function RoundResult({ me, saved, days, tee, today, onCapture }: { me: Round; saved: boolean; days: DayForecast[]; tee: Tee; today: string; onCapture: () => void }) {
   const r = useMemo(() => roundReport(days, tee), [days, tee]);
   const items = useMemo(() => packing(r), [r]);
-  const rounds = useRounds(today);
-  const me: Round = { slug, name, tee: teeParam(tee) };
-  const saved = rounds.some((x) => sameRound(x, me));
-  const [editing, setEditing] = useState(false);
   const [toast, setToast] = useToast();
 
   // 시간 막대: 티오프 정시부터 끝난 뒤 정시까지, 곧 해가 지면 일몰까지
@@ -103,55 +131,20 @@ export function RoundView({
 
   return (
     <>
-      <section className="rd-hero" data-cap={ROUND_CAPS[0]}>
-        <div className="rd-top">
-          <span>⛳ 라운드 날씨</span>
-          <span>{dayAway(tee.date, today)}</span>
-        </div>
-        <h1>{name}</h1>
-        <p className="rd-tee">
-          {shortDate(tee.date)} {hm(tee.min)} 티오프
-        </p>
-        <p className="rd-do">{headline(r)}</p>
-        <div className="rd-pills">
-          <span className="on">{hm(r.finish)}쯤 종료 예상</span>
-          <button type="button" className="no-capture" aria-expanded={editing} onClick={() => setEditing((x) => !x)}>
-            티타임 바꾸기
-          </button>
-          <button
-            type="button"
-            className="no-capture"
-            aria-pressed={saved}
-            onClick={() => {
-              if (saved) removeRound(me, today);
-              else {
-                addRound(me, today);
-                trackEvent("tee_save");
-              }
-              setToast(saved ? "내 라운드에서 뺐어요" : "골프 탭 '내 라운드'에 저장했어요");
-            }}
-          >
-            {saved ? "★ 저장됨" : "☆ 저장"}
-          </button>
-        </div>
-        {editing && (
-          <div className="rd-edit no-capture">
-            <TeePicker
-              today={today}
-              initial={tee}
-              onSubmit={(t) => {
-                // 저장해 둔 라운드의 시각을 바꾸면 옛 시각은 지운다
-                if (saved) removeRound(me, today);
-                setEditing(false);
-                onTee(t, saved);
-              }}
-            />
-          </div>
-        )}
-      </section>
-
-      <section className="card" data-cap={ROUND_CAPS[1]}>
-        <h2 className="card-title">전반·후반 날씨</h2>
+      <TripHead
+        when={`${shortDate(tee.date)} ${hm(tee.min)} 티오프`}
+        pill={`${hm(r.finish)}쯤 종료 예상`}
+        line={headline(r)}
+        saved={saved}
+        onSave={() => {
+          if (saved) removeRound(me, today);
+          else {
+            addRound(me, today);
+            trackEvent("tee_save");
+          }
+          setToast(saved ? "내 라운드에서 뺐어요" : "골프 탭 '내 라운드'에 저장했어요");
+        }}
+      />
         <div className="rd-bar" style={{ background: sky }}>
           <i className="front" style={{ left: `${pos(tee.min)}%`, width: `${pos(front.to) - pos(tee.min)}%` }}>
             전반 9홀
@@ -166,10 +159,8 @@ export function RoundView({
           <Half name="전반" w={r.front} from={tee.min} to={front.to} />
           <Half name="후반" w={r.back} from={back.from} to={back.to} />
         </div>
-      </section>
-
-      <PackCard items={items} cap={ROUND_CAPS[2]} />
-      <ShareCard title="동반자에게 보내기" path={`/weather/${slug}?tee=${teeParam(tee)}`} kind="tee" onCapture={onCapture} />
+      <PackCard items={items} />
+      <ShareCard title="동반자에게 보내기" path={`/weather/${me.slug}?tee=${me.tee}`} kind="tee" onCapture={onCapture} />
       {toast}
     </>
   );

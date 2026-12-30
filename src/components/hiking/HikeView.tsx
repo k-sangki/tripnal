@@ -1,20 +1,20 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { hikeHeadline, hikePacking, hikeReport, isKnps, KNPS_CONTROL_URL, sightText, type HikeReport } from "@/lib/hike";
 import { addHike, removeHike, sameHike, type Hike } from "@/lib/hikes";
-import { dayAway } from "@/lib/teeTime";
 import { shortDate } from "@/lib/time";
 import { trackEvent } from "@/lib/track";
 import { codeIcon } from "@/lib/weather/codes";
 import type { DayForecast, Slot } from "@/lib/weather/types";
 import { PackCard } from "../PackCard";
 import { ShareCard, useToast } from "../ShareCard";
+import { TripCard, TripHead } from "../TripCard";
 import { HikeDatePicker } from "./HikeDatePicker";
 import { useHikes } from "./useHikeDays";
 
 /** 캡처 창을 열 때 먼저 골라 둘 카드 이름 */
-export const HIKE_CAPS = ["산행 날씨", "시간대별 정상", "눈꽃·상고대", "해와 하산", "챙길 것"];
+export const HIKE_CAPS = ["산행 날씨"];
 
 const deg = (x: number | null) => (x == null ? "-" : `${Math.round(x)}°`);
 
@@ -75,92 +75,86 @@ function Hours({ r }: { r: HikeReport }) {
   );
 }
 
-/** 산 페이지의 산행 화면(?hike=): 시간대별 정상 날씨, 눈꽃·상고대, 하산, 챙길 것, 보내기 (SK 2026-12-26 시안) */
-export function HikeView({
+/** 산 페이지의 산행 칸(?hike=): 시간대별 정상 날씨, 눈꽃·상고대, 하산, 챙길 것, 보내기. 같은 화면에서 펼친다 */
+export function HikeCard({
   place,
   days,
   date,
+  initial,
   today,
   onDate,
+  onClose,
   onCapture,
 }: {
   place: { slug: string; name: string; elevation?: number };
   days: DayForecast[];
-  date: string;
+  date: string | null;
+  initial: string;
   today: string;
-  /** keep: 저장해 둔 산행의 날짜를 바꾸는 것이면 새 날짜도 저장한다 */
+  /** keep: "내 산행"에 저장할지. 처음 넣을 때와, 저장해 둔 산행의 날짜를 바꿀 때 */
   onDate: (date: string, keep: boolean) => void;
+  onClose: () => void;
   onCapture: () => void;
 }) {
-  const { slug, name, elevation } = place;
+  const hikes = useHikes(today);
+  const me: Hike | null = date ? { slug: place.slug, name: place.name, date } : null;
+  const saved = me != null && hikes.some((x) => sameHike(x, me));
+  return (
+    <TripCard
+      title="⛰️ 산행 날씨"
+      cap={HIKE_CAPS[0]}
+      onClose={onClose}
+      picker={
+        <HikeDatePicker
+          today={today}
+          initial={date ?? initial}
+          onSubmit={(d) => {
+            // 저장해 둔 산행의 날짜를 바꾸면 옛 날짜는 지운다
+            if (me && saved) removeHike(me, today);
+            onDate(d, me ? saved : true);
+          }}
+        />
+      }
+    >
+      {me && <HikeResult me={me} saved={saved} elevation={place.elevation} days={days} today={today} onCapture={onCapture} />}
+    </TripCard>
+  );
+}
+
+function HikeResult({ me, saved, elevation, days, today, onCapture }: { me: Hike; saved: boolean; elevation?: number; days: DayForecast[]; today: string; onCapture: () => void }) {
+  const { slug, date } = me;
   const r = useMemo(() => hikeReport(days, date), [days, date]);
   const items = useMemo(() => (r ? hikePacking(r) : []), [r]);
-  const hikes = useHikes(today);
-  const me: Hike = { slug, name, date };
-  const saved = hikes.some((x) => sameHike(x, me));
-  const [editing, setEditing] = useState(false);
   const [toast, setToast] = useToast();
   const fall = r?.row[7] ?? 0;
   const rime = r?.row[8] ?? 0;
 
   return (
     <>
-      <section className="rd-hero" data-cap={HIKE_CAPS[0]}>
-        <div className="rd-top">
-          <span>⛰️ 산행 날씨</span>
-          <span>{dayAway(date, today)}</span>
-        </div>
-        <h1>{name}</h1>
-        <p className="rd-tee">
-          {shortDate(date)}
-          {elevation ? ` · 정상 ${elevation.toLocaleString()}m` : ""}
-        </p>
-        <p className="rd-do">{r ? hikeHeadline(r) : "이 날 산행 시간 예보가 아직 없어요."}</p>
-        <div className="rd-pills">
-          <button type="button" className="no-capture" aria-expanded={editing} onClick={() => setEditing((x) => !x)}>
-            날짜 바꾸기
-          </button>
-          <button
-            type="button"
-            className="no-capture"
-            aria-pressed={saved}
-            onClick={() => {
-              if (saved) removeHike(me, today);
-              else {
-                addHike(me, today);
-                trackEvent("hike_save");
-              }
-              setToast(saved ? "내 산행에서 뺐어요" : "등산 탭 '내 산행'에 저장했어요");
-            }}
-          >
-            {saved ? "★ 저장됨" : "☆ 저장"}
-          </button>
-        </div>
-        {editing && (
-          <div className="rd-edit no-capture">
-            <HikeDatePicker
-              today={today}
-              initial={date}
-              onSubmit={(d) => {
-                // 저장해 둔 산행의 날짜를 바꾸면 옛 날짜는 지운다
-                if (saved) removeHike(me, today);
-                setEditing(false);
-                onDate(d, saved);
-              }}
-            />
-          </div>
-        )}
-      </section>
+      <TripHead
+        when={shortDate(date)}
+        pill={elevation ? `정상 ${elevation.toLocaleString()}m` : undefined}
+        line={r ? hikeHeadline(r) : "이 날 산행 시간 예보가 아직 없어요."}
+        saved={saved}
+        onSave={() => {
+          if (saved) removeHike(me, today);
+          else {
+            addHike(me, today);
+            trackEvent("hike_save");
+          }
+          setToast(saved ? "내 산행에서 뺐어요" : "등산 탭 '내 산행'에 저장했어요");
+        }}
+      />
 
       {r && (
-        <section className="card" data-cap={HIKE_CAPS[1]}>
+        <section className="card">
           <h2 className="card-title">시간대별 정상</h2>
           <Hours r={r} />
         </section>
       )}
 
       {r && (rime >= 2 || fall >= 1) && (
-        <section className="card" data-cap={HIKE_CAPS[2]}>
+        <section className="card">
           <h2 className="card-title">눈꽃·상고대</h2>
           <div className="hk-bloom">
             <div>
@@ -180,7 +174,7 @@ export function HikeView({
       )}
 
       {r?.down && (
-        <section className="card" data-cap={HIKE_CAPS[3]}>
+        <section className="card">
           <h2 className="card-title">해와 하산</h2>
           <div className="nv-tiles hk-sun">
             <div>
@@ -199,7 +193,7 @@ export function HikeView({
         </section>
       )}
 
-      <PackCard items={items} cap={HIKE_CAPS[4]} />
+      <PackCard items={items} />
       <ShareCard title="같이 갈 사람에게 보내기" path={`/weather/${slug}?hike=${date}`} kind="hike" onCapture={onCapture}>
         {isKnps(slug) && (
           <a className="rd-control" href={KNPS_CONTROL_URL} target="_blank" rel="noopener noreferrer">

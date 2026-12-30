@@ -1,7 +1,7 @@
 import type { PackItem } from "@/lib/teeTime";
 
 /** 티타임·1박 화면의 "챙길 것" */
-export function PackCard({ items, cap }: { items: PackItem[]; /** 캡처 칩 이름 */ cap: string }) {
+export function PackCard({ items, cap }: { items: PackItem[]; /** 캡처 칩 이름 (다른 카드 안이면 없음) */ cap?: string }) {
   if (!items.length) return null;
   return (
     <section className="card" data-cap={cap}>

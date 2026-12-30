@@ -1552,10 +1552,12 @@ ins.ad-slot[data-ad-status="unfilled"] {
 
 .hero-answer {
   margin: 10px 0 0;
-  padding: 9px 12px;
+  padding: 9px 11px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.12);
-  font-size: clamp(12.5px, 3.6vw, 14.5px);
+  /* 좁은 휴대폰(340~360px)에서도 한 줄 */
+  font-size: clamp(11.5px, 3.45vw, 14.5px);
+  letter-spacing: -0.02em;
   line-height: 1.5;
 }
 

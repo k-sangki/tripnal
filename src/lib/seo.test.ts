@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placeLiveDescription } from "@/lib/seo";
+import { placeAnswerLine, placeLiveDescription } from "@/lib/seo";
 import type { Place } from "@/lib/places";
 import type { Forecast } from "@/lib/weather/types";
 
@@ -21,5 +21,18 @@ describe("placeLiveDescription", () => {
   });
   it("예보가 없으면 기본 문장", () => {
     expect(placeLiveDescription(place, null, now)).toContain("3시간 간격");
+  });
+});
+
+describe("placeAnswerLine", () => {
+  it("장소 이름·날짜 없이 주말 숫자만 한 줄로", () => {
+    expect(placeAnswerLine(fc([day("2026-10-31", 0, 6), day("2026-11-01", 0.3, 7)]), now)).toBe("주말 맑음, 기온 8~17°, 돌풍 7m/s");
+  });
+  it("이틀이 다르면 궂은 쪽 날씨와 양", () => {
+    const wet = { ...day("2026-11-01", 3.2, 9), code: 61 };
+    expect(placeAnswerLine(fc([day("2026-10-31", 0, 6), wet]), now)).toBe("주말 약한 비 3mm, 기온 8~17°, 돌풍 9m/s");
+  });
+  it("주말 예보가 없으면 첫날", () => {
+    expect(placeAnswerLine(fc([day("2026-10-28", 0, 6)]), now)).toBe("오늘 맑음, 기온 8~17°, 돌풍 6m/s");
   });
 });

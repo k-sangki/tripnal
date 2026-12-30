@@ -244,7 +244,7 @@ export default async function PlacePage({ params, searchParams }: PageProps<"/we
         initialLeisure={place.leisure}
         headingSuffix="16일 날씨"
         heroAddress={camp?.addr}
-        answerLine={forecast ? placeAnswerLine(place, forecast) : null}
+        answerLine={forecast ? placeAnswerLine(forecast) : null}
         initialTee={golf && typeof tee === "string" ? tee : null}
         initialNight={place.leisure === "camping" && typeof night === "string" ? night : null}
         initialHike={place.leisure === "hiking" && typeof hike === "string" ? hike : null}

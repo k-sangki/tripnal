@@ -1551,10 +1551,12 @@ ins.ad-slot[data-ad-status="unfilled"] {
 }
 
 .hero-answer {
-  font-size: 13px;
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: clamp(12.5px, 3.6vw, 14.5px);
   line-height: 1.5;
-  margin: 6px 0 0;
-  opacity: 0.9;
 }
 
 /* ---------- 간격 선택 ---------- */

@@ -40,9 +40,10 @@ describe("구글용 사이트맵은 구글 색인 정책과 같다", () => {
     }
   });
 
-  it("구글 전용 noindex 장소(운악산·적상산 등)는 빠진다", () => {
-    expect(googlePaths.has("/weather/unaksan")).toBe(false);
-    expect(googlePaths.has("/weather/jeoksangsan")).toBe(false);
+  it("구글 전용 noindex 장소(아직 개편 전인 산 등)는 빠진다", () => {
+    const notRevamped = PLACES.find((p) => p.leisure === "hiking" && !(p.slug in MOUNTAIN_GUIDE));
+    expect(notRevamped).toBeDefined();
+    expect(googlePaths.has(`/weather/${notRevamped!.slug}`)).toBe(false);
     for (const p of PLACES) expect(googlePaths.has(`/weather/${p.slug}`), p.slug).toBe(p.slug in MOUNTAIN_GUIDE || p.leisure === "golf");
   });
 

@@ -80,6 +80,8 @@ def capture(browser, card):
     page.locator(card["at"]).first.scroll_into_view_if_needed(timeout=15000)
     page.wait_for_timeout(1500)
     page.evaluate("scrollTo(0,0)")
+    # 떠 있는 앱 설치·캡처 버튼이 글자를 가리지 않게 캡처에서만 숨긴다
+    page.add_style_tag(content=".fab-bar{display:none!important}")
     box = page.locator(card["at"]).first.bounding_box()
     if not box:
         sys.exit(f"화면에서 {card['at']}를 못 찾음")

@@ -1,6 +1,0 @@
-https://ticket.khs.go.kr/ 987b2c 200 https://ticket.khs.go.kr/
-https://royal.khs.go.kr/ cda7e5 200 https://royal.khs.go.kr/
-https://royal.khs.go.kr/ROYAL/contents/menuInfo-gbg.do?grpCode=gbg 364b6f 200 https://royal.khs.go.kr/ROYAL/contents/menuInfo-gbg.do?grpCode=gbg
-https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_2_1.jsp?cid=264337 70f298 200 https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=87740&menuSn=351
-https://www.daisomall.co.kr/ 0e91b1 200 https://www.daisomall.co.kr/
-https://www.koreancenter.or.kr/news/articleView.html?idxno=1457814 daf925 200 https://www.koreancenter.or.kr/news/articleView.html?idxno=1457814

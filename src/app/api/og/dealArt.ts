@@ -2,7 +2,7 @@
  * 혜택 공유 그림 오른쪽에 넣는 그림 (직접 그린 SVG, 남의 사진 대신 — SK 12/9).
  * 혜택마다 korea-deals.ts의 art 값으로 고른다.
  */
-export type DealArt = "xmas" | "plane";
+export type DealArt = "xmas" | "plane" | "train";
 
 const XMAS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
 <g fill="#fff" opacity=".55"><circle cx="30" cy="40" r="4"/><circle cx="270" cy="30" r="5"/><circle cx="250" cy="120" r="3"/><circle cx="40" cy="150" r="3"/><circle cx="20" cy="240" r="4"/><circle cx="285" cy="210" r="3"/></g>
@@ -30,7 +30,19 @@ const PLANE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
 </g>
 </svg>`;
 
-const ART: Record<DealArt, string> = { xmas: XMAS, plane: PLANE };
+const TRAIN = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+<g fill="#fff" opacity=".5"><circle cx="40" cy="50" r="4"/><circle cx="260" cy="40" r="5"/><circle cx="230" cy="110" r="3"/><circle cx="60" cy="120" r="3"/></g>
+<rect x="20" y="236" width="260" height="8" rx="4" fill="#adb5bd"/>
+<g fill="#868e96"><rect x="40" y="248" width="14" height="6"/><rect x="90" y="248" width="14" height="6"/><rect x="140" y="248" width="14" height="6"/><rect x="190" y="248" width="14" height="6"/><rect x="240" y="248" width="14" height="6"/></g>
+<path d="M30 150 H200 Q262 150 284 208 Q288 222 272 222 H30 Z" fill="#f1f3f5"/>
+<path d="M30 196 H282 Q285 208 284 212 H30 Z" fill="#1c3f94"/>
+<path d="M120 212 Q200 170 284 200 L284 206 Q200 184 130 212 Z" fill="#e03131"/>
+<path d="M214 160 Q248 164 262 190 H214 Z" fill="#74c0fc"/>
+<g fill="#74c0fc"><rect x="44" y="164" width="30" height="20" rx="4"/><rect x="86" y="164" width="30" height="20" rx="4"/><rect x="128" y="164" width="30" height="20" rx="4"/><rect x="170" y="164" width="30" height="20" rx="4"/></g>
+<g fill="#495057"><circle cx="70" cy="226" r="9"/><circle cx="120" cy="226" r="9"/><circle cx="200" cy="226" r="9"/><circle cx="246" cy="226" r="9"/></g>
+</svg>`;
+
+const ART: Record<DealArt, string> = { xmas: XMAS, plane: PLANE, train: TRAIN };
 
 export function dealArtUrl(a?: DealArt): string | undefined {
   return a ? `data:image/svg+xml;base64,${Buffer.from(ART[a]).toString("base64")}` : undefined;

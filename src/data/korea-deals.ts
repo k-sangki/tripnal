@@ -64,7 +64,7 @@ export type Deal = {
   /** 날씨 링크가 열 날짜. 기간은 길지만 볼거리가 특정한 날에 있을 때만 적는다 (제야 행사 = 12/31~1/1). 없으면 start~end로 정한다 */
   weatherDays?: [from: string, to: string];
   /** 공유 그림 오른쪽 그림 (src/app/api/og/dealArt.ts) */
-  art?: "xmas" | "plane";
+  art?: "xmas" | "plane" | "train";
   /** 공유 그림 오른쪽 사진의 출처 (사진은 src/app/api/og/dealPhotos.ts, 있으면 art 대신) */
   photoCredit?: string;
   source: { name: string; url: string; date?: string };
@@ -102,6 +102,8 @@ const SOURCE_NAMES: Record<string, { zh: string; en: string }> = {
   "京郷新聞・ニューシス（国家遺産庁発表）": { zh: "京鄉新聞・Newsis（國家遺產廳公布）", en: "Kyunghyang Shinmun & Newsis (Korea Heritage Service)" },
   "ウィキツリー・ニュース1（ダイソー発表）": { zh: "Wikitree・News1（大創公布）", en: "Wikitree & News1 (Daiso announcement)" },
   "アジア経済（済州観光公社・西帰浦市発表）": { zh: "亞洲經濟（濟州觀光公社・西歸浦市公布）", en: "Asia Economy (Jeju Tourism Organization & Seogwipo City)" },
+  "スペシャルタイムス（釜山東萊区発表）": { zh: "Special Times（釜山東萊區公布）", en: "Special Times (Dongnae-gu, Busan)" },
+  "ニューシス・世界日報（KORAIL発表）": { zh: "Newsis・世界日報（KORAIL公布）", en: "Newsis & Segye Ilbo (Korail announcement)" },
   "世界日報（写真：韓国観光公社）": { zh: "世界日報（照片：韓國觀光公社）", en: "Segye Ilbo (photos: Korea Tourism Organization)" },
 };
 
@@ -267,6 +269,113 @@ export const DEALS: Deal[] = [
           "優惠券在明洞歡迎中心（Noon Square 1樓，每天11～20點）等地發放，數量有限（約3萬5千張）",
           "去年只限首爾、釜山457家門市，這次全國門市都能使用",
           "能否和退稅一起使用，請在店內確認",
+        ],
+      },
+    },
+  },
+  {
+    id: "oncheoncheon-light-2026",
+    photoCredit: "写真：韓国観光公社",
+    start: "2026-12-18",
+    end: "2027-02-10",
+    region: "busan",
+    tone: "peach",
+    image: "/deals/oncheoncheon-light-2026.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "公式写真：韓国観光公社（VISITKOREA）", zh: "官方照片：韓國觀光公社（VISITKOREA）", en: "Official photo: Korea Tourism Organization (VISITKOREA)" },
+    officialUrl: "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=217050",
+    weather: "busan",
+    source: { name: "スペシャルタイムス（釜山東萊区発表）", url: "https://www.specialtimes.co.kr/news/articleView.html?idxno=497049", date: "2026-12-18" },
+    checked: "2027-01-02",
+    text: {
+      ja: {
+        title: "温泉川 光祭り（釜山・東莱）",
+        save: "東莱駅すぐの川沿い1.1kmが光の散歩道に、入場無料",
+        og: { big: "川沿いの光の散歩道 無料", small: "〜2/10 毎日17時〜23時　東莱駅すぐ" },
+        points: [
+          "期間：2026/12/18〜2027/2/10、毎日17:00〜23:00。入場無料",
+          "場所：釜山 東莱区の温泉川（オンチョンチョン）沿い、東莱駅の高架下から寿安小学校前まで約1.1km",
+          "今年のテーマは海。クジラやタコ、クラゲの光のオブジェが6つのゾーンに並びます",
+          "アクセス：釜山地下鉄1・4号線 東莱駅から歩いてすぐ。川沿いの遊歩道を歩きながら見られます",
+          "川沿いは夜に冷え込みます。手袋や温かい上着があると安心です",
+        ],
+      },
+      zh: {
+        title: "溫泉川光之祭（釜山・東萊）",
+        save: "東萊站旁1.1公里的河畔變成燈光散步道，免費",
+        og: { big: "河畔燈光散步道 免費", small: "到2/10 每天17點～23點　東萊站旁" },
+        points: [
+          "期間：2026/12/18～2027/2/10，每天17:00～23:00，免費入場",
+          "地點：釜山東萊區溫泉川沿岸，從東萊站高架下到壽安國小前約1.1公里",
+          "今年主題是大海，鯨魚、章魚、水母等燈光裝置分布在6個區域",
+          "交通：釜山地鐵1、4號線東萊站步行即到，沿著河畔步道邊走邊看",
+          "河邊晚上比較冷，建議帶手套、穿暖和的外套",
+        ],
+      },
+      en: {
+        title: "Oncheoncheon Light Festival (Dongnae, Busan)",
+        save: "A free 1.1 km light walk along the stream, right by Dongnae Station",
+        og: { big: "Free riverside light walk", small: "Until 2/10 · daily 17:00–23:00 · by Dongnae Stn" },
+        points: [
+          "Dates: Dec 18, 2026 – Feb 10, 2027, daily 17:00–23:00. Free",
+          "Where: along Oncheoncheon stream in Dongnae-gu, Busan, about 1.1 km from under Dongnae Station to Suan Elementary School",
+          "This year's theme is the sea: light sculptures of whales, octopuses and jellyfish across six zones",
+          "Access: a short walk from Dongnae Station (Busan Metro Lines 1 & 4); you see it while strolling the stream-side path",
+          "It gets cold by the water at night, so bring gloves and a warm jacket",
+        ],
+      },
+    },
+  },
+  {
+    id: "seollal-train-booking-2027",
+    art: "train",
+    start: "2027-01-07",
+    end: "2027-02-09",
+    region: "all",
+    tone: "periwinkle",
+    image: "/deals/seollal-train-booking-2027.jpg",
+    imageSourceType: "official",
+    imageCredit: { ja: "公式画像：KORAIL（韓国鉄道公社）", zh: "官方圖片：KORAIL（韓國鐵道公社）", en: "Official image: Korail" },
+    officialUrl: "https://www.korail.com/",
+    weather: "seoul",
+    weatherDays: ["2027-02-05", "2027-02-09"],
+    source: { name: "ニューシス・世界日報（KORAIL発表）", url: "https://www.newsis.com/view/NISX20261230_0003929610", date: "2026-12-30" },
+    checked: "2027-01-02",
+    text: {
+      ja: {
+        title: "旧正月 KTXの切符発売（KORAIL）",
+        save: "2/5〜9の旧正月の列車は1/11〜13に一斉発売、満席になりやすい時期です",
+        og: { big: "旧正月の列車 1/11発売", small: "2/5〜9乗車分　残席は1/13 15時〜" },
+        points: [
+          "対象：旧正月（ソルラル）連休 2027/2/5〜9 に走る列車",
+          "一般発売（韓国内向け）：1/11 湖南・全羅・江陵線など、1/12 京釜・慶全・東海線のKTX、1/13 ITX・ムグンファ号など。各日7:00〜13:00、KORAILの会員限定",
+          "残りの席は1/13 15:00から随時販売。連休中は釜山・慶州・江陵方面が特に混みます",
+          "連休期間の払い戻し手数料は普段の約2倍（出発3時間前までは運賃の20%など）。日程が決まってから買うのが安心です",
+          "外国人旅行者の予約方法やKORAIL PASSの扱いは発表にないため、公式サイトで確認を。連休の移動日をずらすのもひとつの方法です",
+        ],
+      },
+      zh: {
+        title: "春節 KTX車票開賣（KORAIL）",
+        save: "2/5～9春節連假的火車票1/11～13集中開賣，容易客滿",
+        og: { big: "春節火車票 1/11起開賣", small: "2/5～9乘車　剩餘座位1/13 15點起" },
+        points: [
+          "對象：春節（韓國稱설날）連假 2027/2/5～9 行駛的列車",
+          "一般預售（韓國國內）：1/11 湖南、全羅、江陵線等，1/12 京釜、慶全、東海線KTX，1/13 ITX、無窮花號等。每天7:00～13:00，僅限KORAIL會員",
+          "剩餘座位1/13 15:00起隨時販售。連假期間往釜山、慶州、江陵方向特別擠",
+          "連假期間退票手續費約平時2倍（出發3小時前退票收票價20%等），確定行程再買比較安心",
+          "公告沒有提到外國旅客的訂票方式和KORAIL PASS，請到官網確認。也可以考慮避開連假移動",
+        ],
+      },
+      en: {
+        title: "Lunar New Year KTX tickets go on sale (Korail)",
+        save: "Trains for the Feb 5–9 holiday go on sale Jan 11–13 and fill up fast",
+        og: { big: "Holiday train tickets from 1/11", small: "For Feb 5–9 trips · leftover seats 1/13 15:00~" },
+        points: [
+          "For: trains running over the Seollal (Lunar New Year) holiday, Feb 5–9, 2027",
+          "General sale: Jan 11 Honam, Jeolla, Gangneung lines etc.; Jan 12 Gyeongbu, Gyeongjeon, Donghae KTX; Jan 13 ITX, Mugunghwa and others. 7:00–13:00 each day, Korail members only",
+          "Leftover seats go on sale from Jan 13, 15:00. Routes to Busan, Gyeongju and Gangneung get especially busy",
+          "Holiday refund fees are about double the usual (20% of the fare up to 3 hours before departure, etc.), so buy once your plans are fixed",
+          "The announcement says nothing about booking for foreign visitors or the KORAIL PASS, so check the official site. Moving on non-holiday days is another option",
         ],
       },
     },

@@ -9,11 +9,9 @@ jobs:
       - run: |
           set +e; mkdir -p fetched
           A="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36"
-          curl -sL -m 40 -A "$A" "https://mediahub.seoul.go.kr/uploads/mediahub/2026/12/HblviLPsnruBpTuHScjalPimwgjPKpSo.png" -o fetched/sk_og.png
-          curl -sL -m 40 -A "$A" "https://mediahub.seoul.go.kr/uploads/mediahub/2026/12/moQOiuTJeNpGQLYgTJLxyizSpecNzjMJ.png" -o fetched/sk_sun.png
-          curl -sL -m 40 -A "$A" "https://mediahub.seoul.go.kr/uploads/mediahub/2026/12/sMwOyZEIgSKBDvFCxOeYMIyTIArzSGgt.png" -o fetched/sk_light.png
-          curl -sL -m 40 -A "$A" "https://image.ajunews.com/content/image/2026/12/24/20261224135825397492.jpg" -o fetched/tb_poster.jpg
-          curl -sL -m 40 -A "$A" "https://wimg.heraldcorp.com/news/cms/2026/12/24/news-p.v1.20261224.6f1519f6eac1488aa775333a17c8ad2f_P1.jpg" -o fetched/tb_main.jpg
-          for u in "https://www.taebaek.go.kr/" "https://festival.taebaek.go.kr/" "https://www.tbcf.or.kr/" "https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_2_1.jsp?cid=892611" "https://mediahub.seoul.go.kr/archives/2020119"; do n=$(echo "$u" | md5sum | cut -c1-6); echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; grep -o "https://tong.visitkorea.or.kr/cms/resource/[0-9]*/[0-9]*_image2_1\.[A-Za-z]*" fetched/p_$n.html | sort -u | head -6 > fetched/list_$n.txt; k=0; for img in $(cat fetched/list_$n.txt); do k=$((k+1)); curl -sL -m 40 -A "$A" "$img" -o fetched/img_${n}_$k.jpg; done; done
+          curl -sL -m 40 -A "$A" "https://cdn.specialtimes.co.kr/news/photo/202612/497049_479276_055.jpg" -o fetched/oc_kto.jpg
+          curl -sL -m 40 -A "$A" "https://img1.newsis.com/2026/12/30/NISI20261230_0002336873_web.jpg" -o fetched/kr_graphic.jpg
+          curl -sL -m 40 -A "$A" "https://img1.newsis.com/2025/04/28/NISI20250428_0020788557_web.jpg" -o fetched/kr_station.jpg
+          for u in "https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_2_1.jsp?cid=3434800" "https://www.dongnae.go.kr/" "https://www.letskorail.com/" "https://www.korail.com/" "https://www.busan.go.kr/eng/bsevents/1717654"; do n=$(echo "$u" | md5sum | cut -c1-6); echo "$u $n $(curl -sL -m 40 -A "$A" -o fetched/p_$n.html -w '%{http_code} %{url_effective}' "$u")" >> fetched/status.txt; grep -o "https://tong.visitkorea.or.kr/cms/resource/[0-9]*/[0-9]*_image2_1\.[A-Za-z]*" fetched/p_$n.html | sort -u | head -6 > fetched/list_$n.txt; k=0; for img in $(cat fetched/list_$n.txt); do k=$((k+1)); curl -sL -m 40 -A "$A" "$img" -o fetched/img_${n}_$k.jpg; done; done
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add fetched && git commit -qm "temp: fetched [skip ci]" && git push -q
